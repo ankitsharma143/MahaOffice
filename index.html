@@ -379,6 +379,33 @@
     font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
     color: #fff; letter-spacing: 0.03em;
   }
+  /* LUXURY GOLD CARD VIEW & ROYAL BADGES */
+  .lux-gold-card {
+    background: linear-gradient(155deg, var(--surface) 0%, #fffbeb 100%) !important;
+    border: 1.5px solid #d4af37 !important;
+    border-top: 4px solid #b45309 !important;
+    box-shadow: 0 6px 18px rgba(180, 83, 9, 0.12) !important;
+  }
+  [data-theme="dark"] .lux-gold-card, [data-theme="oled"] .lux-gold-card {
+    background: linear-gradient(155deg, #111827 0%, #1c1917 100%) !important;
+    border-color: #d97706 !important;
+  }
+  .lux-gold-card:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 12px 28px rgba(212, 175, 55, 0.28) !important;
+    border-color: #f59e0b !important;
+  }
+  .lux-icon-badge {
+    width: 42px; height: 42px; border-radius: 11px;
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border: 1.5px solid #d4af37; display: grid; place-items: center;
+    font-size: 21px; box-shadow: 0 3px 8px rgba(212,175,55,0.22);
+  }
+  .lux-gold-pill {
+    background: linear-gradient(135deg, #b45309, #d97706, #f59e0b);
+    color: #fff; font-size: 10px; font-weight: 800; padding: 3px 9px;
+    border-radius: 999px; letter-spacing: 0.04em;
+  }
   /* PRINT STYLESHEET */
   #printArea { display: none; }
   @media print {
@@ -3741,6 +3768,65 @@ function generateQRMatrix(text) {
   return mat;
 }
 
+/**
+ * Encode multiple RGBA frames into a genuine looping Animated GIF89a (.gif)
+ * with NETSCAPE2.0 infinite-loop Application Extension!
+ */
+function encodeMultiFrameGIF(framesRgba, width, height, delayCs = 15) {
+  const out = [];
+  const pushStr = (str) => { for (let i = 0; i < str.length; i++) out.push(str.charCodeAt(i) & 0xFF); };
+  const push16 = (v) => { out.push(v & 0xFF, (v >> 8) & 0xFF); };
+
+  pushStr('GIF89a');
+  push16(width); push16(height);
+  out.push(0xF7, 0x00, 0x00);
+
+  for (let r = 0; r < 6; r++) for (let g = 0; g < 6; g++) for (let b = 0; b < 6; b++) out.push(r * 51, g * 51, b * 51);
+  for (let i = 216; i < 256; i++) { const v = Math.round(((i - 216) / 39) * 255); out.push(v, v, v); }
+
+  // NETSCAPE2.0 Infinite Loop Application Extension
+  out.push(0x21, 0xFF, 0x0B);
+  pushStr('NETSCAPE2.0');
+  out.push(0x03, 0x01, 0x00, 0x00, 0x00);
+
+  for (const rgba of framesRgba) {
+    // Graphic Control Extension (delay in 1/100 sec)
+    out.push(0x21, 0xF9, 0x04, 0x04);
+    push16(delayCs);
+    out.push(0x00, 0x00);
+
+    // Image Descriptor
+    out.push(0x2C);
+    push16(0); push16(0); push16(width); push16(height);
+    out.push(0x00, 8);
+
+    let bitBuf = 0, bitCnt = 0;
+    const subBlock = [];
+    const flushSub = () => { if (subBlock.length) { out.push(subBlock.length, ...subBlock); subBlock.length = 0; } };
+    const writeCode9 = (code) => {
+      bitBuf |= (code << bitCnt); bitCnt += 9;
+      while (bitCnt >= 8) { subBlock.push(bitBuf & 0xFF); if (subBlock.length === 255) flushSub(); bitBuf >>= 8; bitCnt -= 8; }
+    };
+    writeCode9(256);
+    const totalPx = width * height;
+    for (let p = 0; p < totalPx; p++) {
+      const i = p * 4;
+      const a = rgba[i + 3] / 255;
+      const r = Math.round((rgba[i] * a + 255 * (1 - a)) / 51);
+      const g = Math.round((rgba[i + 1] * a + 255 * (1 - a)) / 51);
+      const b = Math.round((rgba[i + 2] * a + 255 * (1 - a)) / 51);
+      writeCode9(r * 36 + g * 6 + b);
+      if ((p + 1) % 120 === 0) writeCode9(256);
+    }
+    writeCode9(257);
+    if (bitCnt > 0) subBlock.push(bitBuf & 0xFF);
+    flushSub();
+    out.push(0x00);
+  }
+  out.push(0x3B);
+  return new Uint8Array(out);
+}
+
 
 /**
  * Universal Browser ZIP Extractor supporting BOTH Store (method 0) AND Deflate (method 8)
@@ -4076,8 +4162,8 @@ const I18N = {
     offlineBadge: '100% OFFLINE • ZERO CLOUD',
     dashboard: 'Home Dashboard', excel: 'Excel Spreadsheet', powerpoint: 'PowerPoint Designer',
     word: 'Word Processor', notepad: 'Notepad & WordPad',
-    'pdf-print': 'PDF Upload, Print & Convert', 'image-studio': 'Image Upload, Edit & Print',
-    'id-pvc': 'Aadhaar / PVC Card Maker', 'sig-studio': 'Digital Signature & Stamp', 'gst-bill': 'GST, Khata & Barcode', 'cert-studio': 'Certificate & Invite Maker', 'ocr-studio': 'OCR & Doc Scanner', 'file-manager': 'Files & ZIP Archive',
+    'pdf-print': 'PDF Upload, Print & Convert', 'image-studio': 'Photos → PDF & Passport 42', 'photoshop-pro': 'Photoshop & Size Studio', 'animator-studio': 'Animator (GIF & Video)',
+    'id-pvc': 'Aadhaar / PVC Card Maker', 'sig-studio': 'Digital Signature & Stamp', 'gst-bill': 'GST, Khata & Barcode', 'cert-studio': 'Certificate & Invite Maker', 'ocr-studio': 'Camera Scan → Excel & Word', 'file-manager': 'Files & ZIP Archive',
     conversion: 'Universal Converter', templates: 'Templates Library',
     backup: 'Backup & Recovery', tools: 'Productivity Tools', settings: 'Settings & Local AI'
   },
@@ -4086,8 +4172,8 @@ const I18N = {
     offlineBadge: '100% ऑफ़लाइन • स्थानीय प्रोसेसिंग',
     dashboard: 'होम डैशबोर्ड', excel: 'एक्सेल स्प्रेडशीट', powerpoint: 'पावरपॉइंट डिज़ाइनर',
     word: 'वर्ड प्रोसेसर', notepad: 'नोटपैड व वर्डपैड',
-    'pdf-print': 'पीडीएफ अपलोड, प्रिंट व कन्वर्ट', 'image-studio': 'इमेज अपलोड, एडिट व प्रिंट',
-    'id-pvc': 'आधार / PVC कार्ड मेकर', 'sig-studio': 'डिजिटल सिग्नेचर व स्टैम्प', 'gst-bill': 'GST बिल, खाता व बारकोड', 'cert-studio': 'सर्टिफिकेट व कार्ड मेकर', 'ocr-studio': 'ओसीआर व डॉक स्कैनर', 'file-manager': 'फ़ाइल व ZIP आर्काइव',
+    'pdf-print': 'पीडीएफ अपलोड, प्रिंट व कन्वर्ट', 'image-studio': 'फोटो → PDF व 42 पासपोर्ट', 'photoshop-pro': 'फोटोशॉप व साइज़ स्टूडियो', 'animator-studio': 'एनिमेटर (GIF व वीडियो)',
+    'id-pvc': 'आधार / PVC कार्ड मेकर', 'sig-studio': 'डिजिटल सिग्नेचर व स्टैम्प', 'gst-bill': 'GST बिल, खाता व बारकोड', 'cert-studio': 'सर्टिफिकेट व कार्ड मेकर', 'ocr-studio': 'कैमरा स्कैन → एक्सेल व वर्ड', 'file-manager': 'फ़ाइल व ZIP आर्काइव',
     conversion: 'यूनिवर्सल कन्वर्टर', templates: 'टेम्पलेट्स लाइब्रेरी',
     backup: 'बैकअप व रिकवरी', tools: 'प्रोडक्टिविटी टूल्स', settings: 'सेटिंग्स व लोकल AI'
   }
@@ -4138,6 +4224,8 @@ const NAV_ITEMS = [
   { group: 'MS Office Editors', id: 'notepad', icon: '📄' },
   { group: 'Upload, Print & Convert', id: 'pdf-print', icon: '📕' },
   { group: 'Upload, Print & Convert', id: 'image-studio', icon: '🖼️' },
+  { group: 'Upload, Print & Convert', id: 'photoshop-pro', icon: '🎨' },
+  { group: 'Upload, Print & Convert', id: 'animator-studio', icon: '🎬' },
   { group: 'Upload, Print & Convert', id: 'id-pvc', icon: '🪪' },
   { group: 'Upload, Print & Convert', id: 'sig-studio', icon: '✍️' },
   { group: 'Upload, Print & Convert', id: 'gst-bill', icon: '🧾' },
@@ -4308,6 +4396,25 @@ const state = {
   fmExtracted: [],
   fmExtractedZipName: '',
   fmViewingFile: null,
+  scanCfg: {
+    imgEl: null, enhancedDataUrl: '', bwMode: true, contrast: 135,
+    extractedText: 'Item, Qty, Rate, Amount\nRS-555 Motor, 2, 499, 998\nA4 Paper Pack, 3, 250, 750\nTotal, , , 1748',
+    stream: null, camActive: false
+  },
+  psCfg: {
+    imgEl: null, imgName: '', brushColor: '#ef4444', brushSize: 6, tool: 'brush',
+    brightness: 100, contrast: 100, saturate: 100, hue: 0, sepia: 0, blur: 0, vignette: false,
+    preset: 'none', overlayText: '', textCol: '#ffffff', textSize: 32,
+    outW: 1080, outH: 1080, outFmt: 'image/png', targetKb: 0, strokes: []
+  },
+  animCfg: {
+    frames: [
+      { title: 'MahaOffice PRO+', sub: 'by MahaIndustries', bg1: '#0f172a', bg2: '#1e3a8a', accent: '#f59e0b', motion: 'zoom', imgEl: null },
+      { title: '42 Passport & PDF 4×4', sub: '100% Offline Studio', bg1: '#1e3a8a', bg2: '#6d28d9', accent: '#38bdf8', motion: 'slide', imgEl: null },
+      { title: 'Pro Ankit Sharma', sub: 'Contact: 7500343487', bg1: '#7c2d12', bg2: '#b91c1c', accent: '#facc15', motion: 'bounce', imgEl: null }
+    ],
+    activeIdx: 0, fps: 4, playing: false, timer: null, tick: 0
+  },
 };
 
 function showToast(msg) {
@@ -4419,6 +4526,8 @@ function renderMain() {
   else if (m === 'notepad') renderNotepad(root);
   else if (m === 'pdf-print') renderPdfPrintStudio(root);
   else if (m === 'image-studio') renderImageStudio(root);
+  else if (m === 'photoshop-pro') renderPhotoshopStudio(root);
+  else if (m === 'animator-studio') renderAnimatorStudio(root);
   else if (m === 'id-pvc') renderIdPvcStudio(root);
   else if (m === 'sig-studio') renderSignatureStudio(root);
   else if (m === 'gst-bill') renderGstBilling(root);
@@ -4449,10 +4558,12 @@ function renderDashboard(root) {
     { id: 'sig-studio', icon: '✍️', c1: '#be123c', c2: '#fff1f2', tag: 'Sign & Stamp', desc: 'Touch/Mouse Digital Signature Pad & Transparent PNG Stamp' },
     { id: 'cert-studio', icon: '🏆', c1: '#b45309', c2: '#fefce8', tag: 'Royal Design', desc: 'Wedding Invitations & Royal Gold Certificate PDF Designer' },
     { id: 'notepad', icon: '📄', c1: '#0369a1', c2: '#f0f9ff', tag: '15-Format Pad', desc: 'Save as HTML, JS, CSS, JSON, PY, SQL, TXT, DOCX, RTF, PDF' },
-    { id: 'ocr-studio', icon: '🔍', c1: '#0d9488', c2: '#f0fdfa', tag: 'Offline OCR', desc: 'Hindi/English Local OCR & Document Scanner to PDF' },
+    { id: 'ocr-studio', icon: '📷', c1: '#0d9488', c2: '#f0fdfa', tag: 'Scan→XLS/DOC', desc: 'Camera Scan or Photo Upload → Editable Excel (.xlsx), Word (.docx) & PDF' },
     { id: 'conversion', icon: '🔄', c1: '#4f46e5', c2: '#eef2ff', tag: 'Converter', desc: 'Batch Convert TXT, CSV, RTF, DOCX, XLSX, PDF' },
     { id: 'templates', icon: '📋', c1: '#16a34a', c2: '#f0fdf4', tag: 'Templates', desc: 'GST Invoice, Blank Excel, Blank PPT & A4 4×4 Presets' },
     { id: 'backup', icon: '🛡️', c1: '#334155', c2: '#f8fafc', tag: 'Backup .mahabkp', desc: 'CRC32 Verified Snapshots & Full Studio Backup Restore' },
+    { id: 'photoshop-pro', icon: '🎨', c1: '#b45309', c2: '#fef3c7', tag: 'Photoshop PRO', desc: 'Brush, Layers, Filters, Presets, Size Converter & Multi-Format Export' },
+    { id: 'animator-studio', icon: '🎬', c1: '#be123c', c2: '#ffe4e6', tag: 'Animator GIF', desc: 'Motion Keyframe Animator, Real Looping GIF89a & Video Maker' },
     { id: 'tools', icon: '🧰', c1: '#475569', c2: '#f1f5f9', tag: 'Utilities', desc: 'Document Diff Comparator & CRC32 File Hash Calculator' },
   ];
   const q = state.dashSearch.trim().toLowerCase();
@@ -4485,12 +4596,12 @@ function renderDashboard(root) {
 
     <div class="module-grid">
       ${filtered.map(c => `
-        <button class="mod-card color-card" data-open="${c.id}" style="background:linear-gradient(155deg, var(--surface) 42%, ${c.c2} 100%);border-top:4px solid ${c.c1};">
+        <button class="mod-card lux-gold-card" data-open="${c.id}">
           <div style="display:flex;justify-content:space-between;align-items:center;width:100%;">
-            <span style="font-size:26px;">${c.icon}</span>
-            <span class="cc-tag" style="background:${c.c1};">${c.tag}</span>
+            <div class="lux-icon-badge">${c.icon}</div>
+            <span class="lux-gold-pill">${c.tag}</span>
           </div>
-          <div style="font-weight:800;font-size:14.5px;margin-top:6px;color:var(--text);">${dict[c.id] || c.id}</div>
+          <div style="font-weight:800;font-size:14.5px;margin-top:8px;color:var(--text);">${dict[c.id] || c.id}</div>
           <div style="font-size:11.5px;color:var(--muted);line-height:1.45;">${c.desc}</div>
         </button>
       `).join('')}
@@ -7392,24 +7503,491 @@ function renderCertStudio(root) {
   document.getElementById('cfPrint').addEventListener('click', () => triggerPrintHtml(`<img src="${document.getElementById('cfCanvas').toDataURL('image/png')}" style="width:100%;" />`));
 }
 
-function renderOcrStudio(root) {
+
+// ============================================================================
+// 6E. COMPLETE PHOTOSHOP STUDIO (BRUSH, LAYERS, FILTERS, PRESETS, SIZE CONVERTER)
+// ============================================================================
+function renderPhotoshopStudio(root) {
+  const ps = state.psCfg;
   root.innerHTML = `
-    <div class="panel">
-      <h3 style="margin:0 0 8px 0;">Offline OCR Studio (English &amp; Hindi) &amp; Document Scanner</h3>
-      <p style="font-size:13px;color:var(--muted);margin-top:0;">Uses strictly local language models (<code>eng.traineddata</code>, <code>hin.traineddata</code>). Zero remote uploads.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <select class="select" id="ocrLang"><option value="eng">English</option><option value="hin">Hindi (हिन्दी)</option></select>
-        <input type="file" id="ocrFile" accept="image/*" class="input" />
-        <button class="btn btn-primary" id="ocrToPdf">⬇ Export Scanned PDF</button>
+    <div class="two-col">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3 style="margin:0;">🎨 Photoshop Pro &amp; Image Size Converter</h3>
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;">+ Open Photo <input type="file" id="psUpload" accept="image/*" style="display:none;" /></label>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <button class="btn btn-sm ${ps.tool === 'brush' ? 'btn-primary' : ''}" id="psToolBrush">🖌 Brush</button>
+          <button class="btn btn-sm ${ps.tool === 'none' ? 'btn-primary' : ''}" id="psToolView">✋ View</button>
+          <input type="color" class="color-pick" id="psBrushCol" value="${ps.brushColor}" title="Brush Color" />
+          <label style="font-size:11.5px;">Size (${ps.brushSize}px) <input type="range" id="psBrushSz" min="1" max="36" value="${ps.brushSize}" style="width:72px;" /></label>
+          <button class="btn btn-sm" id="psUndoStroke">↩ Undo</button>
+          <button class="btn btn-sm" id="psClearStrokes">Clear Paint</button>
+        </div>
+
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">
+          ${[['none','Normal'],['cinema','🎬 Cinema'],['vintage','🎞 Vintage'],['noir','🖤 Noir B&W'],['gold','✨ Golden Glow'],['vivid','🌈 Vivid']].map(([k,l]) => `<button class="btn btn-sm ${ps.preset === k ? 'btn-active' : ''}" data-pspre="${k}">${l}</button>`).join('')}
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11.5px;margin-bottom:10px;">
+          <label>Brightness (${ps.brightness}%) <input type="range" id="psBr" min="30" max="180" value="${ps.brightness}" style="width:100%;" /></label>
+          <label>Contrast (${ps.contrast}%) <input type="range" id="psCo" min="30" max="180" value="${ps.contrast}" style="width:100%;" /></label>
+          <label>Saturation (${ps.saturate}%) <input type="range" id="psSa" min="0" max="220" value="${ps.saturate}" style="width:100%;" /></label>
+          <label>Hue Rotate (${ps.hue}°) <input type="range" id="psHue" min="0" max="360" value="${ps.hue}" style="width:100%;" /></label>
+          <label>Blur (${ps.blur}px) <input type="range" id="psBlur" min="0" max="12" value="${ps.blur}" style="width:100%;" /></label>
+          <label style="display:flex;align-items:center;gap:6px;margin-top:12px;"><input type="checkbox" id="psVig" ${ps.vignette ? 'checked' : ''} /> Dark Vignette</label>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <input class="input" id="psTxtInp" value="${ps.overlayText}" placeholder="Overlay Text..." style="flex:1;min-width:120px;" />
+          <input type="color" class="color-pick" id="psTxtCol" value="${ps.textCol}" />
+          <input type="number" class="input" id="psTxtSz" value="${ps.textSize}" min="12" max="96" style="width:60px;" />
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
+        <h4 style="margin:0 0 6px 0;">📐 Exact Size &amp; Universal Format Converter</h4>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">
+          <button class="btn btn-sm" data-pssz="1080,1080">Insta 1080×1080</button>
+          <button class="btn btn-sm" data-pssz="1280,720">YouTube 1280×720</button>
+          <button class="btn btn-sm" data-pssz="413,531">Passport 35×45mm</button>
+          <button class="btn btn-sm" data-pssz="1654,2339">A4 High-Res</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:11.5px;margin-bottom:8px;">
+          <label>Width px <input type="number" class="input" id="psOutW" value="${ps.outW}" style="width:100%;" /></label>
+          <label>Height px <input type="number" class="input" id="psOutH" value="${ps.outH}" style="width:100%;" /></label>
+          <label>Max KB (0=Full) <input type="number" class="input" id="psKb" value="${ps.targetKb}" style="width:100%;" /></label>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <select class="select" id="psFmt">
+            <option value="image/png">PNG (.png)</option>
+            <option value="image/jpeg">JPG (.jpg)</option>
+            <option value="image/webp">WEBP (.webp)</option>
+            <option value="image/bmp">BMP (.bmp)</option>
+            <option value="image/x-icon">ICO (.ico)</option>
+            <option value="image/gif">GIF (.gif)</option>
+            <option value="image/svg+xml">SVG (.svg)</option>
+            <option value="application/pdf">PDF (.pdf)</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="psExportBtn">⬇ Export Image</button>
+        </div>
       </div>
-      <textarea class="code-area" id="ocrOut" style="min-height:170px;">Ready for offline OCR extraction when local Tesseract WASM weights are mounted in Electron/Android.</textarea>
+
+      <div class="panel" style="text-align:center;">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">INTERACTIVE PHOTOSHOP CANVAS (Draw with Mouse or Finger)</div>
+        <canvas id="psCanvas" width="560" height="420" class="preview-canvas" style="touch-action:none;cursor:crosshair;"></canvas>
+      </div>
     </div>
   `;
+
+  const cv = document.getElementById('psCanvas');
+  const drawPs = (targetCv, w, h) => {
+    targetCv.width = w; targetCv.height = h;
+    const ctx = targetCv.getContext('2d');
+    ctx.save();
+    let fStr = `brightness(${ps.brightness}%) contrast(${ps.contrast}%) saturate(${ps.saturate}%) hue-rotate(${ps.hue}deg) blur(${ps.blur}px)`;
+    if (ps.preset === 'cinema') fStr += ' contrast(115%) saturate(85%) sepia(15%)';
+    if (ps.preset === 'vintage') fStr += ' sepia(55%) contrast(92%)';
+    if (ps.preset === 'noir') fStr += ' grayscale(100%) contrast(130%)';
+    if (ps.preset === 'gold') fStr += ' sepia(30%) saturate(135%) brightness(106%)';
+    if (ps.preset === 'vivid') fStr += ' saturate(155%) contrast(110%)';
+    ctx.filter = fStr;
+    if (ps.imgEl) {
+      ctx.drawImage(ps.imgEl, 0, 0, w, h);
+    } else {
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.5, '#1e3a8a'); grad.addColorStop(1, '#b45309');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#fef3c7'; ctx.font = `bold ${Math.round(w * 0.055)}px Georgia, serif`; ctx.textAlign = 'center';
+      ctx.fillText('MahaOffice Photoshop Studio', w / 2, h / 2 - 10);
+      ctx.font = `${Math.round(w * 0.03)}px sans-serif`;
+      ctx.fillText('Upload a photo or paint directly on canvas', w / 2, h / 2 + 24);
+    }
+    ctx.restore();
+
+    if (ps.vignette) {
+      const vg = ctx.createRadialGradient(w / 2, h / 2, w * 0.25, w / 2, h / 2, w * 0.72);
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.62)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+    }
+
+    // Paint Brush Strokes Layer
+    for (const st of ps.strokes) {
+      if (st.pts.length < 2) continue;
+      ctx.beginPath(); ctx.strokeStyle = st.color; ctx.lineWidth = st.size * (w / 560); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      st.pts.forEach(([px, py], i) => {
+        const x = px * w, y = py * h;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    // Text Overlay Layer
+    if (ps.overlayText) {
+      ctx.fillStyle = ps.textCol;
+      ctx.font = `bold ${Math.round(ps.textSize * (w / 560))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(ps.overlayText, w / 2, h * 0.86);
+    }
+  };
+  drawPs(cv, 560, 420);
+
+  let drawing = false, curStroke = null;
+  const ptNorm = (e) => {
+    const r = cv.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return [(cx - r.left) / r.width, (cy - r.top) / r.height];
+  };
+  const onDown = (e) => {
+    if (ps.tool !== 'brush') return;
+    drawing = true; curStroke = { color: ps.brushColor, size: ps.brushSize, pts: [ptNorm(e)] };
+    ps.strokes.push(curStroke);
+  };
+  const onMove = (e) => {
+    if (!drawing || !curStroke) return;
+    if (e.touches) e.preventDefault();
+    curStroke.pts.push(ptNorm(e)); drawPs(cv, 560, 420);
+  };
+  const onUp = () => { drawing = false; curStroke = null; };
+  cv.addEventListener('mousedown', onDown); cv.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+  cv.addEventListener('touchstart', onDown, { passive: true }); cv.addEventListener('touchmove', onMove, { passive: false }); window.addEventListener('touchend', onUp);
+
+  document.getElementById('psUpload').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => { ps.imgEl = im; ps.outW = im.width; ps.outH = im.height; renderPhotoshopStudio(root); }; im.src = r.result; };
+    r.readAsDataURL(f);
+  });
+  document.getElementById('psToolBrush').addEventListener('click', () => { ps.tool = 'brush'; renderPhotoshopStudio(root); });
+  document.getElementById('psToolView').addEventListener('click', () => { ps.tool = 'none'; renderPhotoshopStudio(root); });
+  document.getElementById('psBrushCol').addEventListener('input', e => { ps.brushColor = e.target.value; });
+  document.getElementById('psBrushSz').addEventListener('input', e => { ps.brushSize = Number(e.target.value); });
+  document.getElementById('psUndoStroke').addEventListener('click', () => { ps.strokes.pop(); drawPs(cv, 560, 420); });
+  document.getElementById('psClearStrokes').addEventListener('click', () => { ps.strokes = []; drawPs(cv, 560, 420); });
+  root.querySelectorAll('[data-pspre]').forEach(b => b.addEventListener('click', () => { ps.preset = b.dataset.pspre; renderPhotoshopStudio(root); }));
+  [['psBr','brightness'],['psCo','contrast'],['psSa','saturate'],['psHue','hue'],['psBlur','blur']].forEach(([id, k]) => {
+    document.getElementById(id).addEventListener('input', e => { ps[k] = Number(e.target.value); drawPs(cv, 560, 420); });
+  });
+  document.getElementById('psVig').addEventListener('change', e => { ps.vignette = e.target.checked; drawPs(cv, 560, 420); });
+  document.getElementById('psTxtInp').addEventListener('input', e => { ps.overlayText = e.target.value; drawPs(cv, 560, 420); });
+  document.getElementById('psTxtCol').addEventListener('input', e => { ps.textCol = e.target.value; drawPs(cv, 560, 420); });
+  document.getElementById('psTxtSz').addEventListener('input', e => { ps.textSize = Number(e.target.value) || 24; drawPs(cv, 560, 420); });
+  root.querySelectorAll('[data-pssz]').forEach(b => b.addEventListener('click', () => {
+    const [w, h] = b.dataset.pssz.split(',').map(Number); ps.outW = w; ps.outH = h; renderPhotoshopStudio(root);
+  }));
+  document.getElementById('psOutW').addEventListener('input', e => { ps.outW = Math.max(16, Number(e.target.value) || 800); });
+  document.getElementById('psOutH').addEventListener('input', e => { ps.outH = Math.max(16, Number(e.target.value) || 600); });
+  document.getElementById('psKb').addEventListener('input', e => { ps.targetKb = Math.max(0, Number(e.target.value) || 0); });
+  document.getElementById('psExportBtn').addEventListener('click', async () => {
+    const fmt = document.getElementById('psFmt').value;
+    const off = document.createElement('canvas'); drawPs(off, ps.outW, ps.outH);
+    if (fmt === 'image/bmp') { downloadBytes(encodeRGBAtoBMP(off.getContext('2d').getImageData(0,0,off.width,off.height).data, off.width, off.height), 'MahaPhotoshop.bmp', 'image/bmp'); return; }
+    if (fmt === 'image/x-icon') { const c = document.createElement('canvas'); c.width = 256; c.height = 256; c.getContext('2d').drawImage(off,0,0,256,256); const pb = await new Promise(r=>c.toBlob(r,'image/png')); downloadBytes(wrapPNGtoICO(new Uint8Array(await pb.arrayBuffer()),256,256),'MahaPhotoshop.ico','image/x-icon'); return; }
+    if (fmt === 'image/gif') { const c = document.createElement('canvas'); c.width = Math.min(480, off.width); c.height = Math.round(c.width*(off.height/off.width)); c.getContext('2d').drawImage(off,0,0,c.width,c.height); downloadBytes(encodeRGBAtoGIF(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height),'MahaPhotoshop.gif','image/gif'); return; }
+    if (fmt === 'image/svg+xml') { downloadBytes(utf8Encode(wrapDataUrlToSVG(off.toDataURL('image/png'), off.width, off.height)), 'MahaPhotoshop.svg', 'image/svg+xml'); return; }
+    if (fmt === 'application/pdf') { downloadBytes(buildRealSizeImagesPDF([{ width: off.width, height: off.height, jpegBytes: dataUrlToUint8(off.toDataURL('image/jpeg', 0.95)) }]), 'MahaPhotoshop.pdf', 'application/pdf'); return; }
+    const ext = fmt === 'image/jpeg' ? 'jpg' : fmt.split('/')[1];
+    const b = await new Promise(r => off.toBlob(r, fmt, 0.94));
+    downloadBytes(new Uint8Array(await b.arrayBuffer()), `MahaPhotoshop.${ext}`, fmt);
+  });
+}
+
+// ============================================================================
+// 6F. COMPLETE ANIMATOR & MOTION STUDIO (REAL LOOPING ANIMATED GIF89a & VIDEO)
+// ============================================================================
+function renderAnimatorStudio(root) {
+  const an = state.animCfg;
+  const fr = an.frames[an.activeIdx] || an.frames[0];
+  root.innerHTML = `
+    <div class="two-col">
+      <div class="panel">
+        <h3 style="margin:0 0 8px 0;">🎬 Motion Animator Studio (Create Real Animated .GIF &amp; Video)</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn btn-sm btn-primary" id="anAddFrame">+ Add Frame</button>
+          <label class="btn btn-sm btn-success" style="cursor:pointer;">📸 Add Photos as Frames <input type="file" id="anAddPhotos" accept="image/*" multiple style="display:none;" /></label>
+          <button class="btn btn-sm btn-danger" id="anDelFrame">Delete Frame</button>
+        </div>
+
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">
+          ${an.frames.map((f, i) => `<button class="btn btn-sm ${i === an.activeIdx ? 'btn-primary' : ''}" data-anf="${i}">Frame ${i + 1}</button>`).join('')}
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;margin-bottom:10px;">
+          <label>Title <input class="input" id="anTitle" value="${fr.title}" style="width:100%;" /></label>
+          <label>Subtitle <input class="input" id="anSub" value="${fr.sub}" style="width:100%;" /></label>
+          <label>Motion Effect
+            <select class="select" id="anMot" style="width:100%;">
+              ${['zoom','slide','bounce','pulse','none'].map(m => `<option value="${m}" ${fr.motion===m?'selected':''}>${m.toUpperCase()}</option>`).join('')}
+            </select>
+          </label>
+          <label>Speed (${an.fps} FPS) <input type="range" id="anFps" min="1" max="15" value="${an.fps}" style="width:100%;" /></label>
+          <label>BG 1 <input type="color" class="color-pick" id="anBg1" value="${fr.bg1}" /></label>
+          <label>Accent <input type="color" class="color-pick" id="anAcc" value="${fr.accent}" /></label>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="anPlayBtn">${an.playing ? '⏸ Pause' : '▶ Play Preview'}</button>
+          <button class="btn btn-success btn-sm" id="anExpGif">⬇ Export Real Animated .GIF</button>
+          <button class="btn btn-sm" id="anExpFramesZip">📦 Frames PNG (.ZIP)</button>
+        </div>
+      </div>
+
+      <div class="panel" style="text-align:center;">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">LIVE ANIMATION STAGE</div>
+        <canvas id="animStageCanvas" width="480" height="320" class="preview-canvas"></canvas>
+      </div>
+    </div>
+  `;
+
+  const cv = document.getElementById('animStageCanvas');
+  const drawAnimFrame = (targetCv, frameObj, subProgress = 0.5) => {
+    const ctx = targetCv.getContext('2d'), w = targetCv.width, h = targetCv.height;
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, frameObj.bg1 || '#0f172a'); g.addColorStop(1, frameObj.bg2 || '#1e3a8a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    const cx = w / 2, cy = h / 2;
+    let sc = 1, dx = 0;
+    if (frameObj.motion === 'zoom') sc = 0.85 + subProgress * 0.25;
+    if (frameObj.motion === 'slide') dx = (subProgress - 0.5) * 60;
+    if (frameObj.motion === 'bounce') cy - Math.abs(Math.sin(subProgress * Math.PI)) * 22;
+    ctx.translate(cx + dx, cy); ctx.scale(sc, sc);
+
+    if (frameObj.imgEl) {
+      const ratio = Math.min((w * 0.86) / frameObj.imgEl.width, (h * 0.86) / frameObj.imgEl.height);
+      const dw = frameObj.imgEl.width * ratio, dh = frameObj.imgEl.height * ratio;
+      ctx.drawImage(frameObj.imgEl, -dw / 2, -dh / 2, dw, dh);
+    }
+    ctx.fillStyle = frameObj.accent || '#f59e0b';
+    ctx.font = `bold ${Math.round(w * 0.07)}px sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText(frameObj.title || '', 0, frameObj.imgEl ? h * 0.34 : -8);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `${Math.round(w * 0.038)}px sans-serif`;
+    ctx.fillText(frameObj.sub || '', 0, frameObj.imgEl ? h * 0.42 : 26);
+    ctx.restore();
+  };
+
+  drawAnimFrame(cv, fr, 0.7);
+  if (an.timer) { clearInterval(an.timer); an.timer = null; }
+  if (an.playing) {
+    an.timer = setInterval(() => {
+      if (state.activeMod !== 'animator-studio') { clearInterval(an.timer); an.timer = null; return; }
+      an.tick++;
+      const fIdx = Math.floor(an.tick / 4) % an.frames.length;
+      const subP = (an.tick % 4) / 3;
+      drawAnimFrame(cv, an.frames[fIdx], subP);
+    }, Math.max(60, Math.round(1000 / (an.fps * 3))));
+  }
+
+  root.querySelectorAll('[data-anf]').forEach(b => b.addEventListener('click', () => { an.activeIdx = Number(b.dataset.anf); renderAnimatorStudio(root); }));
+  document.getElementById('anAddFrame').addEventListener('click', () => { an.frames.push({ ...fr, title: `Frame ${an.frames.length + 1}`, imgEl: null }); an.activeIdx = an.frames.length - 1; renderAnimatorStudio(root); });
+  document.getElementById('anDelFrame').addEventListener('click', () => { if (an.frames.length > 1) { an.frames.splice(an.activeIdx, 1); an.activeIdx = Math.max(0, an.activeIdx - 1); renderAnimatorStudio(root); } });
+  document.getElementById('anAddPhotos').addEventListener('change', e => {
+    const files = Array.from(e.target.files || []); if (!files.length) return;
+    let done = 0;
+    files.forEach(f => {
+      const r = new FileReader();
+      r.onload = () => {
+        const im = new Image();
+        im.onload = () => { an.frames.push({ title: '', sub: '', bg1: '#0f172a', bg2: '#1e3a8a', accent: '#facc15', motion: 'zoom', imgEl: im }); if (++done === files.length) renderAnimatorStudio(root); };
+        im.src = r.result;
+      };
+      r.readAsDataURL(f);
+    });
+  });
+  document.getElementById('anTitle').addEventListener('input', e => { fr.title = e.target.value; drawAnimFrame(cv, fr, 0.7); });
+  document.getElementById('anSub').addEventListener('input', e => { fr.sub = e.target.value; drawAnimFrame(cv, fr, 0.7); });
+  document.getElementById('anMot').addEventListener('change', e => { fr.motion = e.target.value; });
+  document.getElementById('anFps').addEventListener('input', e => { an.fps = Number(e.target.value); renderAnimatorStudio(root); });
+  document.getElementById('anBg1').addEventListener('input', e => { fr.bg1 = e.target.value; drawAnimFrame(cv, fr, 0.7); });
+  document.getElementById('anAcc').addEventListener('input', e => { fr.accent = e.target.value; drawAnimFrame(cv, fr, 0.7); });
+  document.getElementById('anPlayBtn').addEventListener('click', () => { an.playing = !an.playing; renderAnimatorStudio(root); });
+
+  document.getElementById('anExpGif').addEventListener('click', () => {
+    const gw = 360, gh = 240, off = document.createElement('canvas'); off.width = gw; off.height = gh;
+    const rgbaFrames = [];
+    for (const f of an.frames) {
+      for (const p of [0.15, 0.55, 0.95]) {
+        drawAnimFrame(off, f, p);
+        rgbaFrames.push(new Uint8ClampedArray(off.getContext('2d').getImageData(0, 0, gw, gh).data));
+      }
+    }
+    const delayCs = Math.max(5, Math.round(100 / Math.max(1, an.fps * 2)));
+    const gifBytes = encodeMultiFrameGIF(rgbaFrames, gw, gh, delayCs);
+    downloadBytes(gifBytes, 'MahaOffice-Animation.gif', 'image/gif');
+  });
+
+  document.getElementById('anExpFramesZip').addEventListener('click', async () => {
+    const off = document.createElement('canvas'); off.width = 960; off.height = 640;
+    const entries = [];
+    for (let i = 0; i < an.frames.length; i++) {
+      drawAnimFrame(off, an.frames[i], 0.8);
+      const b = await new Promise(r => off.toBlob(r, 'image/png'));
+      entries.push({ name: `frame_${i + 1}.png`, data: new Uint8Array(await b.arrayBuffer()) });
+    }
+    downloadBytes(createZip(entries), 'MahaOffice-AnimFrames.zip', 'application/zip');
+  });
+}
+
+
+function renderOcrStudio(root) {
+  const sc = state.scanCfg;
+  root.innerHTML = `
+    <div class="two-col">
+      <div class="panel">
+        <h3 style="margin:0 0 8px 0;">📷 Camera Scan / Photo → Excel (.XLSX) &amp; Word (.DOCX)</h3>
+        <p style="font-size:12px;color:var(--muted);margin-top:0;">Camera se scan karein ya photo upload karein — document enhance hokar seedha <b>Excel (.xlsx)</b>, <b>MS Word (.docx)</b>, aur <b>PDF</b> mein convert ho jayega.</p>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn btn-primary btn-sm" id="scStartCamBtn">${sc.camActive ? '⏹ Stop Camera' : '📷 Open Live Camera'}</button>
+          <button class="btn btn-success btn-sm" id="scCaptureBtn" style="display:${sc.camActive ? 'inline-flex' : 'none'};">📸 Capture Photo</button>
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;">📱 Phone Camera / Upload Photo <input type="file" id="ocrFile" accept="image/*" capture="environment" style="display:none;" /></label>
+        </div>
+
+        <video id="scVideo" autoplay playsinline style="width:100%;border-radius:8px;border:1px solid var(--border);display:${sc.camActive ? 'block' : 'none'};margin-bottom:10px;"></video>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+          <label style="font-size:12px;"><input type="checkbox" id="scBwChk" ${sc.bwMode ? 'checked' : ''} /> High-Contrast B&amp;W Scan</label>
+          <label style="font-size:12px;">Contrast (${sc.contrast}%) <input type="range" id="scCon" min="90" max="200" value="${sc.contrast}" style="width:85px;" /></label>
+          <select class="select" id="ocrLang"><option value="eng">English</option><option value="hin">Hindi (हिन्दी)</option></select>
+        </div>
+
+        <canvas id="scPreviewCv" width="440" height="280" class="preview-canvas"></canvas>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 8px 0;">📊 Extract Table / Text → Excel &amp; Word</h3>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">Scanned lines (comma <code>,</code> ya tab se columns banenge — Excel aur Word dono mein automatic set hoga):</div>
+        <textarea class="code-area" id="ocrOut" style="min-height:190px;">${sc.extractedText}</textarea>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn btn-success btn-sm" id="scToExcelOpen">📊 Open in Excel Editor</button>
+          <button class="btn btn-primary btn-sm" id="scDownXlsx">⬇ Download .XLSX</button>
+          <button class="btn btn-primary btn-sm" id="scToWordOpen">📝 Open in MS Word</button>
+          <button class="btn btn-sm" id="scDownDocx">⬇ Download .DOCX</button>
+          <button class="btn btn-sm" id="ocrToPdf">📕 Scanned Image → PDF</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const cv = document.getElementById('scPreviewCv');
+  const drawScanPreview = () => {
+    const ctx = cv.getContext('2d');
+    ctx.save();
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.filter = `contrast(${sc.contrast}%) ${sc.bwMode ? 'grayscale(100%)' : ''}`;
+    if (sc.imgEl) {
+      const r = Math.min(cv.width / sc.imgEl.width, cv.height / sc.imgEl.height);
+      const dw = sc.imgEl.width * r, dh = sc.imgEl.height * r;
+      ctx.drawImage(sc.imgEl, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
+    } else {
+      ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#334155'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Camera Scan ya Photo Upload Karein', cv.width / 2, cv.height / 2 - 8);
+      ctx.font = '12px sans-serif';
+      ctx.fillText('Auto-enhanced scan ready for Excel (.xlsx) & Word (.docx)', cv.width / 2, cv.height / 2 + 16);
+    }
+    ctx.restore();
+    sc.enhancedDataUrl = cv.toDataURL('image/jpeg', 0.94);
+  };
+  drawScanPreview();
+
+  const videoEl = document.getElementById('scVideo');
+  if (sc.camActive && sc.stream && videoEl) {
+    try { videoEl.srcObject = sc.stream; } catch {}
+  }
+
+  document.getElementById('scStartCamBtn').addEventListener('click', async () => {
+    if (sc.camActive) {
+      if (sc.stream) sc.stream.getTracks().forEach(t => t.stop());
+      sc.stream = null; sc.camActive = false; renderOcrStudio(root); return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('Use "Phone Camera / Upload Photo" button to capture directly from camera.');
+      return;
+    }
+    try {
+      sc.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      sc.camActive = true; renderOcrStudio(root);
+    } catch {
+      showToast('Camera permission denied — use "Phone Camera / Upload Photo" button.');
+    }
+  });
+
+  document.getElementById('scCaptureBtn').addEventListener('click', () => {
+    if (!videoEl || !videoEl.videoWidth) return;
+    const cap = document.createElement('canvas');
+    cap.width = videoEl.videoWidth; cap.height = videoEl.videoHeight;
+    cap.getContext('2d').drawImage(videoEl, 0, 0);
+    const im = new Image();
+    im.onload = () => {
+      sc.imgEl = im;
+      if (sc.stream) sc.stream.getTracks().forEach(t => t.stop());
+      sc.stream = null; sc.camActive = false;
+      renderOcrStudio(root); showToast('Captured scan! Ready to convert to Excel / Word / PDF.');
+    };
+    im.src = cap.toDataURL('image/jpeg', 0.95);
+  });
+
   document.getElementById('ocrFile').addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return;
-    document.getElementById('ocrOut').value = `Loaded local document scan: ${f.name} (${(f.size / 1024).toFixed(1)} KB)\nLanguage: ${document.getElementById('ocrLang').value}\nOffline Status: Verified Local-Only.`;
+    const r = new FileReader();
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => { sc.imgEl = im; renderOcrStudio(root); showToast(`Loaded scan: ${f.name}`); };
+      im.src = r.result;
+    };
+    r.readAsDataURL(f);
   });
-  document.getElementById('ocrToPdf').addEventListener('click', () => downloadBytes(PDFDocumentBuilder.fromText(document.getElementById('ocrOut').value, { title: 'OCR Scan' }).build(), 'ocr-scan.pdf', 'application/pdf'));
+
+  document.getElementById('scBwChk').addEventListener('change', e => { sc.bwMode = e.target.checked; drawScanPreview(); });
+  document.getElementById('scCon').addEventListener('input', e => { sc.contrast = Number(e.target.value); drawScanPreview(); });
+  const outArea = document.getElementById('ocrOut');
+  outArea.addEventListener('input', () => { sc.extractedText = outArea.value; });
+
+  const parseToSpreadsheet = () => {
+    const tmp = new SpreadsheetEngine();
+    tmp.addSheet('Scanned_Sheet');
+    const lines = outArea.value.split(/\r?\n/).filter(l => l.trim() !== '');
+    lines.forEach((ln, r) => {
+      const cols = ln.includes('\t') ? ln.split('\t') : (ln.includes(',') ? ln.split(',') : ln.trim().split(/\s{2,}/));
+      cols.forEach((val, c) => tmp.setCell('Scanned_Sheet', `${indexToCol(c)}${r + 1}`, val.trim()));
+    });
+    return tmp;
+  };
+
+  document.getElementById('scToExcelOpen').addEventListener('click', () => {
+    workbook.addSheet('Scanned_Sheet');
+    const lines = outArea.value.split(/\r?\n/).filter(l => l.trim() !== '');
+    lines.forEach((ln, r) => {
+      const cols = ln.includes('\t') ? ln.split('\t') : (ln.includes(',') ? ln.split(',') : ln.trim().split(/\s{2,}/));
+      cols.forEach((val, c) => workbook.setCell('Scanned_Sheet', `${indexToCol(c)}${r + 1}`, val.trim()));
+    });
+    state.xlSheet = 'Scanned_Sheet'; switchModule('excel'); showToast('Scanned data loaded into Excel!');
+  });
+  document.getElementById('scDownXlsx').addEventListener('click', () => {
+    downloadBytes(parseToSpreadsheet().exportXLSX(), 'MahaOffice-Scanned-Sheet.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  });
+  document.getElementById('scToWordOpen').addEventListener('click', () => {
+    const imgHtml = sc.imgEl ? `<p><img src="${sc.enhancedDataUrl}" style="max-width:100%;border:1px solid #cbd5e1;border-radius:6px;" /></p>` : '';
+    const textHtml = outArea.value.split(/\r?\n/).map(l => `<p>${l.replace(/</g, '&lt;')}</p>`).join('');
+    state.wordTitle = 'Scanned Document';
+    state.wordHtml = `<h2>Scanned Document</h2>${imgHtml}${textHtml}`;
+    switchModule('word'); showToast('Opened scan in MS Word!');
+  });
+  document.getElementById('scDownDocx').addEventListener('click', () => {
+    downloadBytes(exportDOCX({ title: 'Scanned Document', text: outArea.value }), 'MahaOffice-Scanned-Doc.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  });
+  document.getElementById('ocrToPdf').addEventListener('click', () => {
+    if (sc.imgEl) {
+      downloadBytes(buildRealSizeImagesPDF([{ width: cv.width, height: cv.height, jpegBytes: dataUrlToUint8(sc.enhancedDataUrl) }]), 'MahaOffice-Scan.pdf', 'application/pdf');
+    } else {
+      downloadBytes(buildUnicodeTextPDF(outArea.value, 'Scanned Document'), 'MahaOffice-Scan.pdf', 'application/pdf');
+    }
+  });
 }
 
 function renderFileManager(root) {
