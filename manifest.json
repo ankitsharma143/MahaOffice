@@ -1,14 +1,21 @@
 {
-  "name": "MahaOffice \u2014 by MahaIndustries",
+  "id": "/MahaOffice/",
+  "name": "MahaOffice PRO+ \u2014 by MahaIndustries",
   "short_name": "MahaOffice",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0f172a",
-  "theme_color": "#1d4ed8",
-  "description": "Complete Offline Productivity Suite (Excel, Word, PowerPoint, PDF 4x4, 42-Photo A4 Passport Maker) by MahaIndustries: Pro Ankit Sharma",
+  "theme_color": "#0f172a",
+  "description": "Complete Offline Productivity Suite (Excel, Word, PowerPoint, Photoshop, Animator, 42-Photo A4, PDF 4x4, 55+ Tools) by MahaIndustries: Pro Ankit Sharma",
   "icons": [
+    {
+      "src": "./maha-icon-512.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "./maha-icon-512.png",
       "sizes": "512x512",
