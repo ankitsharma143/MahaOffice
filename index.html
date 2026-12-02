@@ -4447,6 +4447,7 @@ const NAV_ITEMS = [
   { group: 'System & Utilities', id: 'templates', icon: '📋' },
   { group: 'System & Utilities', id: 'backup', icon: '🛡️' },
   { group: 'System & Utilities', id: 'super-tools', icon: '⚡' },
+  { group: 'System & Utilities', id: 'luxury-suite', icon: '👑' },
   { group: 'System & Utilities', id: 'tools', icon: '🧰' },
   { group: 'System & Utilities', id: 'settings', icon: '⚙️' },
 ];
@@ -4556,6 +4557,39 @@ const state = {
   // Image Upload, Edit, Print & Convert state
   imgList: [], // [{ id, name, dataUrl, imgEl, origW, origH }]
   imgActiveIdx: -1,
+  luxCfg: {
+    tab: 'scanner',
+    scanImg: null, scanFilter: 'magic', scanCorners: [[0.08,0.08],[0.92,0.08],[0.92,0.92],[0.08,0.92]],
+    bioType: 'marriage', bioTheme: 'gold', bioPhoto: null,
+    bioData: {
+      name: 'Rahul Sharma', dob: '15/08/1998', ageHeight: '28 Years • 5 ft 9 in',
+      qual: 'B.Tech (CSE) / MBA', job: 'Software Engineer (Delhi NCR)',
+      father: 'Shri Ramesh Sharma (Business)', mother: 'Smt. Sunita Devi',
+      gotra: 'Bhardwaj • Vegetarian', contact: '7500343487 • Bulandshahr, UP',
+      skills: 'MS Office, Tally Prime, Billing, Web Design, Team Management'
+    },
+    stampText: 'MAHA INDUSTRIES', stampBadge: 'VERIFIED', stampPageNums: true, stampDocText: '',
+    formTpl: 'rent',
+    bulkType: 'id', bulkCsv: 'Aarav Verma,Class 10-A,ID-101,9876543210\nPriya Singh,Class 10-B,ID-102,9876543211\nRohan Kumar,Staff,EMP-204,9876543212\nNeha Gupta,Manager,EMP-205,9876543213',
+    quoteParty: 'Shri Balaji Traders', quoteItems: '1. Laptop Service & SSD Upgrade|1|2800\n2. MS Office Setup & Billing|1|1200',
+    menuShop: 'Maha Cafe & Fast Food', menuItems: 'Paneer Tikka|180\nMasala Dosa|120\nCold Coffee|90\nVeg Burger|75',
+    posterTpl: 'diwali', posterTitle: 'MEGA FESTIVE OFFER', posterSub: 'Flat 30% OFF on All Services & Prints!', posterBg: '#7f1d1d', posterAccent: '#facc15',
+    wmText: 'MahaIndustries • 7500343487', wmOpacity: 0.45, wmPos: 'br', wmFiles: [],
+    vaultList: JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('maha_vault_jobs')) || '[]')
+  },
+  combinerCfg: {
+    mode: 'aadhaar',
+    layout: 'a4-side',
+    gapMm: 8,
+    showBorder: true,
+    cutMarks: true,
+    enhanceScan: false,
+    autoCropOnUpload: true,
+    bgColor: '#ffffff',
+    activeSide: 'front',
+    front: { imgEl: null, name: '', w: 0, h: 0, crop: { l: 0, t: 0, r: 1, b: 1 }, rot: 0 },
+    back: { imgEl: null, name: '', w: 0, h: 0, crop: { l: 0, t: 0, r: 1, b: 1 }, rot: 0 }
+  },
   imgCfg: { brightness: 100, contrast: 100, saturate: 100, blur: 0, grayscale: 0, sepia: 0, rotate: 0, flipH: false, flipV: false, resizeW: 800, resizeH: 600, lockAspect: true, watermark: '', borderPx: 0, borderColor: '#1e3a8a', exportFmt: 'image/png', quality: 0.92, printLayout: 'passport', passportPreset: 'a4-42', passNameStamp: '', passDateStamp: '', passCutMarks: true, suitColor: '#0f172a', targetKb: 0, stripExif: true, passportCount: 42, passportPaper: 'A4', photoPdfMode: 'real-size', photosPerPage: 4, photoPdfPaper: 'A4', photoPdfOrient: 'portrait', photoPdfQuality: 0.95, photoPdfBorders: true, photoTab: 'multi-pdf', magicBgRemove: false, bgTolerance: 38, bgReplaceColor: '#ffffff', geminiApiKey: '' },
 
   // Files, Snapshots, Local AI
@@ -4780,6 +4814,7 @@ function renderMain() {
   else if (m === 'templates') renderTemplates(root);
   else if (m === 'backup') renderBackup(root);
   else if (m === 'super-tools') renderSuperToolsHub(root);
+  else if (m === 'luxury-suite') renderLuxurySuite(root);
   else if (m === 'tools') renderTools(root);
   else if (m === 'settings') renderSettings(root);
 }
@@ -4801,6 +4836,8 @@ function renderDashboard(root) {
     { id: 'file-manager', icon: '📦', c1: '#d97706', c2: '#fbbf24', bg: 'linear-gradient(145deg, #fffbeb 0%, #fde68a 100%)', tag: 'FILES & ZIP', desc: 'View/Edit ANY File, ZIP Extractor & Folder→ZIP' },
     { id: 'gst-bill', icon: '🧾', c1: '#15803d', c2: '#22c55e', bg: 'linear-gradient(145deg, #f0fdf4 0%, #dcfce7 100%)', tag: 'GST + KHATA', desc: 'GST Bill, ISO UPI QR, 58/80mm Thermal & Barcodes' },
     { id: 'id-pvc', icon: '💳', c1: '#0369a1', c2: '#0ea5e9', bg: 'linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 100%)', tag: 'PVC 85×54MM', desc: 'Aadhaar, PAN, Voter, DL & Ration Front-Back Print' },
+    { id: 'combiner-shortcut', icon: '🧩', c1: '#c2410c', c2: '#f97316', bg: 'linear-gradient(145deg, #fff7ed 0%, #ffedd5 100%)', tag: 'AADHAAR COMBINER', desc: 'Front+Back Real 85.6×54mm Size, Auto-Crop & Manual Crop' },
+    { id: 'luxury-suite', icon: '👑', c1: '#b45309', c2: '#eab308', bg: 'linear-gradient(145deg, #fefce8 0%, #fef08a 100%)', tag: 'LUXURY+ 10 TOOLS', desc: '4-Corner Scanner, Bio-Data, PDF Stamp, Bulk ID, Posters & Vault' },
     { id: 'super-tools', icon: '⚡', c1: '#4338ca', c2: '#6366f1', bg: 'linear-gradient(145deg, #eef2ff 0%, #e0e7ff 100%)', tag: '55+ TOOLS', desc: 'EMI, SIP, Cash Counter, JSON, SQL, QR, Voice & Vault' },
     { id: 'sig-studio', icon: '✍️', c1: '#9f1239', c2: '#ec4899', bg: 'linear-gradient(145deg, #fdf2f8 0%, #fce7f3 100%)', tag: 'SIGNATURE', desc: 'Touch/Mouse Digital Signature & Transparent Stamp' },
     { id: 'cert-studio', icon: '🏆', c1: '#92400e', c2: '#d97706', bg: 'linear-gradient(145deg, #fefce8 0%, #fef08a 100%)', tag: 'ROYAL GOLD', desc: 'Royal Gold Certificate & Wedding Invitation PDF' },
@@ -4826,9 +4863,11 @@ function renderDashboard(root) {
           </div>
         </div>
         <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn" style="background:linear-gradient(135deg,#facc15,#ca8a04);color:#111827;border:none;font-weight:800;" id="dashLuxBtn">👑 Luxury+ Suite</button>
           <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#111827;border:none;font-weight:800;" id="dashSuper55">⚡ 55+ Super Tools</button>
           <button class="btn" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;" id="dashOpenAnyFile">📂 Any File / ZIP</button>
           <button class="btn" style="background:linear-gradient(135deg,#38bdf8,#0284c7);color:#fff;border:none;" id="dashPass42">🪪 42 Passport</button>
+          <button class="btn" style="background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;border:none;" id="dashCombinerBtn">🧩 Aadhaar Combiner</button>
           <button class="btn" style="background:linear-gradient(135deg,#ec4899,#be123c);color:#fff;border:none;" id="dashPhotosPdf">📸 Photos→PDF</button>
           <button class="btn" style="background:#ffffff;color:#0f172a;border:none;" id="dashBlankXl">📊 Excel</button>
           <button class="btn" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.45);" id="dashInstallBtn">⬇ Install</button>
@@ -4879,7 +4918,12 @@ function renderDashboard(root) {
     pts.forEach((v, i) => { const x = 4 + i * 13, y = 26 - v * 0.85; if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y); });
     sctx.stroke();
   }
-  root.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => switchModule(el.dataset.open)));
+  root.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => {
+    if (el.dataset.open === 'combiner-shortcut') { state.imgCfg.photoTab = 'combiner'; switchModule('image-studio'); }
+    else switchModule(el.dataset.open);
+  }));
+  document.getElementById('dashCombinerBtn')?.addEventListener('click', () => { state.imgCfg.photoTab = 'combiner'; switchModule('image-studio'); });
+  document.getElementById('dashLuxBtn')?.addEventListener('click', () => switchModule('luxury-suite'));
   document.getElementById('dashSuper55').addEventListener('click', () => switchModule('super-tools'));
   document.getElementById('dashOpenAnyFile').addEventListener('click', () => { state.fmSubTab = 'viewer'; switchModule('file-manager'); });
   document.getElementById('dashBlankXl').addEventListener('click', () => { createBlankWorkbook(); switchModule('excel'); });
@@ -6482,10 +6526,11 @@ function renderImageStudio(root) {
         <button class="ribbon-tab ${ic.photoTab === 'multi-pdf' ? 'active' : ''}" data-imtab="multi-pdf">📸 Photos → High-Quality PDF (1–10 Pics/Page)</button>
         <button class="ribbon-tab ${ic.photoTab === 'passport' ? 'active' : ''}" data-imtab="passport">🪪 42-Photo A4 Passport &amp; Magic BG Remove</button>
         <button class="ribbon-tab ${ic.photoTab === 'edit' ? 'active' : ''}" data-imtab="edit">🎨 Edit, Resize &amp; Convert Format</button>
+        <button class="ribbon-tab ${ic.photoTab === 'combiner' ? 'active' : ''}" data-imtab="combiner">🧩 Image Combiner &amp; Aadhaar Front+Back</button>
       </div>
     </div>
 
-    <div class="drop-zone" id="imgDropZone">
+    <div class="drop-zone" id="imgDropZone" style="${ic.photoTab === 'combiner' ? 'display:none;' : ''}">
       <div style="font-weight:700;font-size:14px;margin-bottom:6px;">🖼️ Upload Multiple Photos Together (JPG, PNG, WEBP — Unlimited High Quality)</div>
       <div style="display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;">
         <button type="button" class="btn btn-primary btn-sm" id="btnPickGalleryMulti">+ Select Multiple Photos</button>
@@ -6635,7 +6680,7 @@ function renderImageStudio(root) {
           <canvas id="passportSheetCanvas" class="preview-canvas" width="380" height="537"></canvas>
         </div>
       </div>
-    ` : `
+    ` : ic.photoTab === 'edit' ? `
       <div class="two-col">
         <div class="panel">
           <h3 style="margin:0 0 8px 0;">🔄 Universal Image Format Changer (Any → Any Format)</h3>
@@ -6673,6 +6718,89 @@ function renderImageStudio(root) {
         </div>
         <div class="panel" style="text-align:center;">
           <canvas id="imgEditCanvas" class="preview-canvas" width="480" height="340"></canvas>
+        </div>
+      </div>
+    ` : `
+      <div class="two-col">
+        <div class="panel">
+          <h3 style="margin:0 0 6px 0;">🧩 Image Combiner &amp; Aadhaar Front+Back (Real Size)</h3>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px 0;">Aadhaar/ID ka Front aur Back alag-alag photo upload karein — app <b>Auto-Crop</b> aur <b>Manual Crop</b> ke saath exact <b>Real Aadhaar Size (85.6 × 54 mm)</b> mein print-ready sheet bana dega.</p>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;justify-content:center;">📷 1. Upload Front Photo <input type="file" id="combFrontInp" accept="image/*" style="display:none;" /></label>
+            <label class="btn btn-success btn-sm" style="cursor:pointer;justify-content:center;">📷 2. Upload Back Photo <input type="file" id="combBackInp" accept="image/*" style="display:none;" /></label>
+          </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            <button class="btn btn-sm" id="combAutoFrontBtn">✨ Auto-Crop Front</button>
+            <button class="btn btn-sm" id="combAutoBackBtn">✨ Auto-Crop Back</button>
+            <button class="btn btn-sm btn-primary" id="combAutoBothBtn">✨ Auto-Crop Both</button>
+            <button class="btn btn-sm" id="combSwapBtn">⇄ Swap Front/Back</button>
+          </div>
+
+          <div style="padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+              <strong style="font-size:12.5px;">✂️ Manual Crop &amp; Rotate</strong>
+              <div style="display:flex;gap:4px;">
+                <button class="btn btn-sm ${state.combinerCfg.activeSide === 'front' ? 'btn-primary' : ''}" id="combEditFrontTab">Front</button>
+                <button class="btn btn-sm ${state.combinerCfg.activeSide === 'back' ? 'btn-primary' : ''}" id="combEditBackTab">Back</button>
+              </div>
+            </div>
+            <div style="text-align:center;background:#0f172a;border-radius:8px;padding:6px;margin-bottom:8px;">
+              <canvas id="combCropCanvas" width="380" height="240" style="max-width:100%;touch-action:none;cursor:crosshair;border-radius:4px;"></canvas>
+              <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">Corners/Edges ko drag karein ya niche sliders se crop set karein</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11.5px;">
+              <label>Left Crop (<span id="combLblL">0</span>%) <input type="range" id="combCropL" min="0" max="85" value="${Math.round(state.combinerCfg[state.combinerCfg.activeSide].crop.l * 100)}" style="width:100%;" /></label>
+              <label>Right Crop (<span id="combLblR">100</span>%) <input type="range" id="combCropR" min="15" max="100" value="${Math.round(state.combinerCfg[state.combinerCfg.activeSide].crop.r * 100)}" style="width:100%;" /></label>
+              <label>Top Crop (<span id="combLblT">0</span>%) <input type="range" id="combCropT" min="0" max="85" value="${Math.round(state.combinerCfg[state.combinerCfg.activeSide].crop.t * 100)}" style="width:100%;" /></label>
+              <label>Bottom Crop (<span id="combLblB">100</span>%) <input type="range" id="combCropB" min="15" max="100" value="${Math.round(state.combinerCfg[state.combinerCfg.activeSide].crop.b * 100)}" style="width:100%;" /></label>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+              <button class="btn btn-sm" id="combRotLeftBtn">↺ -90°</button>
+              <button class="btn btn-sm" id="combRotRightBtn">↻ +90°</button>
+              <button class="btn btn-sm" id="combResetCropBtn">↺ Full Image</button>
+              <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="combAutoOnUpload" ${state.combinerCfg.autoCropOnUpload ? 'checked' : ''} /> Auto-Crop on Upload</label>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;margin-bottom:10px;">
+            <label>Combiner Mode
+              <select class="select" id="combModeSel" style="width:100%;margin-top:3px;">
+                <option value="aadhaar" ${state.combinerCfg.mode === 'aadhaar' ? 'selected' : ''}>🪪 Aadhaar / ID Real Size (85.6×54mm)</option>
+                <option value="general" ${state.combinerCfg.mode === 'general' ? 'selected' : ''}>🖼️ General Photo Combiner (Any Size)</option>
+              </select>
+            </label>
+            <label>Print / Output Layout
+              <select class="select" id="combLayoutSel" style="width:100%;margin-top:3px;">
+                <option value="a4-side" ${state.combinerCfg.layout === 'a4-side' ? 'selected' : ''}>A4 Sheet: Side-by-Side (Real Size)</option>
+                <option value="a4-stack" ${state.combinerCfg.layout === 'a4-stack' ? 'selected' : ''}>A4 Sheet: Top-Bottom (Real Size)</option>
+                <option value="a4-2pair" ${state.combinerCfg.layout === 'a4-2pair' ? 'selected' : ''}>A4 Sheet: 2 Pairs (4 Cards)</option>
+                <option value="a4-4pair" ${state.combinerCfg.layout === 'a4-4pair' ? 'selected' : ''}>A4 Sheet: 4 Pairs (8 Cards)</option>
+                <option value="tight-side" ${state.combinerCfg.layout === 'tight-side' ? 'selected' : ''}>Joined Image Only: Side-by-Side</option>
+                <option value="tight-stack" ${state.combinerCfg.layout === 'tight-stack' ? 'selected' : ''}>Joined Image Only: Top-Bottom</option>
+              </select>
+            </label>
+            <label>Gap / Spacing (<span id="combGapLbl">${state.combinerCfg.gapMm}</span> mm)
+              <input type="range" id="combGapRange" min="0" max="25" value="${state.combinerCfg.gapMm}" style="width:100%;margin-top:6px;" />
+            </label>
+            <div style="display:flex;flex-direction:column;gap:4px;justify-content:center;">
+              <label style="font-size:12px;display:flex;align-items:center;gap:5px;"><input type="checkbox" id="combBorderChk" ${state.combinerCfg.showBorder ? 'checked' : ''} /> Cut Border &amp; + Marks</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:5px;"><input type="checkbox" id="combEnhanceChk" ${state.combinerCfg.enhanceScan ? 'checked' : ''} /> ☀️ Scanner Bright &amp; Crisp</label>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="combDlPdfBtn">⬇ Download A4 Real-Size PDF</button>
+            <button class="btn btn-success" id="combDlPngBtn">⬇ Download Combined PNG</button>
+            <button class="btn" id="combDlJpgBtn">⬇ Download JPG</button>
+            <button class="btn btn-primary" id="combPrintBtn" style="background:#7c3aed;border-color:#6d28d9;">🖨️ Direct Print</button>
+          </div>
+        </div>
+
+        <div class="panel" style="text-align:center;">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;" id="combPreviewMeta">LIVE COMBINED PREVIEW • EXACT AADHAAR SIZE (85.6 × 54.0 mm)</div>
+          <canvas id="combPreviewCanvas" class="preview-canvas" width="420" height="594" style="max-width:100%;border:1px solid var(--border);"></canvas>
         </div>
       </div>
     `}
@@ -7015,7 +7143,7 @@ function renderImageStudio(root) {
       renderPassportSheet(hiRes, editCv);
       downloadBytes(buildImagesToPDF([{ width: hiRes.width, height: hiRes.height, jpegBytes: dataUrlToUint8(hiRes.toDataURL('image/jpeg', 0.96)) }], 'A4'), `MahaOffice-Passport-${ic.passportCount}Photos.pdf`, 'application/pdf');
     });
-  } else {
+  } else if (ic.photoTab === 'edit') {
     const editCv = document.getElementById('imgEditCanvas');
     const redraw = () => renderEditedToCanvas(editCv, 480, 340);
     redraw();
@@ -7102,6 +7230,396 @@ function renderImageStudio(root) {
       });
       downloadBytes(buildImagesToPDF([{ width: 1654, height: 2339, jpegBytes: dataUrlToUint8(off.toDataURL('image/jpeg', 0.95)) }], 'A4'), 'MahaOffice-Collage.pdf', 'application/pdf');
     });
+  } else if (ic.photoTab === 'combiner') {
+    const cc = state.combinerCfg;
+
+    const getRotatedCanvas = (sideObj) => {
+      const img = sideObj.imgEl;
+      const rot = ((sideObj.rot % 360) + 360) % 360;
+      const w = (rot === 90 || rot === 270) ? img.height : img.width;
+      const h = (rot === 90 || rot === 270) ? img.width : img.height;
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d');
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.drawImage(img, -img.width / 2, -img.height / 2);
+      return cv;
+    };
+
+    const autoCropSide = (sideObj) => {
+      if (!sideObj.imgEl) return;
+      const src = getRotatedCanvas(sideObj);
+      const maxDim = 280;
+      const sc = Math.min(1, maxDim / Math.max(src.width, src.height));
+      const sw = Math.max(20, Math.round(src.width * sc));
+      const sh = Math.max(20, Math.round(src.height * sc));
+      const tmp = document.createElement('canvas');
+      tmp.width = sw; tmp.height = sh;
+      const tctx = tmp.getContext('2d');
+      tctx.drawImage(src, 0, 0, sw, sh);
+      const data = tctx.getImageData(0, 0, sw, sh).data;
+
+      const samplePatch = (x0, y0) => {
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let y = y0; y < Math.min(sh, y0 + 6); y++) {
+          for (let x = x0; x < Math.min(sw, x0 + 6); x++) {
+            const idx = (y * sw + x) * 4;
+            r += data[idx]; g += data[idx + 1]; b += data[idx + 2]; n++;
+          }
+        }
+        return [r / n, g / n, b / n];
+      };
+      const corners = [samplePatch(0, 0), samplePatch(sw - 6, 0), samplePatch(0, sh - 6), samplePatch(sw - 6, sh - 6)];
+      const bgR = corners.reduce((a, c) => a + c[0], 0) / 4;
+      const bgG = corners.reduce((a, c) => a + c[1], 0) / 4;
+      const bgB = corners.reduce((a, c) => a + c[2], 0) / 4;
+
+      const isFg = (x, y) => {
+        const idx = (y * sw + x) * 4;
+        const dist = Math.abs(data[idx] - bgR) + Math.abs(data[idx + 1] - bgG) + Math.abs(data[idx + 2] - bgB);
+        return dist > 52;
+      };
+
+      let top = 0, bottom = sh - 1, left = 0, right = sw - 1;
+      for (let y = 0; y < sh; y++) {
+        let fg = 0;
+        for (let x = 0; x < sw; x++) if (isFg(x, y)) fg++;
+        if (fg > sw * 0.08) { top = y; break; }
+      }
+      for (let y = sh - 1; y >= top; y--) {
+        let fg = 0;
+        for (let x = 0; x < sw; x++) if (isFg(x, y)) fg++;
+        if (fg > sw * 0.08) { bottom = y; break; }
+      }
+      for (let x = 0; x < sw; x++) {
+        let fg = 0;
+        for (let y = top; y <= bottom; y++) if (isFg(x, y)) fg++;
+        if (fg > (bottom - top + 1) * 0.08) { left = x; break; }
+      }
+      for (let x = sw - 1; x >= left; x--) {
+        let fg = 0;
+        for (let y = top; y <= bottom; y++) if (isFg(x, y)) fg++;
+        if (fg > (bottom - top + 1) * 0.08) { right = x; break; }
+      }
+
+      const l = Math.max(0, left / sw - 0.01);
+      const t = Math.max(0, top / sh - 0.01);
+      const r = Math.min(1, (right + 1) / sw + 0.01);
+      const b = Math.min(1, (bottom + 1) / sh + 0.01);
+      if (r - l >= 0.15 && b - t >= 0.15) {
+        sideObj.crop = { l, t, r, b };
+      } else {
+        sideObj.crop = { l: 0, t: 0, r: 1, b: 1 };
+      }
+    };
+
+    const getCroppedCanvas = (sideObj) => {
+      const rotCv = getRotatedCanvas(sideObj);
+      const c = sideObj.crop;
+      const sx = Math.max(0, Math.round(c.l * rotCv.width));
+      const sy = Math.max(0, Math.round(c.t * rotCv.height));
+      const sw = Math.max(10, Math.round((c.r - c.l) * rotCv.width));
+      const sh = Math.max(10, Math.round((c.b - c.t) * rotCv.height));
+      const out = document.createElement('canvas');
+      out.width = sw; out.height = sh;
+      const ctx = out.getContext('2d');
+      if (cc.enhanceScan) ctx.filter = 'brightness(1.1) contrast(1.18) saturate(1.06)';
+      ctx.drawImage(rotCv, sx, sy, sw, sh, 0, 0, sw, sh);
+      return out;
+    };
+
+    let cropBoxRect = { x: 0, y: 0, w: 0, h: 0 };
+    const drawCropper = () => {
+      const cv = document.getElementById('combCropCanvas');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, cv.width, cv.height);
+      const sideObj = cc[cc.activeSide];
+      document.getElementById('combLblL').textContent = Math.round(sideObj.crop.l * 100);
+      document.getElementById('combLblR').textContent = Math.round(sideObj.crop.r * 100);
+      document.getElementById('combLblT').textContent = Math.round(sideObj.crop.t * 100);
+      document.getElementById('combLblB').textContent = Math.round(sideObj.crop.b * 100);
+      document.getElementById('combCropL').value = Math.round(sideObj.crop.l * 100);
+      document.getElementById('combCropR').value = Math.round(sideObj.crop.r * 100);
+      document.getElementById('combCropT').value = Math.round(sideObj.crop.t * 100);
+      document.getElementById('combCropB').value = Math.round(sideObj.crop.b * 100);
+
+      if (!sideObj.imgEl) {
+        ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`Upload ${cc.activeSide.toUpperCase()} photo above to crop`, cv.width / 2, cv.height / 2);
+        return;
+      }
+      const rotCv = getRotatedCanvas(sideObj);
+      const pad = 12;
+      const sc = Math.min((cv.width - pad * 2) / rotCv.width, (cv.height - pad * 2) / rotCv.height);
+      const dw = rotCv.width * sc, dh = rotCv.height * sc;
+      const dx = (cv.width - dw) / 2, dy = (cv.height - dh) / 2;
+      cropBoxRect = { x: dx, y: dy, w: dw, h: dh };
+      ctx.drawImage(rotCv, dx, dy, dw, dh);
+
+      const cx1 = dx + sideObj.crop.l * dw, cy1 = dy + sideObj.crop.t * dh;
+      const cx2 = dx + sideObj.crop.r * dw, cy2 = dy + sideObj.crop.b * dh;
+      ctx.fillStyle = 'rgba(2,6,23,0.58)';
+      ctx.fillRect(dx, dy, dw, cy1 - dy);
+      ctx.fillRect(dx, cy2, dw, dy + dh - cy2);
+      ctx.fillRect(dx, cy1, cx1 - dx, cy2 - cy1);
+      ctx.fillRect(cx2, cy1, dx + dw - cx2, cy2 - cy1);
+
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      ctx.strokeRect(cx1, cy1, cx2 - cx1, cy2 - cy1);
+      ctx.fillStyle = '#f59e0b';
+      [[cx1, cy1], [cx2, cy1], [cx1, cy2], [cx2, cy2]].forEach(([hx, hy]) => {
+        ctx.fillRect(hx - 5, hy - 5, 10, 10);
+      });
+    };
+
+    const renderCombinedCanvas = (targetCanvas, dpiScale = 1) => {
+      const fCv = cc.front.imgEl ? getCroppedCanvas(cc.front) : null;
+      const bCv = cc.back.imgEl ? getCroppedCanvas(cc.back) : null;
+      const isAadhaar = cc.mode === 'aadhaar';
+      const layout = cc.layout;
+      const gapMm = Number(cc.gapMm) || 0;
+
+      const drawCardSlot = (ctx, imgCv, x, y, w, h, label) => {
+        if (imgCv) {
+          ctx.drawImage(imgCv, x, y, w, h);
+        } else {
+          ctx.fillStyle = '#f8fafc'; ctx.fillRect(x, y, w, h);
+          ctx.fillStyle = '#94a3b8'; ctx.font = `bold ${Math.max(10, Math.round(h * 0.14))}px sans-serif`; ctx.textAlign = 'center';
+          ctx.fillText(label, x + w / 2, y + h / 2 + 4);
+        }
+        if (cc.showBorder) {
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = Math.max(1, dpiScale);
+          ctx.strokeRect(x, y, w, h);
+          if (cc.cutMarks) {
+            const m = Math.max(4, Math.round(5 * dpiScale));
+            ctx.strokeStyle = '#0f172a';
+            [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(([mx, my]) => {
+              ctx.beginPath(); ctx.moveTo(mx - m, my); ctx.lineTo(mx + m, my); ctx.moveTo(mx, my - m); ctx.lineTo(mx, my + m); ctx.stroke();
+            });
+          }
+        }
+      };
+
+      if (layout.startsWith('a4-')) {
+        const pxPerMm = 2 * dpiScale;
+        targetCanvas.width = Math.round(210 * pxPerMm);
+        targetCanvas.height = Math.round(297 * pxPerMm);
+        const ctx = targetCanvas.getContext('2d');
+        ctx.fillStyle = cc.bgColor || '#ffffff'; ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+
+        const cw = (isAadhaar ? 85.6 : 90) * pxPerMm;
+        const ch = (isAadhaar ? 54.0 : (fCv ? (90 * fCv.height / fCv.width) : 56)) * pxPerMm;
+        const chBack = (isAadhaar ? 54.0 : (bCv ? (90 * bCv.height / bCv.width) : 56)) * pxPerMm;
+        const gap = gapMm * pxPerMm;
+
+        if (layout === 'a4-stack') {
+          const x = (targetCanvas.width - cw) / 2;
+          const y1 = 16 * pxPerMm;
+          drawCardSlot(ctx, fCv, x, y1, cw, ch, 'AADHAAR FRONT (85.6×54mm)');
+          drawCardSlot(ctx, bCv, x, y1 + ch + gap, cw, chBack, 'AADHAAR BACK (85.6×54mm)');
+        } else {
+          const pairs = layout === 'a4-4pair' ? 4 : (layout === 'a4-2pair' ? 2 : 1);
+          const x1 = (targetCanvas.width - (cw * 2 + gap)) / 2;
+          const x2 = x1 + cw + gap;
+          for (let r = 0; r < pairs; r++) {
+            const y = (16 * pxPerMm) + r * (Math.max(ch, chBack) + Math.max(8 * pxPerMm, gap));
+            drawCardSlot(ctx, fCv, x1, y, cw, ch, 'FRONT (85.6×54mm)');
+            drawCardSlot(ctx, bCv, x2, y, cw, chBack, 'BACK (85.6×54mm)');
+          }
+        }
+      } else {
+        if (isAadhaar) {
+          const pxPerMm = 3.5 * dpiScale;
+          const cw = Math.round(85.6 * pxPerMm), ch = Math.round(54.0 * pxPerMm);
+          const gap = Math.round(gapMm * pxPerMm), pad = Math.round(4 * pxPerMm);
+          if (layout === 'tight-stack') {
+            targetCanvas.width = cw + pad * 2;
+            targetCanvas.height = ch * 2 + gap + pad * 2;
+            const ctx = targetCanvas.getContext('2d');
+            ctx.fillStyle = cc.bgColor || '#ffffff'; ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+            drawCardSlot(ctx, fCv, pad, pad, cw, ch, 'AADHAAR FRONT');
+            drawCardSlot(ctx, bCv, pad, pad + ch + gap, cw, ch, 'AADHAAR BACK');
+          } else {
+            targetCanvas.width = cw * 2 + gap + pad * 2;
+            targetCanvas.height = ch + pad * 2;
+            const ctx = targetCanvas.getContext('2d');
+            ctx.fillStyle = cc.bgColor || '#ffffff'; ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+            drawCardSlot(ctx, fCv, pad, pad, cw, ch, 'AADHAAR FRONT');
+            drawCardSlot(ctx, bCv, pad + cw + gap, pad, cw, ch, 'AADHAAR BACK');
+          }
+        } else {
+          const fw = fCv ? fCv.width : 600, fh = fCv ? fCv.height : 400;
+          const bw = bCv ? bCv.width : 600, bh = bCv ? bCv.height : 400;
+          const gap = Math.round(gapMm * 4);
+          if (layout === 'tight-stack') {
+            const w = Math.max(fw, bw);
+            const h1 = Math.round(fh * (w / fw)), h2 = Math.round(bh * (w / bw));
+            targetCanvas.width = w; targetCanvas.height = h1 + h2 + gap;
+            const ctx = targetCanvas.getContext('2d');
+            ctx.fillStyle = cc.bgColor || '#ffffff'; ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+            drawCardSlot(ctx, fCv, 0, 0, w, h1, 'PHOTO 1');
+            drawCardSlot(ctx, bCv, 0, h1 + gap, w, h2, 'PHOTO 2');
+          } else {
+            const h = Math.max(fh, bh);
+            const w1 = Math.round(fw * (h / fh)), w2 = Math.round(bw * (h / bh));
+            targetCanvas.width = w1 + w2 + gap; targetCanvas.height = h;
+            const ctx = targetCanvas.getContext('2d');
+            ctx.fillStyle = cc.bgColor || '#ffffff'; ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+            drawCardSlot(ctx, fCv, 0, 0, w1, h, 'PHOTO 1');
+            drawCardSlot(ctx, bCv, w1 + gap, 0, w2, h, 'PHOTO 2');
+          }
+        }
+      }
+    };
+
+    const refreshCombiner = () => {
+      drawCropper();
+      const pv = document.getElementById('combPreviewCanvas');
+      if (pv) renderCombinedCanvas(pv, 1);
+      const meta = document.getElementById('combPreviewMeta');
+      if (meta) {
+        meta.textContent = cc.mode === 'aadhaar'
+          ? 'LIVE COMBINED PREVIEW • EXACT AADHAAR SIZE (85.6 × 54.0 mm)'
+          : 'LIVE COMBINED PREVIEW • GENERAL PHOTO COMBINER';
+      }
+    };
+
+    const loadSideFile = (sideKey, file) => {
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          cc[sideKey] = { imgEl: img, name: file.name, w: img.width, h: img.height, crop: { l: 0, t: 0, r: 1, b: 1 }, rot: 0 };
+          cc.activeSide = sideKey;
+          if (cc.autoCropOnUpload) autoCropSide(cc[sideKey]);
+          renderImageStudio(root);
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(file);
+    };
+
+    document.getElementById('combFrontInp')?.addEventListener('change', (e) => loadSideFile('front', e.target.files[0]));
+    document.getElementById('combBackInp')?.addEventListener('change', (e) => loadSideFile('back', e.target.files[0]));
+    document.getElementById('combAutoFrontBtn')?.addEventListener('click', () => { autoCropSide(cc.front); refreshCombiner(); showToast('✓ Front Auto-Cropped!'); });
+    document.getElementById('combAutoBackBtn')?.addEventListener('click', () => { autoCropSide(cc.back); refreshCombiner(); showToast('✓ Back Auto-Cropped!'); });
+    document.getElementById('combAutoBothBtn')?.addEventListener('click', () => { autoCropSide(cc.front); autoCropSide(cc.back); refreshCombiner(); showToast('✓ Front & Back Auto-Cropped!'); });
+    document.getElementById('combSwapBtn')?.addEventListener('click', () => { const tmp = cc.front; cc.front = cc.back; cc.back = tmp; refreshCombiner(); showToast('Swapped Front & Back!'); });
+    document.getElementById('combEditFrontTab')?.addEventListener('click', () => { cc.activeSide = 'front'; renderImageStudio(root); });
+    document.getElementById('combEditBackTab')?.addEventListener('click', () => { cc.activeSide = 'back'; renderImageStudio(root); });
+    document.getElementById('combRotLeftBtn')?.addEventListener('click', () => { cc[cc.activeSide].rot = (cc[cc.activeSide].rot + 270) % 360; refreshCombiner(); });
+    document.getElementById('combRotRightBtn')?.addEventListener('click', () => { cc[cc.activeSide].rot = (cc[cc.activeSide].rot + 90) % 360; refreshCombiner(); });
+    document.getElementById('combResetCropBtn')?.addEventListener('click', () => { cc[cc.activeSide].crop = { l: 0, t: 0, r: 1, b: 1 }; refreshCombiner(); });
+    document.getElementById('combAutoOnUpload')?.addEventListener('change', (e) => { cc.autoCropOnUpload = e.target.checked; });
+
+    ['L', 'R', 'T', 'B'].forEach((k) => {
+      document.getElementById(`combCrop${k}`)?.addEventListener('input', (e) => {
+        const v = Number(e.target.value) / 100;
+        const c = cc[cc.activeSide].crop;
+        if (k === 'L') c.l = Math.min(v, c.r - 0.1);
+        if (k === 'R') c.r = Math.max(v, c.l + 0.1);
+        if (k === 'T') c.t = Math.min(v, c.b - 0.1);
+        if (k === 'B') c.b = Math.max(v, c.t + 0.1);
+        refreshCombiner();
+      });
+    });
+
+    const cropCv = document.getElementById('combCropCanvas');
+    if (cropCv) {
+      let dragMode = null, startPt = null, startCrop = null;
+      const getPt = (e) => {
+        const rect = cropCv.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        return { x: (t.clientX - rect.left) * (cropCv.width / rect.width), y: (t.clientY - rect.top) * (cropCv.height / rect.height) };
+      };
+      const onDown = (e) => {
+        const sideObj = cc[cc.activeSide];
+        if (!sideObj.imgEl || !cropBoxRect.w) return;
+        const p = getPt(e);
+        const cx1 = cropBoxRect.x + sideObj.crop.l * cropBoxRect.w;
+        const cy1 = cropBoxRect.y + sideObj.crop.t * cropBoxRect.h;
+        const cx2 = cropBoxRect.x + sideObj.crop.r * cropBoxRect.w;
+        const cy2 = cropBoxRect.y + sideObj.crop.b * cropBoxRect.h;
+        const tol = 16;
+        const nearL = Math.abs(p.x - cx1) < tol, nearR = Math.abs(p.x - cx2) < tol;
+        const nearT = Math.abs(p.y - cy1) < tol, nearB = Math.abs(p.y - cy2) < tol;
+        if (nearL && nearT) dragMode = 'tl';
+        else if (nearR && nearT) dragMode = 'tr';
+        else if (nearL && nearB) dragMode = 'bl';
+        else if (nearR && nearB) dragMode = 'br';
+        else if (nearL) dragMode = 'l';
+        else if (nearR) dragMode = 'r';
+        else if (nearT) dragMode = 't';
+        else if (nearB) dragMode = 'b';
+        else if (p.x > cx1 && p.x < cx2 && p.y > cy1 && p.y < cy2) dragMode = 'move';
+        else dragMode = null;
+        if (dragMode) { startPt = p; startCrop = { ...sideObj.crop }; e.preventDefault(); }
+      };
+      const onMove = (e) => {
+        if (!dragMode || !startPt) return;
+        const p = getPt(e);
+        const dx = (p.x - startPt.x) / cropBoxRect.w, dy = (p.y - startPt.y) / cropBoxRect.h;
+        const c = cc[cc.activeSide].crop;
+        if (dragMode === 'move') {
+          const w = startCrop.r - startCrop.l, h = startCrop.b - startCrop.t;
+          c.l = Math.max(0, Math.min(1 - w, startCrop.l + dx));
+          c.t = Math.max(0, Math.min(1 - h, startCrop.t + dy));
+          c.r = c.l + w; c.b = c.t + h;
+        } else {
+          if (dragMode.includes('l')) c.l = Math.max(0, Math.min(startCrop.r - 0.1, startCrop.l + dx));
+          if (dragMode.includes('r')) c.r = Math.min(1, Math.max(startCrop.l + 0.1, startCrop.r + dx));
+          if (dragMode.includes('t')) c.t = Math.max(0, Math.min(startCrop.b - 0.1, startCrop.t + dy));
+          if (dragMode.includes('b')) c.b = Math.min(1, Math.max(startCrop.t + 0.1, startCrop.b + dy));
+        }
+        e.preventDefault();
+        refreshCombiner();
+      };
+      const onUp = () => { dragMode = null; };
+      cropCv.addEventListener('mousedown', onDown); cropCv.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('mousemove', onMove); window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('mouseup', onUp); window.addEventListener('touchend', onUp);
+    }
+
+    document.getElementById('combModeSel')?.addEventListener('change', (e) => { cc.mode = e.target.value; refreshCombiner(); });
+    document.getElementById('combLayoutSel')?.addEventListener('change', (e) => { cc.layout = e.target.value; refreshCombiner(); });
+    document.getElementById('combGapRange')?.addEventListener('input', (e) => { cc.gapMm = Number(e.target.value); document.getElementById('combGapLbl').textContent = cc.gapMm; refreshCombiner(); });
+    document.getElementById('combBorderChk')?.addEventListener('change', (e) => { cc.showBorder = e.target.checked; refreshCombiner(); });
+    document.getElementById('combEnhanceChk')?.addEventListener('change', (e) => { cc.enhanceScan = e.target.checked; refreshCombiner(); });
+
+    const buildHiResCanvas = () => {
+      const off = document.createElement('canvas');
+      const hiScale = cc.layout.startsWith('a4-') ? 5.905 : 3.375;
+      renderCombinedCanvas(off, hiScale);
+      return off;
+    };
+
+    document.getElementById('combDlPdfBtn')?.addEventListener('click', () => {
+      const off = buildHiResCanvas();
+      const pagePt = cc.layout.startsWith('a4-') ? 'A4' : { width: Math.round((off.width / 300) * 72), height: Math.round((off.height / 300) * 72) };
+      const pdfBytes = buildImagesToPDF([{ width: off.width, height: off.height, jpegBytes: dataUrlToUint8(off.toDataURL('image/jpeg', 0.96)) }], pagePt);
+      downloadBytes(pdfBytes, cc.mode === 'aadhaar' ? 'MahaOffice-Aadhaar-RealSize.pdf' : 'MahaOffice-Combined.pdf', 'application/pdf');
+      showToast('✓ Real-Size Print PDF downloaded!');
+    });
+    document.getElementById('combDlPngBtn')?.addEventListener('click', () => {
+      const off = buildHiResCanvas();
+      downloadBytes(dataUrlToUint8(off.toDataURL('image/png')), 'MahaOffice-Combined.png', 'image/png');
+    });
+    document.getElementById('combDlJpgBtn')?.addEventListener('click', () => {
+      const off = buildHiResCanvas();
+      downloadBytes(dataUrlToUint8(off.toDataURL('image/jpeg', 0.95)), 'MahaOffice-Combined.jpg', 'image/jpeg');
+    });
+    document.getElementById('combPrintBtn')?.addEventListener('click', () => {
+      const off = buildHiResCanvas();
+      const url = off.toDataURL('image/png');
+      const pa = document.getElementById('printArea');
+      pa.innerHTML = `<style>@page{size:A4;margin:0;}</style><img src="${url}" style="width:100%;max-width:210mm;display:block;margin:0 auto;" />`;
+      window.print();
+    });
+
+    refreshCombiner();
   }
 }
 
@@ -7442,6 +7960,7 @@ function renderIdPvcStudio(root) {
           <label style="font-size:12px;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="pvcMirrorBack" ${pv.mirrorBack ? 'checked' : ''} /> Duplex Mirror Back</label>
         </div>
         <p style="font-size:12.5px;color:var(--muted);margin-top:0;">Front aur Back ID photo upload karein — app exact standard PVC card size (85.6×54mm) mein A4 par align karke print-ready PDF bana dega.</p>
+        <button class="btn btn-sm btn-primary" id="pvcOpenCombinerBtn" style="margin-bottom:10px;background:linear-gradient(135deg,#ea580c,#d97706);border:none;">🧩 Open Image Combiner (Auto-Crop + Manual Crop + Side/Stack)</button>
         <div style="display:grid;gap:10px;margin-bottom:12px;">
           <label class="btn btn-primary btn-sm" style="cursor:pointer;justify-content:center;">1. Upload Front Side Image <input type="file" id="pvcFrontInp" accept="image/*" style="display:none;" /></label>
           <label class="btn btn-success btn-sm" style="cursor:pointer;justify-content:center;">2. Upload Back Side Image <input type="file" id="pvcBackInp" accept="image/*" style="display:none;" /></label>
@@ -7505,6 +8024,7 @@ function renderIdPvcStudio(root) {
       r.readAsDataURL(f);
     });
   };
+  document.getElementById('pvcOpenCombinerBtn')?.addEventListener('click', () => { state.imgCfg.photoTab = 'combiner'; switchModule('image-studio'); });
   loadSide(document.getElementById('pvcFrontInp'), 'frontImg');
   loadSide(document.getElementById('pvcBackInp'), 'backImg');
   document.getElementById('pvcPairs').addEventListener('change', e => { pv.pairsCount = Number(e.target.value); renderIdPvcStudio(root); });
@@ -9010,6 +9530,687 @@ function renderTools(root) {
   document.getElementById('hInp').addEventListener('input', runH);
 }
 
+
+// ============================================================================
+// LUXURY+ PRO SUITE (10 NEXT-LEVEL OFFLINE TOOLS)
+// ============================================================================
+function renderLuxurySuite(root) {
+  const lc = state.luxCfg;
+  const tabs = [
+    ['scanner', '📐 4-Corner Scanner'],
+    ['biodata', '💍 Bio-Data & CV'],
+    ['pdfstamp', '💧 PDF Watermark'],
+    ['forms', '📜 Legal & Govt Forms'],
+    ['bulkcards', '🪪 Bulk ID & Visiting'],
+    ['bizkit', '🧾 Quote / Price / QR'],
+    ['posters', '🎉 Festival Posters'],
+    ['batchwm', '🏷️ Batch Photo Stamp'],
+    ['recorder', '🎥 Screen Recorder'],
+    ['vault', '🗄️ Vault & Voice']
+  ];
+
+  root.innerHTML = `
+    <div class="office-ribbon-wrap">
+      <div class="ribbon-tabs">
+        ${tabs.map(([id, lbl]) => `<button class="ribbon-tab ${lc.tab === id ? 'active' : ''}" data-luxtab="${id}">${lbl}</button>`).join('')}
+      </div>
+    </div>
+    <div id="luxTabBody"></div>
+  `;
+
+  root.querySelectorAll('[data-luxtab]').forEach(b => b.addEventListener('click', () => {
+    lc.tab = b.dataset.luxtab;
+    renderLuxurySuite(root);
+  }));
+
+  const body = document.getElementById('luxTabBody');
+
+  if (lc.tab === 'scanner') {
+    body.innerHTML = `
+      <div class="two-col">
+        <div class="panel">
+          <h3 style="margin:0 0 6px 0;">📐 4-Corner Perspective Scanner &amp; Xerox Clean</h3>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px 0;">Tedhe-medhe document ya marksheet ke 4 corners drag karke seedha flat scan &amp; crisp Xerox PDF banaein.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;">📷 Upload / Camera Photo <input type="file" id="luxScanInp" accept="image/*" style="display:none;" /></label>
+            <button class="btn btn-sm" id="luxScanReset">↺ Reset Corners</button>
+          </div>
+          <div style="background:#0f172a;padding:8px;border-radius:8px;text-align:center;margin-bottom:10px;">
+            <canvas id="luxScanSrcCv" width="380" height="270" style="max-width:100%;touch-action:none;cursor:crosshair;border-radius:4px;"></canvas>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">4 Peelo/Neelo corners ko drag karke document par rakhein</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+            <select class="select" id="luxScanFilter">
+              <option value="magic" ${lc.scanFilter === 'magic' ? 'selected' : ''}>✨ Magic Color Scan</option>
+              <option value="xerox" ${lc.scanFilter === 'xerox' ? 'selected' : ''}>📄 B&amp;W Xerox Crisp</option>
+              <option value="orig" ${lc.scanFilter === 'orig' ? 'selected' : ''}>🖼️ Original Flat</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="luxScanWarpBtn">⚡ Warp &amp; Flatten</button>
+            <button class="btn btn-success btn-sm" id="luxScanPdfBtn">⬇ Download Scan PDF</button>
+            <button class="btn btn-sm" id="luxScanPngBtn">⬇ PNG</button>
+          </div>
+        </div>
+        <div class="panel" style="text-align:center;">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">FLAT SCANNED OUTPUT PREVIEW</div>
+          <canvas id="luxScanOutCv" class="preview-canvas" width="420" height="594" style="max-width:100%;border:1px solid var(--border);"></canvas>
+        </div>
+      </div>
+    `;
+    let srcRect = { x: 0, y: 0, w: 380, h: 270 };
+    const drawSrc = () => {
+      const cv = document.getElementById('luxScanSrcCv');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, cv.width, cv.height);
+      if (!lc.scanImg) {
+        ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Upload tilted document / Aadhaar photo above', cv.width / 2, cv.height / 2);
+        return;
+      }
+      const sc = Math.min((cv.width - 20) / lc.scanImg.width, (cv.height - 20) / lc.scanImg.height);
+      const dw = lc.scanImg.width * sc, dh = lc.scanImg.height * sc;
+      const dx = (cv.width - dw) / 2, dy = (cv.height - dh) / 2;
+      srcRect = { x: dx, y: dy, w: dw, h: dh };
+      ctx.drawImage(lc.scanImg, dx, dy, dw, dh);
+      const pts = lc.scanCorners.map(([u, v]) => [dx + u * dw, dy + v * dh]);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+      pts.slice(1).forEach(p => ctx.lineTo(p[0], p[1])); ctx.closePath(); ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      pts.forEach(([px, py]) => { ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill(); });
+    };
+    const warpScan = () => {
+      const out = document.getElementById('luxScanOutCv');
+      if (!out) return;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, out.width, out.height);
+      if (!lc.scanImg) {
+        ctx.fillStyle = '#64748b'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Scanned document will appear here', out.width / 2, out.height / 2);
+        return;
+      }
+      const tmp = document.createElement('canvas');
+      const sw = Math.min(800, lc.scanImg.width), sh = Math.round(lc.scanImg.height * (sw / lc.scanImg.width));
+      tmp.width = sw; tmp.height = sh;
+      const tctx = tmp.getContext('2d'); tctx.drawImage(lc.scanImg, 0, 0, sw, sh);
+      const sData = tctx.getImageData(0, 0, sw, sh).data;
+      const ow = out.width, oh = out.height;
+      const oImg = ctx.createImageData(ow, oh);
+      const od = oImg.data;
+      const c = lc.scanCorners;
+      const [p0, p1, p2, p3] = c; // TL, TR, BR, BL
+      for (let y = 0; y < oh; y++) {
+        const v = y / (oh - 1);
+        for (let x = 0; x < ow; x++) {
+          const u = x / (ow - 1);
+          const sxNorm = (1 - u) * (1 - v) * p0[0] + u * (1 - v) * p1[0] + u * v * p2[0] + (1 - u) * v * p3[0];
+          const syNorm = (1 - u) * (1 - v) * p0[1] + u * (1 - v) * p1[1] + u * v * p2[1] + (1 - u) * v * p3[1];
+          const sx = Math.max(0, Math.min(sw - 1, Math.round(sxNorm * (sw - 1))));
+          const sy = Math.max(0, Math.min(sh - 1, Math.round(syNorm * (sh - 1))));
+          const si = (sy * sw + sx) * 4, di = (y * ow + x) * 4;
+          let r = sData[si], g = sData[si + 1], b = sData[si + 2];
+          if (lc.scanFilter === 'xerox') {
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            const bw = lum > 135 ? 255 : Math.max(0, Math.round((lum / 135) * 80));
+            r = g = b = bw;
+          } else if (lc.scanFilter === 'magic') {
+            r = Math.min(255, Math.max(0, Math.round((r - 128) * 1.25 + 145)));
+            g = Math.min(255, Math.max(0, Math.round((g - 128) * 1.25 + 145)));
+            b = Math.min(255, Math.max(0, Math.round((b - 128) * 1.25 + 145)));
+          }
+          od[di] = r; od[di + 1] = g; od[di + 2] = b; od[di + 3] = 255;
+        }
+      }
+      ctx.putImageData(oImg, 0, 0);
+    };
+    document.getElementById('luxScanInp')?.addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => { lc.scanImg = img; drawSrc(); warpScan(); };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(f);
+    });
+    document.getElementById('luxScanReset')?.addEventListener('click', () => { lc.scanCorners = [[0.08,0.08],[0.92,0.08],[0.92,0.92],[0.08,0.92]]; drawSrc(); warpScan(); });
+    document.getElementById('luxScanFilter')?.addEventListener('change', (e) => { lc.scanFilter = e.target.value; warpScan(); });
+    document.getElementById('luxScanWarpBtn')?.addEventListener('click', warpScan);
+    document.getElementById('luxScanPdfBtn')?.addEventListener('click', () => {
+      warpScan();
+      const cv = document.getElementById('luxScanOutCv');
+      downloadBytes(buildImagesToPDF([{ width: cv.width, height: cv.height, jpegBytes: dataUrlToUint8(cv.toDataURL('image/jpeg', 0.95)) }], 'A4'), 'MahaOffice-Perspective-Scan.pdf', 'application/pdf');
+    });
+    document.getElementById('luxScanPngBtn')?.addEventListener('click', () => {
+      warpScan();
+      const cv = document.getElementById('luxScanOutCv');
+      downloadBytes(dataUrlToUint8(cv.toDataURL('image/png')), 'MahaOffice-Scan.png', 'image/png');
+    });
+    const scv = document.getElementById('luxScanSrcCv');
+    if (scv) {
+      let dragIdx = -1;
+      const getP = (e) => { const rect = scv.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return { x: (t.clientX - rect.left) * (scv.width / rect.width), y: (t.clientY - rect.top) * (scv.height / rect.height) }; };
+      const down = (e) => {
+        const p = getP(e);
+        dragIdx = lc.scanCorners.findIndex(([u, v]) => Math.hypot((srcRect.x + u * srcRect.w) - p.x, (srcRect.y + v * srcRect.h) - p.y) < 22);
+        if (dragIdx >= 0) e.preventDefault();
+      };
+      const move = (e) => {
+        if (dragIdx < 0) return;
+        const p = getP(e);
+        lc.scanCorners[dragIdx] = [Math.max(0, Math.min(1, (p.x - srcRect.x) / srcRect.w)), Math.max(0, Math.min(1, (p.y - srcRect.y) / srcRect.h))];
+        e.preventDefault(); drawSrc();
+      };
+      const up = () => { if (dragIdx >= 0) { dragIdx = -1; warpScan(); } };
+      scv.addEventListener('mousedown', down); scv.addEventListener('touchstart', down, { passive: false });
+      window.addEventListener('mousemove', move); window.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('mouseup', up); window.addEventListener('touchend', up);
+    }
+    drawSrc(); warpScan();
+
+  } else if (lc.tab === 'biodata') {
+    const bd = lc.bioData;
+    body.innerHTML = `
+      <div class="two-col">
+        <div class="panel">
+          <h3 style="margin:0 0 8px 0;">💍 Royal Marriage Bio-Data &amp; Pro Resume (CV) Maker</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <select class="select" id="bioTypeSel">
+              <option value="marriage" ${lc.bioType === 'marriage' ? 'selected' : ''}>💍 Royal Marriage Bio-Data</option>
+              <option value="cv" ${lc.bioType === 'cv' ? 'selected' : ''}>💼 Pro Corporate Resume / CV</option>
+            </select>
+            <select class="select" id="bioThemeSel">
+              <option value="gold" ${lc.bioTheme === 'gold' ? 'selected' : ''}>👑 Royal Gold &amp; Maroon</option>
+              <option value="navy" ${lc.bioTheme === 'navy' ? 'selected' : ''}>💎 Corporate Navy &amp; Gold</option>
+            </select>
+          </div>
+          <label class="btn btn-sm btn-primary" style="cursor:pointer;margin-bottom:8px;">📷 Upload Photo <input type="file" id="bioPhotoInp" accept="image/*" style="display:none;" /></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;">
+            <label>Full Name <input class="input" id="bdName" value="${bd.name}" style="width:100%;" /></label>
+            <label>Date of Birth <input class="input" id="bdDob" value="${bd.dob}" style="width:100%;" /></label>
+            <label>Age / Height <input class="input" id="bdAge" value="${bd.ageHeight}" style="width:100%;" /></label>
+            <label>Education <input class="input" id="bdQual" value="${bd.qual}" style="width:100%;" /></label>
+            <label>Job / Profession <input class="input" id="bdJob" value="${bd.job}" style="width:100%;" /></label>
+            <label>Father Name <input class="input" id="bdFather" value="${bd.father}" style="width:100%;" /></label>
+            <label>Mother Name <input class="input" id="bdMother" value="${bd.mother}" style="width:100%;" /></label>
+            <label>Gotra / Details <input class="input" id="bdGotra" value="${bd.gotra}" style="width:100%;" /></label>
+            <label style="grid-column:1/-1;">Contact &amp; Address <input class="input" id="bdContact" value="${bd.contact}" style="width:100%;" /></label>
+            <label style="grid-column:1/-1;">Skills / Extra Info <input class="input" id="bdSkills" value="${bd.skills}" style="width:100%;" /></label>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="bioDlPdf">⬇ Download A4 Bio-Data / CV PDF</button>
+            <button class="btn btn-success" id="bioPrintBtn">🖨️ Print A4</button>
+          </div>
+        </div>
+        <div class="panel" style="text-align:center;">
+          <canvas id="bioCanvas" class="preview-canvas" width="595" height="842" style="max-width:100%;border:1px solid var(--border);"></canvas>
+        </div>
+      </div>
+    `;
+    const drawBio = (cv) => {
+      const ctx = cv.getContext('2d');
+      const W = cv.width, H = cv.height;
+      const isGold = lc.bioTheme === 'gold';
+      ctx.fillStyle = isGold ? '#fffbeb' : '#f8fafc'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = isGold ? '#b45309' : '#1e3a8a'; ctx.lineWidth = 8; ctx.strokeRect(18, 18, W - 36, H - 36);
+      ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2; ctx.strokeRect(28, 28, W - 56, H - 56);
+      ctx.fillStyle = isGold ? '#7f1d1d' : '#0f172a'; ctx.fillRect(28, 28, W - 56, 95);
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 26px Georgia, serif'; ctx.textAlign = 'center';
+      ctx.fillText(lc.bioType === 'marriage' ? 'BIO-DATA (विवाह परिचय पत्र)' : 'CURRICULUM VITAE / RESUME', W / 2, 76);
+      ctx.fillStyle = '#fef3c7'; ctx.font = '13px sans-serif';
+      ctx.fillText('MahaOffice Luxury Studio • MahaIndustries', W / 2, 102);
+
+      if (lc.bioPhoto) {
+        ctx.drawImage(lc.bioPhoto, W - 165, 145, 115, 145);
+        ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 3; ctx.strokeRect(W - 165, 145, 115, 145);
+      } else {
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(W - 165, 145, 115, 145);
+        ctx.fillStyle = '#64748b'; ctx.font = '12px sans-serif'; ctx.fillText('PHOTO', W - 107, 222);
+      }
+
+      const rows = lc.bioType === 'marriage' ? [
+        ['Full Name', bd.name], ['Date of Birth', bd.dob], ['Age & Height', bd.ageHeight],
+        ['Education', bd.qual], ['Profession / Job', bd.job], ['Gotra / Lifestyle', bd.gotra],
+        ['Father Name', bd.father], ['Mother Name', bd.mother], ['Contact & Address', bd.contact], ['About / Note', bd.skills]
+      ] : [
+        ['Candidate Name', bd.name], ['Date of Birth', bd.dob], ['Qualification', bd.qual],
+        ['Experience / Role', bd.job], ['Core Skills', bd.skills], ['Father Name', bd.father],
+        ['Contact & Address', bd.contact], ['Declaration', 'I hereby declare all information is true.']
+      ];
+      let y = 170;
+      ctx.textAlign = 'left';
+      rows.forEach(([k, v]) => {
+        ctx.fillStyle = isGold ? '#92400e' : '#1e3a8a'; ctx.font = 'bold 14px sans-serif';
+        ctx.fillText(k + ':', 52, y);
+        ctx.fillStyle = '#0f172a'; ctx.font = '14px sans-serif';
+        ctx.fillText(String(v || '').slice(0, 44), 195, y);
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(52, y + 10); ctx.lineTo(W - 180, y + 10); ctx.stroke();
+        y += 42;
+      });
+    };
+    const cv = document.getElementById('bioCanvas'); drawBio(cv);
+    ['bdName','bdDob','bdAge','bdQual','bdJob','bdFather','bdMother','bdGotra','bdContact','bdSkills'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', (e) => {
+        const map = { bdName:'name', bdDob:'dob', bdAge:'ageHeight', bdQual:'qual', bdJob:'job', bdFather:'father', bdMother:'mother', bdGotra:'gotra', bdContact:'contact', bdSkills:'skills' };
+        bd[map[id]] = e.target.value; drawBio(cv);
+      });
+    });
+    document.getElementById('bioTypeSel')?.addEventListener('change', (e) => { lc.bioType = e.target.value; drawBio(cv); });
+    document.getElementById('bioThemeSel')?.addEventListener('change', (e) => { lc.bioTheme = e.target.value; drawBio(cv); });
+    document.getElementById('bioPhotoInp')?.addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = (ev) => { const im = new Image(); im.onload = () => { lc.bioPhoto = im; drawBio(cv); }; im.src = ev.target.result; }; r.readAsDataURL(f);
+    });
+    document.getElementById('bioDlPdf')?.addEventListener('click', () => {
+      const hi = document.createElement('canvas'); hi.width = 1190; hi.height = 1684;
+      const hctx = hi.getContext('2d'); hctx.scale(2, 2); drawBio({ width: 595, height: 842, getContext: () => hctx });
+      downloadBytes(buildImagesToPDF([{ width: 1190, height: 1684, jpegBytes: dataUrlToUint8(hi.toDataURL('image/jpeg', 0.95)) }], 'A4'), `MahaOffice-${lc.bioType}.pdf`, 'application/pdf');
+    });
+    document.getElementById('bioPrintBtn')?.addEventListener('click', () => {
+      triggerPrintHtml(`<div style="text-align:center;"><img src="${cv.toDataURL('image/png')}" style="width:100%;max-width:210mm;" /></div>`);
+    });
+
+  } else if (lc.tab === 'pdfstamp') {
+    body.innerHTML = `
+      <div class="panel" style="max-width:720px;">
+        <h3 style="margin:0 0 8px 0;">💧 PDF Watermark, Page Numbers &amp; Official Stamp Studio</h3>
+        <p style="font-size:12px;color:var(--muted);margin-top:0;">Kisi bhi uploaded PDF par Diagonal Watermark, Page Numbers (Page 1 of N), aur PAID/VERIFIED stamp lagaein.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-size:12px;">
+          <label>Upload PDF File <input type="file" id="stPdfInp" accept="application/pdf" class="input" style="width:100%;" /></label>
+          <label>Diagonal Watermark Text <input class="input" id="stWmTxt" value="${lc.stampText}" style="width:100%;" /></label>
+          <label>Official Stamp Badge <select class="select" id="stBadgeSel" style="width:100%;">
+            <option value="VERIFIED" ${lc.stampBadge === 'VERIFIED' ? 'selected' : ''}>✓ VERIFIED</option>
+            <option value="PAID" ${lc.stampBadge === 'PAID' ? 'selected' : ''}>💰 PAID</option>
+            <option value="CONFIDENTIAL" ${lc.stampBadge === 'CONFIDENTIAL' ? 'selected' : ''}>🔒 CONFIDENTIAL</option>
+            <option value="ORIGINAL" ${lc.stampBadge === 'ORIGINAL' ? 'selected' : ''}>★ ORIGINAL</option>
+          </select></label>
+          <label style="display:flex;align-items:center;gap:6px;margin-top:16px;"><input type="checkbox" id="stPageNums" ${lc.stampPageNums ? 'checked' : ''} /> Add "Page X of N" Footer</label>
+        </div>
+        <button class="btn btn-primary" id="stApplyPdfBtn">💧 Apply Stamp &amp; Download Watermarked PDF</button>
+        <div id="stStatusTxt" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
+      </div>
+    `;
+    let uploadedPdfBytes = null;
+    document.getElementById('stPdfInp')?.addEventListener('change', async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      uploadedPdfBytes = new Uint8Array(await f.arrayBuffer());
+      document.getElementById('stStatusTxt').textContent = `Loaded PDF: ${f.name} (${Math.round(uploadedPdfBytes.length / 1024)} KB)`;
+    });
+    document.getElementById('stWmTxt')?.addEventListener('input', (e) => { lc.stampText = e.target.value; });
+    document.getElementById('stBadgeSel')?.addEventListener('change', (e) => { lc.stampBadge = e.target.value; });
+    document.getElementById('stPageNums')?.addEventListener('change', (e) => { lc.stampPageNums = e.target.checked; });
+    document.getElementById('stApplyPdfBtn')?.addEventListener('click', async () => {
+      if (uploadedPdfBytes && typeof window.PDFLib !== 'undefined') {
+        const doc = await window.PDFLib.PDFDocument.load(uploadedPdfBytes);
+        const pages = doc.getPages();
+        pages.forEach((pg, idx) => {
+          const { width, height } = pg.getSize();
+          pg.drawText(lc.stampText || 'MAHA OFFICE', { x: width * 0.2, y: height * 0.45, size: 36, opacity: 0.22, rotate: window.PDFLib.degrees(35) });
+          pg.drawText(`[${lc.stampBadge}]`, { x: width - 130, y: height - 45, size: 14, opacity: 0.75 });
+          if (lc.stampPageNums) pg.drawText(`Page ${idx + 1} of ${pages.length}`, { x: width / 2 - 35, y: 18, size: 10, opacity: 0.7 });
+        });
+        downloadBytes(new Uint8Array(await doc.save()), 'MahaOffice-Watermarked.pdf', 'application/pdf');
+      } else {
+        const off = document.createElement('canvas'); off.width = 595; off.height = 842;
+        const c = off.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0,0,595,842);
+        c.save(); c.translate(297, 421); c.rotate(-0.6); c.fillStyle = 'rgba(180,83,9,0.22)'; c.font = 'bold 42px sans-serif'; c.textAlign = 'center';
+        c.fillText(lc.stampText, 0, 0); c.restore();
+        c.strokeStyle = '#dc2626'; c.lineWidth = 3; c.strokeRect(430, 30, 130, 42);
+        c.fillStyle = '#dc2626'; c.font = 'bold 18px sans-serif'; c.textAlign = 'center'; c.fillText(lc.stampBadge, 495, 57);
+        c.fillStyle = '#334155'; c.font = '12px sans-serif'; c.fillText('Sample Watermarked Page (Upload PDF on live app to stamp multi-page PDFs)', 297, 790);
+        downloadBytes(buildImagesToPDF([{ width: 595, height: 842, jpegBytes: dataUrlToUint8(off.toDataURL('image/jpeg', 0.94)) }], 'A4'), 'MahaOffice-Stamped.pdf', 'application/pdf');
+      }
+      showToast('✓ Watermarked PDF ready!');
+    });
+
+  } else if (lc.tab === 'forms') {
+    const FORM_TPLS = {
+      rent: `RENT AGREEMENT (किरायानामा)\n\nThis Rent Agreement is made on ${new Date().toLocaleDateString()} between:\nLandlord: ______________________ (First Party)\nTenant: ________________________ (Second Party)\nProperty Address: _______________________________\nMonthly Rent: Rs. ________/- per month | Security Deposit: Rs. ________/-\nDuration: 11 Months\n\nSignatures:\n1. Landlord: ____________   2. Tenant: ____________`,
+      bank: `To,\nThe Branch Manager,\n________________ Bank,\n\nSubject: Application for KYC Update / Mobile Number Link\n\nRespected Sir/Madam,\nI request you to kindly update my KYC / Mobile Number in my Savings Account No: __________________.\nEnclosed: Aadhaar Card & PAN Card Copy.\n\nThanking You,\nName: __________________  Mobile: ______________`,
+      affidavit: `SELF-DECLARATION / AFFIDAVIT (शपथ-पत्र)\n\nI, ________________________ S/o / D/o ________________________, resident of ____________________________, do hereby solemnly affirm and declare that all the documents and details submitted by me are true and correct to the best of my knowledge.\n\nDeponent Signature: ______________\nDate: ${new Date().toLocaleDateString()}`,
+      tc: `सेवा में,\nश्रीमान प्रधानाचार्य महोदय,\n________________ विद्यालय।\n\nविषय: स्थानांतरण प्रमाण-पत्र (T.C.) प्राप्त करने हेतु प्रार्थना-पत्र।\n\nमहोदय,\nसविनय निवेदन है कि मैं आपके विद्यालय की कक्षा ____ का छात्र/छात्रा हूँ। पारिवारिक कारणों से मुझे दूसरे शहर जाना पड़ रहा है। अतः मुझे T.C. प्रदान करने की कृपा करें।\n\nआपका आज्ञाकारी शिष्य/शिष्या:\nनाम: ______________  दिनांक: ${new Date().toLocaleDateString()}`
+    };
+    if (!lc.stampDocText) lc.stampDocText = FORM_TPLS[lc.formTpl];
+    body.innerHTML = `
+      <div class="panel">
+        <h3 style="margin:0 0 8px 0;">📜 Ready Applications, Rent Agreement &amp; Govt Forms (EN/HI)</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button class="btn btn-sm ${lc.formTpl==='rent'?'btn-primary':''}" data-ftpl="rent">🏠 Rent Agreement</button>
+          <button class="btn btn-sm ${lc.formTpl==='bank'?'btn-primary':''}" data-ftpl="bank">🏦 Bank KYC Letter</button>
+          <button class="btn btn-sm ${lc.formTpl==='affidavit'?'btn-primary':''}" data-ftpl="affidavit">⚖️ Affidavit / शपथ-पत्र</button>
+          <button class="btn btn-sm ${lc.formTpl==='tc'?'btn-primary':''}" data-ftpl="tc">🎓 Hindi School TC</button>
+        </div>
+        <textarea class="code-area" id="luxFormTxt" style="min-height:260px;">${lc.stampDocText}</textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="luxFormPdfBtn">⬇ Download A4 PDF</button>
+          <button class="btn btn-success" id="luxFormSendWordBtn">📝 Edit in MS Word</button>
+        </div>
+      </div>
+    `;
+    body.querySelectorAll('[data-ftpl]').forEach(b => b.addEventListener('click', () => {
+      lc.formTpl = b.dataset.ftpl; lc.stampDocText = FORM_TPLS[lc.formTpl]; renderLuxurySuite(root);
+    }));
+    document.getElementById('luxFormTxt')?.addEventListener('input', (e) => { lc.stampDocText = e.target.value; });
+    document.getElementById('luxFormPdfBtn')?.addEventListener('click', () => {
+      downloadBytes(createUnicodePdfFromHtml('Ready Form', `<pre style="font-family:sans-serif;white-space:pre-wrap;font-size:14px;">${lc.stampDocText}</pre>`), 'MahaOffice-Form.pdf', 'application/pdf');
+    });
+    document.getElementById('luxFormSendWordBtn')?.addEventListener('click', () => {
+      state.wordHtml = `<pre style="font-family:inherit;white-space:pre-wrap;">${lc.stampDocText}</pre>`; switchModule('word');
+    });
+
+  } else if (lc.tab === 'bulkcards') {
+    body.innerHTML = `
+      <div class="two-col">
+        <div class="panel">
+          <h3 style="margin:0 0 8px 0;">🪪 Bulk ID Card &amp; Visiting Card A4 Generator</h3>
+          <select class="select" id="blkTypeSel" style="width:100%;margin-bottom:8px;">
+            <option value="id" ${lc.bulkType==='id'?'selected':''}>🏫 School / Office ID Cards (85.6×54mm • 8/A4)</option>
+            <option value="visiting" ${lc.bulkType==='visiting'?'selected':''}>💼 Luxury Visiting Cards (90×50mm • 8/A4)</option>
+          </select>
+          <label style="font-size:12px;">CSV Rows (Name, Role/Class, ID/Phone, Dept)
+            <textarea class="code-area" id="blkCsvInp" style="min-height:170px;margin-top:4px;">${lc.bulkCsv}</textarea>
+          </label>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="blkPdfBtn">⬇ Download A4 Cards PDF</button>
+            <button class="btn btn-success" id="blkPrintBtn">🖨️ Print A4 Sheet</button>
+          </div>
+        </div>
+        <div class="panel" style="text-align:center;">
+          <canvas id="blkCanvas" class="preview-canvas" width="420" height="594" style="max-width:100%;border:1px solid var(--border);"></canvas>
+        </div>
+      </div>
+    `;
+    const drawBulk = (cv) => {
+      const sc = cv.width / 210; cv.height = Math.round(297 * sc);
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+      const rows = (lc.bulkCsv || '').split(/\r?\n/).filter(Boolean).slice(0, 8);
+      const cw = (lc.bulkType === 'id' ? 85.6 : 90) * sc, ch = (lc.bulkType === 'id' ? 54 : 50) * sc;
+      const gx = 10 * sc, gy = 10 * sc, sx = (cv.width - cw * 2 - gx) / 2, sy = 14 * sc;
+      rows.forEach((line, i) => {
+        const [nm, role, idno, dept] = line.split(',').map(s => (s || '').trim());
+        const x = sx + (i % 2) * (cw + gx), y = sy + Math.floor(i / 2) * (ch + gy);
+        ctx.fillStyle = lc.bulkType === 'id' ? '#eff6ff' : '#0f172a'; ctx.fillRect(x, y, cw, ch);
+        ctx.fillStyle = lc.bulkType === 'id' ? '#1d4ed8' : '#d4af37'; ctx.fillRect(x, y, cw, ch * 0.28);
+        ctx.fillStyle = lc.bulkType === 'id' ? '#fff' : '#0f172a';
+        ctx.font = `bold ${Math.round(8 * sc)}px sans-serif`; ctx.textAlign = 'left';
+        ctx.fillText(state.shopBrand.name || 'MahaIndustries', x + 5 * sc, y + 9 * sc);
+        ctx.fillStyle = lc.bulkType === 'id' ? '#0f172a' : '#f8fafc';
+        ctx.font = `bold ${Math.round(7.5 * sc)}px sans-serif`; ctx.fillText(nm || 'Name', x + 5 * sc, y + ch * 0.48);
+        ctx.font = `${Math.round(6 * sc)}px sans-serif`;
+        ctx.fillText(role || '', x + 5 * sc, y + ch * 0.66);
+        ctx.fillText(`${idno || ''} • ${dept || ''}`, x + 5 * sc, y + ch * 0.84);
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.strokeRect(x, y, cw, ch);
+      });
+    };
+    const cv = document.getElementById('blkCanvas'); drawBulk(cv);
+    document.getElementById('blkTypeSel')?.addEventListener('change', (e) => { lc.bulkType = e.target.value; drawBulk(cv); });
+    document.getElementById('blkCsvInp')?.addEventListener('input', (e) => { lc.bulkCsv = e.target.value; drawBulk(cv); });
+    document.getElementById('blkPdfBtn')?.addEventListener('click', () => {
+      const hi = document.createElement('canvas'); hi.width = 1654; drawBulk(hi);
+      downloadBytes(buildImagesToPDF([{ width: hi.width, height: hi.height, jpegBytes: dataUrlToUint8(hi.toDataURL('image/jpeg', 0.95)) }], 'A4'), 'MahaOffice-Bulk-Cards.pdf', 'application/pdf');
+    });
+    document.getElementById('blkPrintBtn')?.addEventListener('click', () => {
+      const hi = document.createElement('canvas'); hi.width = 1654; drawBulk(hi);
+      triggerPrintHtml(`<div style="text-align:center;"><img src="${hi.toDataURL('image/png')}" style="width:100%;max-width:210mm;" /></div>`);
+    });
+
+  } else if (lc.tab === 'bizkit') {
+    body.innerHTML = `
+      <div class="two-col">
+        <div class="panel">
+          <h3 style="margin:0 0 8px 0;">🧾 Quotation → 1-Click GST Bill</h3>
+          <label style="font-size:12px;">Party Name <input class="input" id="qtParty" value="${lc.quoteParty}" style="width:100%;margin-bottom:6px;" /></label>
+          <label style="font-size:12px;">Items (Item|Qty|Rate per line)
+            <textarea class="code-area" id="qtItems" style="min-height:110px;">${lc.quoteItems}</textarea>
+          </label>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="qtToGstBtn">⚡ Convert Quotation → GST Invoice</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3 style="margin:0 0 8px 0;">🏷️ QR Menu &amp; Price Tag Sheet</h3>
+          <label style="font-size:12px;">Shop / Cafe Name <input class="input" id="mnShop" value="${lc.menuShop}" style="width:100%;margin-bottom:6px;" /></label>
+          <label style="font-size:12px;">Item|Price per line
+            <textarea class="code-area" id="mnItems" style="min-height:110px;">${lc.menuItems}</textarea>
+          </label>
+          <button class="btn btn-success btn-sm" id="mnPdfBtn" style="margin-top:8px;">⬇ Download QR Menu &amp; Price Tags PDF</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('qtParty')?.addEventListener('input', (e) => { lc.quoteParty = e.target.value; });
+    document.getElementById('qtItems')?.addEventListener('input', (e) => { lc.quoteItems = e.target.value; });
+    document.getElementById('qtToGstBtn')?.addEventListener('click', () => {
+      state.gstCfg.customer = lc.quoteParty;
+      const parsed = lc.quoteItems.split(/\r?\n/).filter(Boolean).map(l => {
+        const [desc, qty, rate] = l.split('|');
+        return { desc: (desc || '').trim(), qty: Number(qty) || 1, rate: Number(rate) || 0, gst: 18 };
+      });
+      if (parsed.length) state.gstCfg.items = parsed;
+      switchModule('gst-bill'); showToast('✓ Quotation converted to GST Invoice!');
+    });
+    document.getElementById('mnShop')?.addEventListener('input', (e) => { lc.menuShop = e.target.value; });
+    document.getElementById('mnItems')?.addEventListener('input', (e) => { lc.menuItems = e.target.value; });
+    document.getElementById('mnPdfBtn')?.addEventListener('click', () => {
+      const off = document.createElement('canvas'); off.width = 595; off.height = 842;
+      const ctx = off.getContext('2d'); ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, 595, 842);
+      ctx.fillStyle = '#7f1d1d'; ctx.fillRect(24, 24, 547, 80);
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 24px Georgia'; ctx.textAlign = 'center'; ctx.fillText(lc.menuShop, 297, 72);
+      let y = 140; ctx.textAlign = 'left';
+      lc.menuItems.split(/\r?\n/).filter(Boolean).forEach(line => {
+        const [it, pr] = line.split('|');
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px sans-serif'; ctx.fillText((it||'').trim(), 48, y);
+        ctx.fillStyle = '#15803d'; ctx.fillText(`₹ ${(pr||'0').trim()}`, 460, y);
+        y += 38;
+      });
+      downloadBytes(buildImagesToPDF([{ width: 595, height: 842, jpegBytes: dataUrlToUint8(off.toDataURL('image/jpeg', 0.95)) }], 'A4'), 'MahaOffice-Menu-PriceTags.pdf', 'application/pdf');
+    });
+
+  } else if (lc.tab === 'posters') {
+    body.innerHTML = `
+      <div class="two-col">
+        <div class="panel">
+          <h3 style="margin:0 0 8px 0;">🎉 Festival Poster, Offer Banner &amp; Thumbnail Maker</h3>
+          <div style="display:grid;gap:8px;font-size:12px;">
+            <select class="select" id="pstTpl">
+              <option value="diwali" ${lc.posterTpl==='diwali'?'selected':''}>🪔 Diwali / Festive Sale Banner</option>
+              <option value="holi" ${lc.posterTpl==='holi'?'selected':''}>🎨 Holi Colorful Offer Poster</option>
+              <option value="yt" ${lc.posterTpl==='yt'?'selected':''}>▶️ YouTube HD Thumbnail (1280×720)</option>
+              <option value="shop" ${lc.posterTpl==='shop'?'selected':''}>🏪 Shop Opening / Service Ad</option>
+            </select>
+            <input class="input" id="pstTitle" value="${lc.posterTitle}" placeholder="Main Headline" />
+            <input class="input" id="pstSub" value="${lc.posterSub}" placeholder="Offer / Subtitle" />
+            <div style="display:flex;gap:10px;">
+              <label>BG <input type="color" id="pstBg" value="${lc.posterBg}" /></label>
+              <label>Accent <input type="color" id="pstAcc" value="${lc.posterAccent}" /></label>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="pstDlPng">⬇ Download HD PNG</button>
+              <button class="btn btn-success" id="pstDlPdf">⬇ Download Poster PDF</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel" style="text-align:center;">
+          <canvas id="pstCanvas" class="preview-canvas" width="640" height="360" style="max-width:100%;"></canvas>
+        </div>
+      </div>
+    `;
+    const drawPst = (cv) => {
+      const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+      const gr = ctx.createLinearGradient(0, 0, W, H);
+      gr.addColorStop(0, lc.posterBg); gr.addColorStop(1, '#0f172a');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = lc.posterAccent; ctx.lineWidth = 8; ctx.strokeRect(14, 14, W - 28, H - 28);
+      ctx.fillStyle = lc.posterAccent; ctx.font = 'bold 40px Georgia, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(lc.posterTitle, W / 2, H * 0.42);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(lc.posterSub, W / 2, H * 0.62);
+      ctx.fillStyle = '#fef3c7'; ctx.font = '15px sans-serif';
+      ctx.fillText(`${state.shopBrand.name} • 📞 ${state.shopBrand.phone}`, W / 2, H * 0.84);
+    };
+    const cv = document.getElementById('pstCanvas'); drawPst(cv);
+    document.getElementById('pstTpl')?.addEventListener('change', (e) => { lc.posterTpl = e.target.value; drawPst(cv); });
+    document.getElementById('pstTitle')?.addEventListener('input', (e) => { lc.posterTitle = e.target.value; drawPst(cv); });
+    document.getElementById('pstSub')?.addEventListener('input', (e) => { lc.posterSub = e.target.value; drawPst(cv); });
+    document.getElementById('pstBg')?.addEventListener('input', (e) => { lc.posterBg = e.target.value; drawPst(cv); });
+    document.getElementById('pstAcc')?.addEventListener('input', (e) => { lc.posterAccent = e.target.value; drawPst(cv); });
+    document.getElementById('pstDlPng')?.addEventListener('click', () => {
+      const hi = document.createElement('canvas'); hi.width = 1280; hi.height = 720;
+      const hctx = hi.getContext('2d'); hctx.scale(2, 2); drawPst({ width: 640, height: 360, getContext: () => hctx });
+      downloadBytes(dataUrlToUint8(hi.toDataURL('image/png')), 'MahaOffice-Poster.png', 'image/png');
+    });
+    document.getElementById('pstDlPdf')?.addEventListener('click', () => {
+      downloadBytes(buildImagesToPDF([{ width: cv.width, height: cv.height, jpegBytes: dataUrlToUint8(cv.toDataURL('image/jpeg', 0.95)) }], { width: 640, height: 360 }), 'MahaOffice-Poster.pdf', 'application/pdf');
+    });
+
+  } else if (lc.tab === 'batchwm') {
+    body.innerHTML = `
+      <div class="panel" style="max-width:720px;">
+        <h3 style="margin:0 0 8px 0;">🏷️ Batch Watermark / Logo Stamp on 50+ Photos → ZIP</h3>
+        <div style="display:grid;gap:8px;font-size:12px;">
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;width:fit-content;">🖼️ Select Multiple Photos <input type="file" id="bwmInp" accept="image/*" multiple style="display:none;" /></label>
+          <input class="input" id="bwmTxt" value="${lc.wmText}" placeholder="Watermark text" />
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <select class="select" id="bwmPos">
+              <option value="br" ${lc.wmPos==='br'?'selected':''}>Bottom Right</option>
+              <option value="center" ${lc.wmPos==='center'?'selected':''}>Center</option>
+            </select>
+            <label>Opacity <input type="range" id="bwmOp" min="15" max="100" value="${Math.round(lc.wmOpacity*100)}" /></label>
+            <button class="btn btn-success" id="bwmZipBtn">📦 Apply to All &amp; Download ZIP (${lc.wmFiles.length})</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById('bwmInp')?.addEventListener('change', (e) => { lc.wmFiles = Array.from(e.target.files || []); renderLuxurySuite(root); });
+    document.getElementById('bwmTxt')?.addEventListener('input', (e) => { lc.wmText = e.target.value; });
+    document.getElementById('bwmPos')?.addEventListener('change', (e) => { lc.wmPos = e.target.value; });
+    document.getElementById('bwmOp')?.addEventListener('input', (e) => { lc.wmOpacity = Number(e.target.value) / 100; });
+    document.getElementById('bwmZipBtn')?.addEventListener('click', async () => {
+      if (!lc.wmFiles.length) { showToast('Select photos first'); return; }
+      const entries = [];
+      for (const f of lc.wmFiles) {
+        const url = await new Promise(res => { const r = new FileReader(); r.onload = ev => res(ev.target.result); r.readAsDataURL(f); });
+        const img = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.src = url; });
+        const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+        const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0);
+        ctx.globalAlpha = lc.wmOpacity; ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#000000';
+        const fsz = Math.max(18, Math.round(cv.width * 0.04));
+        ctx.font = `bold ${fsz}px sans-serif`;
+        const x = lc.wmPos === 'center' ? cv.width / 2 : cv.width - 20;
+        const y = lc.wmPos === 'center' ? cv.height / 2 : cv.height - 20;
+        ctx.textAlign = lc.wmPos === 'center' ? 'center' : 'right';
+        ctx.strokeText(lc.wmText, x, y); ctx.fillText(lc.wmText, x, y);
+        entries.push({ name: `wm_${f.name.replace(/\.[^.]+$/, '')}.jpg`, data: dataUrlToUint8(cv.toDataURL('image/jpeg', 0.92)) });
+      }
+      downloadBytes(createZip(entries), 'MahaOffice-Watermarked-Photos.zip', 'application/zip');
+    });
+
+  } else if (lc.tab === 'recorder') {
+    body.innerHTML = `
+      <div class="panel" style="max-width:680px;">
+        <h3 style="margin:0 0 8px 0;">🎥 100% Offline Screen &amp; Camera Video Recorder</h3>
+        <p style="font-size:12px;color:var(--muted);margin-top:0;">Browser mein bina kisi external app ke Screen ya Camera record karein aur .webm video save karein.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn btn-primary" id="recScreenBtn">🖥️ Record Screen</button>
+          <button class="btn btn-success" id="recCamBtn">📷 Record Camera</button>
+          <button class="btn btn-danger" id="recStopBtn" disabled>⏹️ Stop &amp; Save Video</button>
+        </div>
+        <video id="recPrevVid" controls style="width:100%;max-height:320px;background:#0f172a;border-radius:8px;"></video>
+      </div>
+    `;
+    let recorder = null, recChunks = [], activeStream = null;
+    const startRec = async (isScreen) => {
+      try {
+        activeStream = isScreen ? await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }) : await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        recChunks = [];
+        recorder = new MediaRecorder(activeStream);
+        recorder.ondataavailable = (e) => { if (e.data.size > 0) recChunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(recChunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const v = document.getElementById('recPrevVid'); if (v) v.src = url;
+          blob.arrayBuffer().then(buf => downloadBytes(new Uint8Array(buf), `MahaOffice-Rec-${Date.now()}.webm`, 'video/webm'));
+          activeStream?.getTracks().forEach(t => t.stop());
+        };
+        recorder.start();
+        document.getElementById('recStopBtn').disabled = false;
+        showToast('🔴 Recording started!');
+      } catch { showToast('Screen/Camera permission unavailable in this view.'); }
+    };
+    document.getElementById('recScreenBtn')?.addEventListener('click', () => startRec(true));
+    document.getElementById('recCamBtn')?.addEventListener('click', () => startRec(false));
+    document.getElementById('recStopBtn')?.addEventListener('click', () => { recorder?.stop(); document.getElementById('recStopBtn').disabled = true; });
+
+  } else if (lc.tab === 'vault') {
+    body.innerHTML = `
+      <div class="two-col">
+        <div class="panel">
+          <h3 style="margin:0 0 8px 0;">🗄️ Customer Work History Vault</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+            <input class="input" id="vCustName" placeholder="Customer Name" />
+            <input class="input" id="vCustPhone" placeholder="Mobile Number" />
+            <input class="input" id="vCustSvc" placeholder="Service (e.g. Aadhaar / 42-Passport)" />
+            <input class="input" id="vCustAmt" type="number" placeholder="Amount ₹" />
+          </div>
+          <button class="btn btn-primary btn-sm" id="vAddJobBtn">+ Save Customer Job</button>
+          <input class="input" id="vSearchInp" placeholder="🔎 Search by name or phone..." style="width:100%;margin:10px 0;" />
+          <div id="vJobList" style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;"></div>
+        </div>
+        <div class="panel">
+          <h3 style="margin:0 0 8px 0;">🎤 Voice Command Launcher</h3>
+          <p style="font-size:12px;color:var(--muted);">Bolkar ya type karke koi bhi tool kholein (e.g. "Aadhaar", "Excel", "Passport", "GST", "Scanner", "Photoshop").</p>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <button class="btn btn-primary" id="vVoiceBtn">🎤 Speak Command</button>
+            <input class="input" id="vCmdTxt" placeholder="Or type command..." style="flex:1;" />
+            <button class="btn btn-success" id="vRunTxtBtn">Go</button>
+          </div>
+          <div id="vVoiceStatus" style="font-size:12px;color:var(--accent);"></div>
+        </div>
+      </div>
+    `;
+    const renderJobs = (q = '') => {
+      const box = document.getElementById('vJobList'); if (!box) return;
+      const list = lc.vaultList.filter(j => !q || `${j.name} ${j.phone} ${j.svc}`.toLowerCase().includes(q.toLowerCase()));
+      box.innerHTML = list.length ? list.map((j, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid var(--border);border-radius:8px;font-size:12px;"><div><b>${j.name}</b> (${j.phone})<br/><span style="color:var(--muted);">${j.svc} • ₹${j.amt} • ${j.date}</span></div><button class="btn btn-sm btn-danger" data-deljob="${i}">✕</button></div>`).join('') : '<div style="font-size:12px;color:var(--muted);">No saved customer jobs yet.</div>';
+      box.querySelectorAll('[data-deljob]').forEach(b => b.addEventListener('click', () => {
+        lc.vaultList.splice(Number(b.dataset.deljob), 1);
+        try { localStorage.setItem('maha_vault_jobs', JSON.stringify(lc.vaultList)); } catch {}
+        renderJobs(document.getElementById('vSearchInp')?.value || '');
+      }));
+    };
+    renderJobs();
+    document.getElementById('vAddJobBtn')?.addEventListener('click', () => {
+      const name = document.getElementById('vCustName').value.trim();
+      if (!name) return;
+      lc.vaultList.unshift({ name, phone: document.getElementById('vCustPhone').value.trim(), svc: document.getElementById('vCustSvc').value.trim() || 'Print/Office', amt: document.getElementById('vCustAmt').value || '0', date: new Date().toLocaleDateString() });
+      try { localStorage.setItem('maha_vault_jobs', JSON.stringify(lc.vaultList)); } catch {}
+      renderJobs(); showToast('✓ Job saved in Customer Vault!');
+    });
+    document.getElementById('vSearchInp')?.addEventListener('input', (e) => renderJobs(e.target.value));
+
+    const runVoiceCmd = (raw) => {
+      const s = (raw || '').toLowerCase();
+      document.getElementById('vVoiceStatus').textContent = `Command: "${raw}"`;
+      if (s.includes('aadhaar') || s.includes('combiner')) { state.imgCfg.photoTab = 'combiner'; switchModule('image-studio'); }
+      else if (s.includes('passport')) { state.imgCfg.photoTab = 'passport'; switchModule('image-studio'); }
+      else if (s.includes('excel')) switchModule('excel');
+      else if (s.includes('word')) switchModule('word');
+      else if (s.includes('gst') || s.includes('bill')) switchModule('gst-bill');
+      else if (s.includes('photoshop')) switchModule('photoshop-pro');
+      else if (s.includes('scanner')) { lc.tab = 'scanner'; renderLuxurySuite(root); }
+      else if (s.includes('pdf')) switchModule('pdf-print');
+      else showToast('Try: Aadhaar, Passport, Excel, Word, GST, Photoshop, PDF');
+    };
+    document.getElementById('vRunTxtBtn')?.addEventListener('click', () => runVoiceCmd(document.getElementById('vCmdTxt').value));
+    document.getElementById('vVoiceBtn')?.addEventListener('click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast('Type command in box (Voice API unavailable here)'); return; }
+      const rec = new SR(); rec.lang = 'en-IN';
+      rec.onresult = (ev) => runVoiceCmd(ev.results[0][0].transcript);
+      rec.start();
+    });
+  }
+}
+
 function renderSettings(root) {
   let usedBytes = 0;
   try {
@@ -9095,6 +10296,13 @@ const CMD_LIST = [
   { label: '📊 New Blank Excel Workbook', run: () => { createBlankWorkbook(); switchModule('excel'); } },
   { label: '📽️ New Blank PowerPoint Deck', run: () => { createBlankDeck(); switchModule('powerpoint'); } },
   { label: '🪪 42-Photo A4 Passport Sheet (6/Line)', run: () => { state.imgCfg.photoTab = 'passport'; state.imgCfg.passportPreset = 'a4-42'; state.imgCfg.passportCount = 42; switchModule('image-studio'); } },
+  { label: '🧩 Image Combiner & Aadhaar Front+Back (Real Size + Auto/Manual Crop)', run: () => { state.imgCfg.photoTab = 'combiner'; switchModule('image-studio'); } },
+  { label: '👑 Luxury+ Suite: 4-Corner Perspective Scanner & Xerox', run: () => { state.luxCfg.tab = 'scanner'; switchModule('luxury-suite'); } },
+  { label: '💍 Royal Resume & Marriage Bio-Data Maker (A4 PDF)', run: () => { state.luxCfg.tab = 'biodata'; switchModule('luxury-suite'); } },
+  { label: '💧 PDF Watermark, Page Numbers & Stamp Studio', run: () => { state.luxCfg.tab = 'pdfstamp'; switchModule('luxury-suite'); } },
+  { label: '🪪 Bulk ID Card & Visiting Card A4 Sheet (QR)', run: () => { state.luxCfg.tab = 'bulkcards'; switchModule('luxury-suite'); } },
+  { label: '🎉 Festival Poster, Offer Banner & Thumbnail Studio', run: () => { state.luxCfg.tab = 'posters'; switchModule('luxury-suite'); } },
+  { label: '🗄️ Customer Work History Vault & Voice Launcher', run: () => { state.luxCfg.tab = 'vault'; switchModule('luxury-suite'); } },
   { label: '📸 Photos → High-Quality PDF (1–10/Page & Real Size)', run: () => { state.imgCfg.photoTab = 'multi-pdf'; switchModule('image-studio'); } },
   { label: '📕 Upload PDF → 4×4 A4 / Booklet / Merge', run: () => switchModule('pdf-print') },
   { label: '🪪 Aadhaar / PAN PVC Card Maker (85.6×54mm)', run: () => switchModule('id-pvc') },
