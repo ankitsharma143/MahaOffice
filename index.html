@@ -502,9 +502,10 @@
   /* PRINT STYLESHEET */
   #printArea { display: none; }
   @media print {
-    body * { visibility: hidden; }
-    #printArea, #printArea * { visibility: visible; }
-    #printArea { display: block !important; position: fixed; inset: 0; background: #fff; padding: 0; margin: 0; }
+    @page { size: A4; margin: 0; }
+    body > *:not(#printArea) { display: none !important; }
+    #printArea { display: block !important; position: static !important; width: 100%; background: #fff; padding: 0; margin: 0; }
+    #printArea img { max-width: 100%; height: auto; page-break-inside: avoid; }
   }
 </style>
 </head>
@@ -4360,8 +4361,17 @@ function drawCode128LikeBarcode(canvas, text) {
 
 function triggerPrintHtml(htmlContent) {
   const area = document.getElementById('printArea');
+  if (!area) return;
   area.innerHTML = htmlContent;
-  window.print();
+  const imgs = Array.from(area.querySelectorAll('img'));
+  const doPrint = () => {
+    try { window.focus(); window.print(); }
+    catch { showToast('Print dialog blocked here — use Download PDF button to print!'); }
+  };
+  if (!imgs.length) { setTimeout(doPrint, 80); return; }
+  Promise.all(imgs.map(im => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()))).then(() => {
+    setTimeout(doPrint, 80);
+  });
 }
 
 // ============================================================================
@@ -4587,8 +4597,8 @@ const state = {
     autoCropOnUpload: true,
     bgColor: '#ffffff',
     activeSide: 'front',
-    front: { imgEl: null, name: '', w: 0, h: 0, crop: { l: 0, t: 0, r: 1, b: 1 }, rot: 0 },
-    back: { imgEl: null, name: '', w: 0, h: 0, crop: { l: 0, t: 0, r: 1, b: 1 }, rot: 0 }
+    front: { imgEl: null, name: '', w: 0, h: 0, crop: { l: 0, t: 0, r: 1, b: 1 }, rot: 0, cropMode: 'rect', corners: [[0.06,0.06],[0.94,0.06],[0.94,0.94],[0.06,0.94]] },
+    back: { imgEl: null, name: '', w: 0, h: 0, crop: { l: 0, t: 0, r: 1, b: 1 }, rot: 0, cropMode: 'rect', corners: [[0.06,0.06],[0.94,0.06],[0.94,0.94],[0.06,0.94]] }
   },
   imgCfg: { brightness: 100, contrast: 100, saturate: 100, blur: 0, grayscale: 0, sepia: 0, rotate: 0, flipH: false, flipV: false, resizeW: 800, resizeH: 600, lockAspect: true, watermark: '', borderPx: 0, borderColor: '#1e3a8a', exportFmt: 'image/png', quality: 0.92, printLayout: 'passport', passportPreset: 'a4-42', passNameStamp: '', passDateStamp: '', passCutMarks: true, suitColor: '#0f172a', targetKb: 0, stripExif: true, passportCount: 42, passportPaper: 'A4', photoPdfMode: 'real-size', photosPerPage: 4, photoPdfPaper: 'A4', photoPdfOrient: 'portrait', photoPdfQuality: 0.95, photoPdfBorders: true, photoTab: 'multi-pdf', magicBgRemove: false, bgTolerance: 38, bgReplaceColor: '#ffffff', geminiApiKey: '' },
 
@@ -6391,55 +6401,97 @@ function applyMagicBgRemoval(canvas, tolerance, replaceColor) {
   const w = canvas.width, h = canvas.height;
   const imgData = ctx.getImageData(0, 0, w, h);
   const d = imgData.data;
+  const orig = new Uint8ClampedArray(d);
 
-  // Sample average corner background color (top-left, top-right, mid-top)
-  const samples = [[2, 2], [w - 3, 2], [Math.floor(w / 2), 2], [2, Math.floor(h / 3)], [w - 3, Math.floor(h / 3)]];
-  let sr = 0, sg = 0, sb = 0;
-  for (const [sx, sy] of samples) {
-    const idx = (Math.max(0, sy) * w + Math.max(0, sx)) * 4;
-    sr += d[idx]; sg += d[idx + 1]; sb += d[idx + 2];
+  // Sample 12 border points (top, left, right) so gradient walls/shadows are covered
+  const borderPts = [];
+  for (let i = 0; i < 6; i++) borderPts.push([Math.round((i / 5) * (w - 1)), 1]);
+  for (let i = 1; i <= 3; i++) {
+    const yy = Math.round((i / 4) * h);
+    borderPts.push([1, yy], [w - 2, yy]);
   }
-  sr /= samples.length; sg /= samples.length; sb /= samples.length;
+  const palette = borderPts.map(([bx, by]) => {
+    const idx = (by * w + bx) * 4;
+    return [orig[idx], orig[idx + 1], orig[idx + 2]];
+  });
 
-  // Parse replacement color
   let rr = 255, rg = 255, rb = 255, ra = 255;
   if (replaceColor === 'transparent') { ra = 0; }
   else {
-    const hex = replaceColor.replace('#', '');
+    const hex = (replaceColor || '#ffffff').replace('#', '');
     rr = parseInt(hex.slice(0, 2), 16) || 255;
     rg = parseInt(hex.slice(2, 4), 16) || 255;
     rb = parseInt(hex.slice(4, 6), 16) || 255;
   }
 
-  // Edge-connected BFS flood fill so subject's inner clothes/eyes are preserved!
   const visited = new Uint8Array(w * h);
+  const bgMask = new Uint8Array(w * h);
   const queue = new Int32Array(w * h);
   let head = 0, tail = 0;
-  const tolSq = (tolerance * 2.2) ** 2;
+  const globalTolSq = (tolerance * 2.55) ** 2;
+  const localTolSq = Math.max(18, tolerance * 0.95) ** 2;
 
-  const tryPush = (x, y) => {
-    const pos = y * w + x;
-    if (visited[pos]) return;
-    const i = pos * 4;
-    const distSq = (d[i] - sr) ** 2 + (d[i + 1] - sg) ** 2 + (d[i + 2] - sb) ** 2;
-    if (distSq <= tolSq) {
-      visited[pos] = 1;
-      queue[tail++] = pos;
-    }
+  const isSkinInFaceZone = (x, y, r, g, b) => {
+    const nx = x / w, ny = y / h;
+    if (nx < 0.24 || nx > 0.76 || ny < 0.14 || ny > 0.78) return false;
+    return r > 90 && g > 40 && b > 20 && r > g && r > b && (r - g) > 14 && (r - b) > 18;
   };
 
-  for (let x = 0; x < w; x++) { tryPush(x, 0); tryPush(x, h - 1); }
-  for (let y = 0; y < h; y++) { tryPush(0, y); tryPush(w - 1, y); }
+  const minPaletteDistSq = (r, g, b) => {
+    let best = 1e9;
+    for (let k = 0; k < palette.length; k++) {
+      const p = palette[k];
+      const ds = (r - p[0]) ** 2 + (g - p[1]) ** 2 + (b - p[2]) ** 2;
+      if (ds < best) best = ds;
+    }
+    return best;
+  };
+
+  const seed = (x, y) => {
+    const pos = y * w + x;
+    if (visited[pos]) return;
+    visited[pos] = 1; bgMask[pos] = 1; queue[tail++] = pos;
+  };
+  for (let x = 0; x < w; x++) { seed(x, 0); seed(x, 1); }
+  for (let y = 0; y < Math.round(h * 0.85); y++) { seed(0, y); seed(w - 1, y); }
 
   while (head < tail) {
     const pos = queue[head++];
-    const i = pos * 4;
-    d[i] = rr; d[i + 1] = rg; d[i + 2] = rb; d[i + 3] = ra;
     const x = pos % w, y = (pos - x) / w;
-    if (x > 0) tryPush(x - 1, y);
-    if (x < w - 1) tryPush(x + 1, y);
-    if (y > 0) tryPush(x, y - 1);
-    if (y < h - 1) tryPush(x, y + 1);
+    const pi = pos * 4;
+    const pr = orig[pi], pg = orig[pi + 1], pb = orig[pi + 2];
+
+    const pushN = (nx, ny) => {
+      if (nx < 0 || nx >= w || ny < 0 || ny >= h) return;
+      const np = ny * w + nx;
+      if (visited[np]) return;
+      const ni = np * 4;
+      const r = orig[ni], g = orig[ni + 1], b = orig[ni + 2];
+      if (isSkinInFaceZone(nx, ny, r, g, b)) return;
+      const locDist = (r - pr) ** 2 + (g - pg) ** 2 + (b - pb) ** 2;
+      const palDist = minPaletteDistSq(r, g, b);
+      if (palDist <= globalTolSq || locDist <= localTolSq * 0.65) {
+        visited[np] = 1; bgMask[np] = 1; queue[tail++] = np;
+      }
+    };
+    pushN(x + 1, y); pushN(x - 1, y); pushN(x, y + 1); pushN(x, y - 1);
+  }
+
+  // Apply replacement + 1px soft edge feathering
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const pos = y * w + x, i = pos * 4;
+      if (bgMask[pos]) {
+        d[i] = rr; d[i + 1] = rg; d[i + 2] = rb; d[i + 3] = ra;
+      } else if (x > 0 && x < w - 1 && y > 0 && y < h - 1) {
+        const bgN = bgMask[pos - 1] + bgMask[pos + 1] + bgMask[pos - w] + bgMask[pos + w];
+        if (bgN >= 2 && ra === 255) {
+          d[i] = Math.round(orig[i] * 0.55 + rr * 0.45);
+          d[i + 1] = Math.round(orig[i + 1] * 0.55 + rg * 0.45);
+          d[i + 2] = Math.round(orig[i + 2] * 0.55 + rb * 0.45);
+        }
+      }
+    }
   }
   ctx.putImageData(imgData, 0, 0);
 }
@@ -6633,6 +6685,8 @@ function renderImageStudio(root) {
             <button class="btn btn-sm ${ic.showFaceGuide ? 'btn-active' : ''}" id="crGuideBtn">🎯 Face &amp; Eye Guide</button>
             <button class="btn btn-sm ${ic.coatOverlay ? 'btn-active' : ''}" id="crCoatBtn">👔 Formal Coat-Tie</button>
             <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;">Tilt° <input type="range" id="crTilt" min="-15" max="15" value="${ic.tiltDeg || 0}" style="width:72px;" /></label>
+            <button class="btn btn-sm" id="crRot90Btn">↻ 90°</button>
+            <button class="btn btn-sm" id="crResetCropBtn">↺ Reset Crop</button>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:11.5px;margin-bottom:10px;padding:8px;background:var(--surface-2);border-radius:8px;">
             <label>Crop Zoom (${state.cropCfg.zoom}%) <input type="range" id="crZoom" min="100" max="220" value="${state.cropCfg.zoom}" style="width:100%;" /></label>
@@ -6676,7 +6730,7 @@ function renderImageStudio(root) {
 
         <div class="panel" style="text-align:center;">
           <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">LIVE PHOTO &amp; PASSPORT SHEET (${ic.passportCount} PHOTOS)</div>
-          <canvas id="imgEditCanvas" class="preview-canvas" width="380" height="260" style="margin-bottom:8px;"></canvas>
+          <canvas id="imgEditCanvas" class="preview-canvas" width="280" height="360" style="margin-bottom:8px;cursor:grab;touch-action:none;"></canvas>
           <canvas id="passportSheetCanvas" class="preview-canvas" width="380" height="537"></canvas>
         </div>
       </div>
@@ -6741,9 +6795,10 @@ function renderImageStudio(root) {
           <div style="padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);margin-bottom:10px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
               <strong style="font-size:12.5px;">✂️ Manual Crop &amp; Rotate</strong>
-              <div style="display:flex;gap:4px;">
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
                 <button class="btn btn-sm ${state.combinerCfg.activeSide === 'front' ? 'btn-primary' : ''}" id="combEditFrontTab">Front</button>
                 <button class="btn btn-sm ${state.combinerCfg.activeSide === 'back' ? 'btn-primary' : ''}" id="combEditBackTab">Back</button>
+                <button class="btn btn-sm ${state.combinerCfg[state.combinerCfg.activeSide].cropMode === 'perspective' ? 'btn-success' : ''}" id="combPerspToggleBtn">📐 ${state.combinerCfg[state.combinerCfg.activeSide].cropMode === 'perspective' ? '4-Corner ON' : 'Straighten Tilted'}</button>
               </div>
             </div>
             <div style="text-align:center;background:#0f172a;border-radius:8px;padding:6px;margin-bottom:8px;">
@@ -6870,11 +6925,13 @@ function renderImageStudio(root) {
     ctx.rotate((((ic.rotate || 0) + (ic.tiltDeg || 0)) * Math.PI) / 180);
     ctx.scale(ic.flipH ? -1 : 1, ic.flipV ? -1 : 1);
     if (activeImg && activeImg.imgEl) {
+      const im = activeImg.imgEl;
       const z = (state.cropCfg.zoom || 100) / 100;
-      const dw = w * z, dh = h * z;
-      const ox = -dw / 2 + ((state.cropCfg.panX || 0) / 100) * (w * 0.5);
-      const oy = -dh / 2 + ((state.cropCfg.panY || 0) / 100) * (h * 0.5);
-      ctx.drawImage(activeImg.imgEl, ox, oy, dw, dh);
+      const coverScale = Math.max(w / im.width, h / im.height) * z;
+      const dw = im.width * coverScale, dh = im.height * coverScale;
+      const ox = -dw / 2 + ((state.cropCfg.panX || 0) / 100) * (w * 0.65);
+      const oy = -dh / 2 + ((state.cropCfg.panY || 0) / 100) * (h * 0.65);
+      ctx.drawImage(im, ox, oy, dw, dh);
     } else {
       ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-w / 2, -h / 2, w, h);
       ctx.fillStyle = '#1e3a8a'; ctx.beginPath(); ctx.arc(0, -30, 48, 0, Math.PI * 2); ctx.fill();
@@ -7113,7 +7170,7 @@ function renderImageStudio(root) {
       }
     };
     const editCv = document.getElementById('imgEditCanvas'), sheetCv = document.getElementById('passportSheetCanvas');
-    const redraw = () => { renderEditedToCanvas(editCv, 380, 260); renderPassportSheet(sheetCv, editCv); };
+    const redraw = () => { renderEditedToCanvas(editCv, 280, 360); renderPassportSheet(sheetCv, editCv); };
     redraw();
     document.getElementById('imMagicBgBtn').addEventListener('click', () => { ic.magicBgRemove = !ic.magicBgRemove; renderImageStudio(root); });
     document.getElementById('crGuideBtn').addEventListener('click', () => { ic.showFaceGuide = !ic.showFaceGuide; renderImageStudio(root); });
@@ -7123,6 +7180,24 @@ function renderImageStudio(root) {
       const keys = ['zoom', 'panX', 'panY'];
       document.getElementById(id).addEventListener('input', e => { state.cropCfg[keys[idx]] = Number(e.target.value); redraw(); });
     });
+    document.getElementById('crRot90Btn')?.addEventListener('click', () => { ic.rotate = ((ic.rotate || 0) + 90) % 360; redraw(); });
+    document.getElementById('crResetCropBtn')?.addEventListener('click', () => { state.cropCfg = { zoom: 100, panX: 0, panY: 0, ratio: '35x45' }; ic.tiltDeg = 0; renderImageStudio(root); });
+    if (editCv) {
+      let dragging = false, sx = 0, sy = 0, spx = 0, spy = 0;
+      const gp = (e) => { const t = e.touches ? e.touches[0] : e; return { x: t.clientX, y: t.clientY }; };
+      const dn = (e) => { dragging = true; const p = gp(e); sx = p.x; sy = p.y; spx = state.cropCfg.panX || 0; spy = state.cropCfg.panY || 0; };
+      const mv = (e) => {
+        if (!dragging) return;
+        const p = gp(e);
+        state.cropCfg.panX = Math.max(-100, Math.min(100, Math.round(spx + (p.x - sx) * 0.6)));
+        state.cropCfg.panY = Math.max(-100, Math.min(100, Math.round(spy + (p.y - sy) * 0.6)));
+        e.preventDefault(); redraw();
+      };
+      const up = () => { dragging = false; };
+      editCv.addEventListener('mousedown', dn); editCv.addEventListener('touchstart', dn, { passive: false });
+      window.addEventListener('mousemove', mv); window.addEventListener('touchmove', mv, { passive: false });
+      window.addEventListener('mouseup', up); window.addEventListener('touchend', up);
+    }
     document.getElementById('imBgTol').addEventListener('input', e => { ic.bgTolerance = Number(e.target.value); ic.magicBgRemove = true; redraw(); });
     root.querySelectorAll('[data-bgcol]').forEach(b => b.addEventListener('click', () => { ic.bgReplaceColor = b.dataset.bgcol; ic.magicBgRemove = true; renderImageStudio(root); }));
     document.getElementById('imCustomBgCol').addEventListener('input', e => { ic.bgReplaceColor = e.target.value; ic.magicBgRemove = true; redraw(); });
@@ -7133,14 +7208,19 @@ function renderImageStudio(root) {
     document.getElementById('imPassCount').addEventListener('input', e => { ic.passportCount = Math.max(1, Math.min(84, Number(e.target.value) || 42)); renderImageStudio(root); });
     document.getElementById('imPrintLay').addEventListener('change', e => { ic.printLayout = e.target.value; renderImageStudio(root); });
     root.querySelectorAll('[data-pcount]').forEach(b => b.addEventListener('click', () => { ic.passportCount = Number(b.dataset.pcount); renderImageStudio(root); }));
-    document.getElementById('imDirectPrint').addEventListener('click', () => {
+    const buildHiPassportSheet = () => {
+      const hiEdit = document.createElement('canvas');
+      renderEditedToCanvas(hiEdit, 700, 900);
       const hiRes = document.createElement('canvas'); hiRes.width = 1654;
-      renderPassportSheet(hiRes, editCv);
-      triggerPrintHtml(`<div style="text-align:center;"><img src="${hiRes.toDataURL('image/png')}" style="width:100%;max-width:210mm;" /></div>`);
+      renderPassportSheet(hiRes, hiEdit);
+      return hiRes;
+    };
+    document.getElementById('imDirectPrint').addEventListener('click', () => {
+      const hiRes = buildHiPassportSheet();
+      triggerPrintHtml(`<div style="text-align:center;"><img src="${hiRes.toDataURL('image/png')}" style="width:100%;max-width:210mm;display:block;margin:0 auto;" /></div>`);
     });
     document.getElementById('imPrintPdf').addEventListener('click', () => {
-      const hiRes = document.createElement('canvas'); hiRes.width = 1654;
-      renderPassportSheet(hiRes, editCv);
+      const hiRes = buildHiPassportSheet();
       downloadBytes(buildImagesToPDF([{ width: hiRes.width, height: hiRes.height, jpegBytes: dataUrlToUint8(hiRes.toDataURL('image/jpeg', 0.96)) }], 'A4'), `MahaOffice-Passport-${ic.passportCount}Photos.pdf`, 'application/pdf');
     });
   } else if (ic.photoTab === 'edit') {
@@ -7309,13 +7389,46 @@ function renderImageStudio(root) {
       const b = Math.min(1, (bottom + 1) / sh + 0.01);
       if (r - l >= 0.15 && b - t >= 0.15) {
         sideObj.crop = { l, t, r, b };
+        sideObj.corners = [[l, t], [r, t], [r, b], [l, b]];
       } else {
         sideObj.crop = { l: 0, t: 0, r: 1, b: 1 };
+        sideObj.corners = [[0.06, 0.06], [0.94, 0.06], [0.94, 0.94], [0.06, 0.94]];
       }
     };
 
     const getCroppedCanvas = (sideObj) => {
       const rotCv = getRotatedCanvas(sideObj);
+      if (sideObj.cropMode === 'perspective' && Array.isArray(sideObj.corners) && sideObj.corners.length === 4) {
+        const ow = cc.mode === 'aadhaar' ? 685 : 640;
+        const oh = cc.mode === 'aadhaar' ? 432 : Math.round(640 * (rotCv.height / Math.max(1, rotCv.width)));
+        const out = document.createElement('canvas');
+        out.width = ow; out.height = oh;
+        const octx = out.getContext('2d');
+        const tmp = document.createElement('canvas');
+        const sw = Math.min(900, rotCv.width), sh = Math.round(rotCv.height * (sw / Math.max(1, rotCv.width)));
+        tmp.width = sw; tmp.height = sh;
+        const tctx = tmp.getContext('2d', { willReadFrequently: true });
+        if (cc.enhanceScan) tctx.filter = 'brightness(1.1) contrast(1.18) saturate(1.06)';
+        tctx.drawImage(rotCv, 0, 0, sw, sh);
+        const sData = tctx.getImageData(0, 0, sw, sh).data;
+        const oImg = octx.createImageData(ow, oh);
+        const od = oImg.data;
+        const [p0, p1, p2, p3] = sideObj.corners;
+        for (let y = 0; y < oh; y++) {
+          const v = y / Math.max(1, oh - 1);
+          for (let x = 0; x < ow; x++) {
+            const u = x / Math.max(1, ow - 1);
+            const sxN = (1 - u) * (1 - v) * p0[0] + u * (1 - v) * p1[0] + u * v * p2[0] + (1 - u) * v * p3[0];
+            const syN = (1 - u) * (1 - v) * p0[1] + u * (1 - v) * p1[1] + u * v * p2[1] + (1 - u) * v * p3[1];
+            const sx = Math.max(0, Math.min(sw - 1, Math.round(sxN * (sw - 1))));
+            const sy = Math.max(0, Math.min(sh - 1, Math.round(syN * (sh - 1))));
+            const si = (sy * sw + sx) * 4, di = (y * ow + x) * 4;
+            od[di] = sData[si]; od[di + 1] = sData[si + 1]; od[di + 2] = sData[si + 2]; od[di + 3] = 255;
+          }
+        }
+        octx.putImageData(oImg, 0, 0);
+        return out;
+      }
       const c = sideObj.crop;
       const sx = Math.max(0, Math.round(c.l * rotCv.width));
       const sy = Math.max(0, Math.round(c.t * rotCv.height));
@@ -7358,20 +7471,29 @@ function renderImageStudio(root) {
       cropBoxRect = { x: dx, y: dy, w: dw, h: dh };
       ctx.drawImage(rotCv, dx, dy, dw, dh);
 
-      const cx1 = dx + sideObj.crop.l * dw, cy1 = dy + sideObj.crop.t * dh;
-      const cx2 = dx + sideObj.crop.r * dw, cy2 = dy + sideObj.crop.b * dh;
-      ctx.fillStyle = 'rgba(2,6,23,0.58)';
-      ctx.fillRect(dx, dy, dw, cy1 - dy);
-      ctx.fillRect(dx, cy2, dw, dy + dh - cy2);
-      ctx.fillRect(dx, cy1, cx1 - dx, cy2 - cy1);
-      ctx.fillRect(cx2, cy1, dx + dw - cx2, cy2 - cy1);
-
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-      ctx.strokeRect(cx1, cy1, cx2 - cx1, cy2 - cy1);
-      ctx.fillStyle = '#f59e0b';
-      [[cx1, cy1], [cx2, cy1], [cx1, cy2], [cx2, cy2]].forEach(([hx, hy]) => {
-        ctx.fillRect(hx - 5, hy - 5, 10, 10);
-      });
+      if (sideObj.cropMode === 'perspective' && Array.isArray(sideObj.corners)) {
+        const pts = sideObj.corners.map(([u, v]) => [dx + u * dw, dy + v * dh]);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+        pts.slice(1).forEach(p => ctx.lineTo(p[0], p[1]));
+        ctx.closePath(); ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        pts.forEach(([hx, hy]) => { ctx.beginPath(); ctx.arc(hx, hy, 7, 0, Math.PI * 2); ctx.fill(); });
+      } else {
+        const cx1 = dx + sideObj.crop.l * dw, cy1 = dy + sideObj.crop.t * dh;
+        const cx2 = dx + sideObj.crop.r * dw, cy2 = dy + sideObj.crop.b * dh;
+        ctx.fillStyle = 'rgba(2,6,23,0.58)';
+        ctx.fillRect(dx, dy, dw, cy1 - dy);
+        ctx.fillRect(dx, cy2, dw, dy + dh - cy2);
+        ctx.fillRect(dx, cy1, cx1 - dx, cy2 - cy1);
+        ctx.fillRect(cx2, cy1, dx + dw - cx2, cy2 - cy1);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.strokeRect(cx1, cy1, cx2 - cx1, cy2 - cy1);
+        ctx.fillStyle = '#f59e0b';
+        [[cx1, cy1], [cx2, cy1], [cx1, cy2], [cx2, cy2]].forEach(([hx, hy]) => {
+          ctx.fillRect(hx - 5, hy - 5, 10, 10);
+        });
+      }
     };
 
     const renderCombinedCanvas = (targetCanvas, dpiScale = 1) => {
@@ -7492,7 +7614,7 @@ function renderImageStudio(root) {
       r.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          cc[sideKey] = { imgEl: img, name: file.name, w: img.width, h: img.height, crop: { l: 0, t: 0, r: 1, b: 1 }, rot: 0 };
+          cc[sideKey] = { imgEl: img, name: file.name, w: img.width, h: img.height, crop: { l: 0, t: 0, r: 1, b: 1 }, rot: 0, cropMode: 'rect', corners: [[0.06,0.06],[0.94,0.06],[0.94,0.94],[0.06,0.94]] };
           cc.activeSide = sideKey;
           if (cc.autoCropOnUpload) autoCropSide(cc[sideKey]);
           renderImageStudio(root);
@@ -7510,6 +7632,12 @@ function renderImageStudio(root) {
     document.getElementById('combSwapBtn')?.addEventListener('click', () => { const tmp = cc.front; cc.front = cc.back; cc.back = tmp; refreshCombiner(); showToast('Swapped Front & Back!'); });
     document.getElementById('combEditFrontTab')?.addEventListener('click', () => { cc.activeSide = 'front'; renderImageStudio(root); });
     document.getElementById('combEditBackTab')?.addEventListener('click', () => { cc.activeSide = 'back'; renderImageStudio(root); });
+    document.getElementById('combPerspToggleBtn')?.addEventListener('click', () => {
+      const s = cc[cc.activeSide];
+      s.cropMode = s.cropMode === 'perspective' ? 'rect' : 'perspective';
+      if (s.cropMode === 'perspective' && !s.corners) s.corners = [[0.06,0.06],[0.94,0.06],[0.94,0.94],[0.06,0.94]];
+      renderImageStudio(root);
+    });
     document.getElementById('combRotLeftBtn')?.addEventListener('click', () => { cc[cc.activeSide].rot = (cc[cc.activeSide].rot + 270) % 360; refreshCombiner(); });
     document.getElementById('combRotRightBtn')?.addEventListener('click', () => { cc[cc.activeSide].rot = (cc[cc.activeSide].rot + 90) % 360; refreshCombiner(); });
     document.getElementById('combResetCropBtn')?.addEventListener('click', () => { cc[cc.activeSide].crop = { l: 0, t: 0, r: 1, b: 1 }; refreshCombiner(); });
@@ -7535,10 +7663,16 @@ function renderImageStudio(root) {
         const t = e.touches ? e.touches[0] : e;
         return { x: (t.clientX - rect.left) * (cropCv.width / rect.width), y: (t.clientY - rect.top) * (cropCv.height / rect.height) };
       };
+      let perspIdx = -1;
       const onDown = (e) => {
         const sideObj = cc[cc.activeSide];
         if (!sideObj.imgEl || !cropBoxRect.w) return;
         const p = getPt(e);
+        if (sideObj.cropMode === 'perspective' && Array.isArray(sideObj.corners)) {
+          perspIdx = sideObj.corners.findIndex(([u, v]) => Math.hypot((cropBoxRect.x + u * cropBoxRect.w) - p.x, (cropBoxRect.y + v * cropBoxRect.h) - p.y) < 22);
+          if (perspIdx >= 0) { dragMode = 'persp'; e.preventDefault(); }
+          return;
+        }
         const cx1 = cropBoxRect.x + sideObj.crop.l * cropBoxRect.w;
         const cy1 = cropBoxRect.y + sideObj.crop.t * cropBoxRect.h;
         const cx2 = cropBoxRect.x + sideObj.crop.r * cropBoxRect.w;
@@ -7559,8 +7693,14 @@ function renderImageStudio(root) {
         if (dragMode) { startPt = p; startCrop = { ...sideObj.crop }; e.preventDefault(); }
       };
       const onMove = (e) => {
-        if (!dragMode || !startPt) return;
+        if (!dragMode) return;
         const p = getPt(e);
+        if (dragMode === 'persp' && perspIdx >= 0) {
+          const s = cc[cc.activeSide];
+          s.corners[perspIdx] = [Math.max(0, Math.min(1, (p.x - cropBoxRect.x) / cropBoxRect.w)), Math.max(0, Math.min(1, (p.y - cropBoxRect.y) / cropBoxRect.h))];
+          e.preventDefault(); refreshCombiner(); return;
+        }
+        if (!startPt) return;
         const dx = (p.x - startPt.x) / cropBoxRect.w, dy = (p.y - startPt.y) / cropBoxRect.h;
         const c = cc[cc.activeSide].crop;
         if (dragMode === 'move') {
