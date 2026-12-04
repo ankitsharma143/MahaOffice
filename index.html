@@ -4073,16 +4073,34 @@ async function readZipUniversal(zipBytes) {
   return out;
 }
 
+function uint8ToBase64(u8) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < u8.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
 function downloadBytes(bytes, filename, mime = 'application/octet-stream') {
   if (window.MahaAds && typeof window.MahaAds.onExportCompleted === 'function') {
     try { window.MahaAds.onExportCompleted(); } catch {}
   }
-  const blob = new Blob([bytes], { type: mime });
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  if (window.MahaNative && typeof window.MahaNative.saveBase64File === 'function') {
+    try {
+      const b64 = uint8ToBase64(u8);
+      window.MahaNative.saveBase64File(b64, filename, mime);
+      showToast(`✓ Saved to Downloads/MahaOffice/${filename}`);
+      return;
+    } catch (e) {}
+  }
+  const blob = new Blob([u8], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = filename; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
-  showToast(`Downloaded ${filename} (${(bytes.length / 1024).toFixed(1)} KB)`);
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 60000);
+  showToast(`Downloaded ${filename} (${(u8.length / 1024).toFixed(1)} KB)`);
 }
 
 /**
@@ -4368,8 +4386,21 @@ function triggerPrintHtml(htmlContent) {
   area.innerHTML = htmlContent;
   const imgs = Array.from(area.querySelectorAll('img'));
   const doPrint = () => {
-    try { window.focus(); window.print(); }
-    catch { showToast('Print dialog blocked here — use Download PDF button to print!'); }
+    if (window.MahaNative && typeof window.MahaNative.printCurrentPage === 'function') {
+      try { window.MahaNative.printCurrentPage('MahaOffice-Print'); return; } catch (e) {}
+    }
+    try {
+      window.focus();
+      window.print();
+    } catch {
+      const w = window.open('', '_blank');
+      if (w) {
+        w.document.write('<!DOCTYPE html><html><head><title>MahaOffice Print</title><style>@page{size:A4;margin:0;}body{margin:0;text-align:center;}</style></head><body>' + htmlContent + '<script>window.onload=function(){window.print();};<\/script></body></html>');
+        w.document.close();
+      } else {
+        showToast('Use Download PDF / Save PNG button to print!');
+      }
+    }
   };
   if (!imgs.length) { setTimeout(doPrint, 80); return; }
   Promise.all(imgs.map(im => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()))).then(() => {
@@ -6729,6 +6760,7 @@ function renderImageStudio(root) {
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn btn-success btn-sm" id="imDirectPrint">🖨️ Print ${ic.passportCount} Photo Sheet</button>
             <button class="btn btn-primary btn-sm" id="imPrintPdf">⬇ Download Real Passport PDF</button>
+            <button class="btn btn-sm" id="imPassPngBtn">🖼️ Save Sheet PNG</button>
           </div>
         </div>
 
@@ -7227,6 +7259,10 @@ function renderImageStudio(root) {
     document.getElementById('imDirectPrint').addEventListener('click', () => {
       const hiRes = buildHiPassportSheet();
       triggerPrintHtml(`<div style="text-align:center;"><img src="${hiRes.toDataURL('image/png')}" style="width:100%;max-width:210mm;display:block;margin:0 auto;" /></div>`);
+    });
+    document.getElementById('imPassPngBtn')?.addEventListener('click', () => {
+      const hiRes = buildHiPassportSheet();
+      downloadBytes(dataUrlToUint8(hiRes.toDataURL('image/png')), `MahaOffice-Passport-${ic.passportCount}Photos.png`, 'image/png');
     });
     document.getElementById('imPrintPdf').addEventListener('click', () => {
       const hiRes = buildHiPassportSheet();
