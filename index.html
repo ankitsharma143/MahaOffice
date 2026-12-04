@@ -550,10 +550,9 @@
 
 <nav class="mobile-bottom-nav" id="mobileBottomNav">
   <button class="mobile-nav-btn active" data-mod="dashboard"><span>🏠</span><span>Home</span></button>
-  <button class="mobile-nav-btn" data-mod="excel"><span>📊</span><span>Excel</span></button>
-  <button class="mobile-nav-btn" data-mod="powerpoint"><span>📽️</span><span>PPT</span></button>
+  <button class="mobile-nav-btn" data-mod="docs-scanner"><span>📷</span><span>Scanner</span></button>
   <button class="mobile-nav-btn" data-mod="pdf-print"><span>📕</span><span>PDF</span></button>
-  <button class="mobile-nav-btn" data-mod="image-studio"><span>🖼️</span><span>Image</span></button>
+  <button class="mobile-nav-btn" data-mod="office-hub"><span>📊</span><span>Office</span></button>
 </nav>
 
 <div class="modal-backdrop" id="slideshowModal">
@@ -4472,28 +4471,13 @@ const SHAPE_CLIPS = {
 };
 
 const NAV_ITEMS = [
-  { group: 'Workspace', id: 'dashboard', icon: '🏠' },
-  { group: 'MS Office Editors', id: 'excel', icon: '📊' },
-  { group: 'MS Office Editors', id: 'powerpoint', icon: '📽️' },
-  { group: 'MS Office Editors', id: 'word', icon: '📝' },
-  { group: 'MS Office Editors', id: 'notepad', icon: '📄' },
-  { group: 'Upload, Print & Convert', id: 'pdf-print', icon: '📕' },
-  { group: 'Upload, Print & Convert', id: 'image-studio', icon: '🖼️' },
-  { group: 'Upload, Print & Convert', id: 'photoshop-pro', icon: '🎨' },
-  { group: 'Upload, Print & Convert', id: 'animator-studio', icon: '🎬' },
-  { group: 'Upload, Print & Convert', id: 'id-pvc', icon: '🪪' },
-  { group: 'Upload, Print & Convert', id: 'sig-studio', icon: '✍️' },
-  { group: 'Upload, Print & Convert', id: 'gst-bill', icon: '🧾' },
-  { group: 'Upload, Print & Convert', id: 'cert-studio', icon: '🏆' },
-  { group: 'Upload, Print & Convert', id: 'ocr-studio', icon: '🔍' },
-  { group: 'System & Utilities', id: 'file-manager', icon: '📁' },
-  { group: 'System & Utilities', id: 'conversion', icon: '🔄' },
-  { group: 'System & Utilities', id: 'templates', icon: '📋' },
-  { group: 'System & Utilities', id: 'backup', icon: '🛡️' },
-  { group: 'System & Utilities', id: 'super-tools', icon: '⚡' },
-  { group: 'System & Utilities', id: 'luxury-suite', icon: '👑' },
-  { group: 'System & Utilities', id: 'tools', icon: '🧰' },
-  { group: 'System & Utilities', id: 'settings', icon: '⚙️' },
+  { group: 'Main Studio', id: 'dashboard', icon: '🏠' },
+  { group: 'Main Studio', id: 'docs-scanner', icon: '📷' },
+  { group: 'Main Studio', id: 'pdf-print', icon: '📕' },
+  { group: 'Main Studio', id: 'office-hub', icon: '📊' },
+  { group: 'Main Studio', id: 'shop-hub', icon: '🧾' },
+  { group: 'Main Studio', id: 'creative-hub', icon: '🎨' },
+  { group: 'Main Studio', id: 'utils-hub', icon: '🧰' },
 ];
 
 // Live full SpreadsheetEngine instance
@@ -4601,6 +4585,27 @@ const state = {
   // Image Upload, Edit, Print & Convert state
   imgList: [], // [{ id, name, dataUrl, imgEl, origW, origH }]
   imgActiveIdx: -1,
+  hubTabs: { office: 'excel', shop: 'gst-bill', creative: 'photoshop-pro', utils: 'file-manager' },
+  docScanCfg: {
+    tab: 'crop',
+    items: [],
+    activeIdx: -1,
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+    eraserOn: false,
+    tapWandOn: false,
+    cropHandlesOn: true,
+    eraserSize: 22,
+    autoCropOnUpload: true,
+    passCount: 42,
+    passCoat: false,
+    passName: '',
+    passDate: '',
+    idLayout: 'a4-side',
+    idBorder: false,
+    pdfMode: 'a4-fit'
+  },
   luxCfg: {
     tab: 'scanner',
     scanImg: null, scanFilter: 'magic', scanCorners: [[0.08,0.08],[0.92,0.08],[0.92,0.92],[0.08,0.92]],
@@ -4840,7 +4845,13 @@ function goBackScreen() {
 function renderMain() {
   const root = document.getElementById('mainView');
   const m = state.activeMod;
+  const _fab = document.getElementById('mobileFabBtn'); if (_fab) _fab.style.display = (m === 'docs-scanner') ? 'none' : '';
   if (m === 'dashboard') renderDashboard(root);
+  else if (m === 'docs-scanner') renderDocsScanner(root);
+  else if (m === 'office-hub') renderOfficeHub(root);
+  else if (m === 'shop-hub') renderShopHub(root);
+  else if (m === 'creative-hub') renderCreativeHub(root);
+  else if (m === 'utils-hub') renderUtilsHub(root);
   else if (m === 'excel') renderExcel(root);
   else if (m === 'powerpoint') renderPowerPoint(root);
   else if (m === 'word') renderWord(root);
@@ -4869,67 +4880,32 @@ function renderMain() {
 // ============================================================================
 function renderDashboard(root) {
   const dict = I18N[state.lang];
-  const cards = [
-    { id: 'excel', icon: '📊', c1: '#059669', c2: '#10b981', bg: 'linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%)', tag: 'MS EXCEL PRO', desc: '130+ Formulas, AutoSum, Pivot, Charts, EMI & XLSX' },
-    { id: 'word', icon: '📝', c1: '#1d4ed8', c2: '#3b82f6', bg: 'linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%)', tag: 'MS WORD PRO', desc: 'A4 Ruler, Voice Typing, Hinglish→Hindi, Mail Merge' },
-    { id: 'powerpoint', icon: '📽️', c1: '#c2410c', c2: '#f97316', bg: 'linear-gradient(145deg, #fff7ed 0%, #ffedd5 100%)', tag: 'POWERPOINT+', desc: '12+ Shapes, WordArt, SmartArt, Laser Slideshow' },
-    { id: 'image-studio', icon: '🪪', c1: '#6d28d9', c2: '#a855f7', bg: 'linear-gradient(145deg, #f5f3ff 0%, #ede9fe 100%)', tag: '42 PASSPORT', desc: '42/A4 Passport, 1–10 Photos→PDF, Magic BG & Convert' },
-    { id: 'photoshop-pro', icon: '🎨', c1: '#b45309', c2: '#f59e0b', bg: 'linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%)', tag: 'PHOTOSHOP', desc: 'Paint Brush, Filters, Presets, Size & Format Studio' },
-    { id: 'animator-studio', icon: '🎬', c1: '#be123c', c2: '#f43f5e', bg: 'linear-gradient(145deg, #fff1f2 0%, #ffe4e6 100%)', tag: 'ANIMATOR GIF', desc: 'Keyframe Motion Animator & Real Looping GIF89a' },
-    { id: 'pdf-print', icon: '📕', c1: '#dc2626', c2: '#ef4444', bg: 'linear-gradient(145deg, #fef2f2 0%, #fee2e2 100%)', tag: 'PDF 4×4 PRINT', desc: 'Upload PDF, 4×4/Booklet/Poster, Merge & Reorder' },
-    { id: 'ocr-studio', icon: '📷', c1: '#0f766e', c2: '#14b8a6', bg: 'linear-gradient(145deg, #f0fdfa 0%, #ccfbf1 100%)', tag: 'SCAN→EXCEL', desc: 'Live Camera Scan / Photo → Excel (.xlsx) & Word' },
-    { id: 'file-manager', icon: '📦', c1: '#d97706', c2: '#fbbf24', bg: 'linear-gradient(145deg, #fffbeb 0%, #fde68a 100%)', tag: 'FILES & ZIP', desc: 'View/Edit ANY File, ZIP Extractor & Folder→ZIP' },
-    { id: 'gst-bill', icon: '🧾', c1: '#15803d', c2: '#22c55e', bg: 'linear-gradient(145deg, #f0fdf4 0%, #dcfce7 100%)', tag: 'GST + KHATA', desc: 'GST Bill, ISO UPI QR, 58/80mm Thermal & Barcodes' },
-    { id: 'id-pvc', icon: '💳', c1: '#0369a1', c2: '#0ea5e9', bg: 'linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 100%)', tag: 'PVC 85×54MM', desc: 'Aadhaar, PAN, Voter, DL & Ration Front-Back Print' },
-    { id: 'combiner-shortcut', icon: '🧩', c1: '#c2410c', c2: '#f97316', bg: 'linear-gradient(145deg, #fff7ed 0%, #ffedd5 100%)', tag: 'AADHAAR COMBINER', desc: 'Front+Back Real 85.6×54mm Size, Auto-Crop & Manual Crop' },
-    { id: 'luxury-suite', icon: '👑', c1: '#b45309', c2: '#eab308', bg: 'linear-gradient(145deg, #fefce8 0%, #fef08a 100%)', tag: 'LUXURY+ 10 TOOLS', desc: '4-Corner Scanner, Bio-Data, PDF Stamp, Bulk ID, Posters & Vault' },
-    { id: 'super-tools', icon: '⚡', c1: '#4338ca', c2: '#6366f1', bg: 'linear-gradient(145deg, #eef2ff 0%, #e0e7ff 100%)', tag: '55+ TOOLS', desc: 'EMI, SIP, Cash Counter, JSON, SQL, QR, Voice & Vault' },
-    { id: 'sig-studio', icon: '✍️', c1: '#9f1239', c2: '#ec4899', bg: 'linear-gradient(145deg, #fdf2f8 0%, #fce7f3 100%)', tag: 'SIGNATURE', desc: 'Touch/Mouse Digital Signature & Transparent Stamp' },
-    { id: 'cert-studio', icon: '🏆', c1: '#92400e', c2: '#d97706', bg: 'linear-gradient(145deg, #fefce8 0%, #fef08a 100%)', tag: 'ROYAL GOLD', desc: 'Royal Gold Certificate & Wedding Invitation PDF' },
-    { id: 'notepad', icon: '📄', c1: '#0284c7', c2: '#38bdf8', bg: 'linear-gradient(145deg, #f0f9ff 0%, #bae6fd 100%)', tag: '15 FORMATS', desc: 'Save HTML, JS, CSS, JSON, PY, SQL, TXT, DOCX, PDF' },
-    { id: 'conversion', icon: '🔄', c1: '#4f46e5', c2: '#818cf8', bg: 'linear-gradient(145deg, #eef2ff 0%, #c7d2fe 100%)', tag: 'CONVERTER', desc: 'Batch Convert TXT, CSV, RTF, DOCX, XLSX & PDF' },
-    { id: 'templates', icon: '📋', c1: '#047857', c2: '#34d399', bg: 'linear-gradient(145deg, #ecfdf5 0%, #a7f3d0 100%)', tag: 'TEMPLATES', desc: 'GST Invoice, Blank Excel, Blank PPT & A4 4×4 Presets' },
-    { id: 'backup', icon: '🛡️', c1: '#334155', c2: '#64748b', bg: 'linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%)', tag: 'VAULT .BKP', desc: 'CRC32 Verified Snapshots & .mahabkp Full Restore' },
-    { id: 'tools', icon: '🧰', c1: '#374151', c2: '#6b7280', bg: 'linear-gradient(145deg, #f9fafb 0%, #e5e7eb 100%)', tag: 'DIFF & HASH', desc: 'Document Diff Comparator & CRC32 File Hash' },
-    { id: 'settings', icon: '⚙️', c1: '#1e293b', c2: '#475569', bg: 'linear-gradient(145deg, #f1f5f9 0%, #cbd5e1 100%)', tag: 'BRAND & AI', desc: 'Shop Branding, Vault PIN, Storage & Local AI Model' },
+  const hubs = [
+    { id: 'docs-scanner', icon: '📷', c1: '#6d28d9', c2: '#a855f7', bg: 'linear-gradient(145deg, #f5f3ff 0%, #ede9fe 100%)', tag: 'ALL-IN-ONE SCANNER', desc: 'Sticky Preview, Pinch-Zoom, Auto/4-Corner Crop, Filters, BG Remove, Object Eraser, 42-Passport, Aadhaar & PDF' },
+    { id: 'pdf-print', icon: '📕', c1: '#dc2626', c2: '#ef4444', bg: 'linear-gradient(145deg, #fef2f2 0%, #fee2e2 100%)', tag: 'PDF & 4×4 PRINT', desc: 'A4 4×4 (16/Sheet), 2-up, Booklet, Poster, Merge, Rotate & Watermark' },
+    { id: 'office-hub', icon: '📊', c1: '#059669', c2: '#10b981', bg: 'linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%)', tag: 'MS OFFICE SUITE', desc: 'Excel (130+ Formulas), MS Word (Hindi/Voice), PowerPoint & Notepad' },
+    { id: 'shop-hub', icon: '🧾', c1: '#15803d', c2: '#22c55e', bg: 'linear-gradient(145deg, #f0fdf4 0%, #dcfce7 100%)', tag: 'SHOP & BILLING', desc: 'GST Bill + UPI QR, Bio-Data/CV, Legal Forms, Bulk ID & Certificates' },
+    { id: 'creative-hub', icon: '🎨', c1: '#b45309', c2: '#f59e0b', bg: 'linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%)', tag: 'CREATIVE STUDIO', desc: 'Photoshop Pro, GIF Animator, Festival Posters, Signature & Batch Stamp' },
+    { id: 'utils-hub', icon: '🧰', c1: '#1d4ed8', c2: '#3b82f6', bg: 'linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%)', tag: 'FILES & TOOLS', desc: 'Any File Viewer, ZIP Studio, Format Converter, Calculators & Backup' },
   ];
   const q = state.dashSearch.trim().toLowerCase();
-  const filtered = q ? cards.filter(c => (dict[c.id] || c.id).toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q)) : cards;
+  const filtered = q ? hubs.filter(c => (dict[c.id] || c.id).toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q)) : hubs;
   const isDarkTheme = ['dark', 'oled'].includes(state.theme);
 
   root.innerHTML = `
-    <div class="hero-banner" style="border:2px solid #d4af37;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
-        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-          <img src="${document.getElementById('brandLogoImg')?.src || ''}" alt="MahaIndustries Logo" style="height:56px;background:#fff;padding:5px 10px;border-radius:12px;border:2px solid #facc15;box-shadow:0 6px 16px rgba(0,0,0,0.3);" />
+    <div class="hero-banner" style="border:2px solid #d4af37;padding:16px 18px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="${document.getElementById('brandLogoImg')?.src || ''}" alt="MahaIndustries Logo" style="height:46px;background:#fff;padding:4px 8px;border-radius:10px;border:2px solid #facc15;" />
           <div>
-            <div style="display:flex;align-items:center;gap:8px;"><h1 style="margin:0;font-size:23px;color:#fff;">${dict.appTitle}</h1><span class="pro-badge">LUXURY PRO+</span></div>
-            <div style="font-size:12.5px;opacity:0.94;margin-top:2px;color:#fef3c7;">All-in-One Offline Studio • Office, Photoshop, Animator, 42-Passport, PDF 4×4 &amp; Billing</div>
+            <div style="display:flex;align-items:center;gap:8px;"><h1 style="margin:0;font-size:21px;color:#fff;">${dict.appTitle}</h1><span class="pro-badge">CLEAN PRO+</span></div>
+            <div style="font-size:12px;opacity:0.92;color:#fef3c7;">6 Clean Smart Hubs • 100% Offline &amp; Private</div>
           </div>
         </div>
-        <div style="display:flex;gap:7px;flex-wrap:wrap;">
-          <button class="btn" style="background:linear-gradient(135deg,#facc15,#ca8a04);color:#111827;border:none;font-weight:800;" id="dashLuxBtn">👑 Luxury+ Suite</button>
-          <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#111827;border:none;font-weight:800;" id="dashSuper55">⚡ 55+ Super Tools</button>
-          <button class="btn" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;" id="dashOpenAnyFile">📂 Any File / ZIP</button>
-          <button class="btn" style="background:linear-gradient(135deg,#38bdf8,#0284c7);color:#fff;border:none;" id="dashPass42">🪪 42 Passport</button>
-          <button class="btn" style="background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;border:none;" id="dashCombinerBtn">🧩 Aadhaar Combiner</button>
-          <button class="btn" style="background:linear-gradient(135deg,#ec4899,#be123c);color:#fff;border:none;" id="dashPhotosPdf">📸 Photos→PDF</button>
-          <button class="btn" style="background:#ffffff;color:#0f172a;border:none;" id="dashBlankXl">📊 Excel</button>
-          <button class="btn" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.45);" id="dashInstallBtn">⬇ Install</button>
-          <button class="btn" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.45);" id="dashShareBtn">📤 Share</button>
-        </div>
+        <button class="btn" style="background:linear-gradient(135deg,#a855f7,#6d28d9);color:#fff;border:none;font-weight:800;" id="dashQuickScanBtn">📷 Open Docs Scanner</button>
       </div>
-
-      <div class="lux-stat-strip">
-        <div class="lux-stat-pill"><div style="font-size:16px;font-weight:800;color:#fde047;">21</div><div style="font-size:10.5px;opacity:0.9;">Pro Modules</div></div>
-        <div class="lux-stat-pill"><div style="font-size:16px;font-weight:800;color:#86efac;">130+</div><div style="font-size:10.5px;opacity:0.9;">Excel Formulas</div></div>
-        <div class="lux-stat-pill"><div style="font-size:16px;font-weight:800;color:#93c5fd;">55+</div><div style="font-size:10.5px;opacity:0.9;">Super Tools</div></div>
-        <div class="lux-stat-pill"><div style="font-size:16px;font-weight:800;color:#f9a8d4;">100%</div><div style="font-size:10.5px;opacity:0.9;">Offline Local</div></div>
-        <div class="lux-stat-pill" style="display:flex;align-items:center;justify-content:center;gap:8px;"><canvas id="dashSparkCv" width="90" height="28"></canvas><span style="font-size:10.5px;font-weight:700;color:#fde047;">Activity</span></div>
-      </div>
-
       <div style="margin-top:12px;">
-        <input class="input" id="dashSearchInp" value="${state.dashSearch.replace(/"/g, '&quot;')}" placeholder="🔎 Search any tool (Photoshop, Animator, 42 Passport, Excel, Word, PowerPoint, ZIP, GST, PVC)..." style="width:100%;background:rgba(255,255,255,0.97);color:#0f172a;border:none;padding:10px 14px;border-radius:10px;font-size:13px;" />
+        <input class="input" id="dashSearchInp" value="${state.dashSearch.replace(/"/g, '&quot;')}" placeholder="🔎 Search any tool (Scanner, Passport, Aadhaar, Object Remover, Excel, Word, PDF, GST)..." style="width:100%;background:rgba(255,255,255,0.97);color:#0f172a;border:none;padding:10px 14px;border-radius:10px;font-size:13px;" />
       </div>
     </div>
 
@@ -4940,45 +4916,739 @@ function renderDashboard(root) {
             <div class="lux-jewel-icon" style="background:linear-gradient(135deg,${c.c1},${c.c2});">${c.icon}</div>
             <span class="cc-tag" style="background:linear-gradient(135deg,${c.c1},${c.c2});">${c.tag}</span>
           </div>
-          <div style="font-weight:800;font-size:14.5px;color:${isDarkTheme ? '#f8fafc' : '#0f172a'};text-align:left;">${dict[c.id] || c.id}</div>
-          <div style="font-size:11.5px;color:${isDarkTheme ? '#cbd5e1' : '#334155'};line-height:1.4;text-align:left;">${c.desc}</div>
+          <div style="font-weight:800;font-size:15px;color:${isDarkTheme ? '#f8fafc' : '#0f172a'};text-align:left;">${dict[c.id] || c.id}</div>
+          <div style="font-size:12px;color:${isDarkTheme ? '#cbd5e1' : '#334155'};line-height:1.45;text-align:left;">${c.desc}</div>
         </button>
       `).join('')}
     </div>
 
     <div class="dev-footer-card" style="border:1.5px solid #d4af37;background:linear-gradient(90deg, var(--surface), #fffbeb);">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#0f172a;">
-        <img src="${document.getElementById('brandLogoImg')?.src || ''}" alt="MahaIndustries" style="height:28px;background:#fff;padding:2px 6px;border-radius:6px;border:1px solid #d4af37;" />
-        <span><b>Developed by MahaIndustries: Pro Ankit Sharma</b> &nbsp;|&nbsp; Contact Number: <b>7500343487</b></span>
+        <img src="${document.getElementById('brandLogoImg')?.src || ''}" alt="MahaIndustries" style="height:26px;background:#fff;padding:2px 6px;border-radius:6px;border:1px solid #d4af37;" />
+        <span><b>Developed by MahaIndustries: Pro Ankit Sharma</b> &nbsp;|&nbsp; 📞 <b>7500343487</b></span>
       </div>
-      <button class="btn btn-sm" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;border:none;" id="dashFooterShare">📤 Share MahaOffice PRO+</button>
+      <button class="btn btn-sm" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;border:none;" id="dashFooterShare">📤 Share App</button>
     </div>
   `;
 
-  const spCv = document.getElementById('dashSparkCv');
-  if (spCv) {
-    const sctx = spCv.getContext('2d');
-    const pts = [12, 18, 14, 22, 19, 25, 24];
-    sctx.strokeStyle = '#fde047'; sctx.lineWidth = 2; sctx.beginPath();
-    pts.forEach((v, i) => { const x = 4 + i * 13, y = 26 - v * 0.85; if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y); });
-    sctx.stroke();
-  }
-  root.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => {
-    if (el.dataset.open === 'combiner-shortcut') { state.imgCfg.photoTab = 'combiner'; switchModule('image-studio'); }
-    else switchModule(el.dataset.open);
-  }));
-  document.getElementById('dashCombinerBtn')?.addEventListener('click', () => { state.imgCfg.photoTab = 'combiner'; switchModule('image-studio'); });
-  document.getElementById('dashLuxBtn')?.addEventListener('click', () => switchModule('luxury-suite'));
-  document.getElementById('dashSuper55').addEventListener('click', () => switchModule('super-tools'));
-  document.getElementById('dashOpenAnyFile').addEventListener('click', () => { state.fmSubTab = 'viewer'; switchModule('file-manager'); });
-  document.getElementById('dashBlankXl').addEventListener('click', () => { createBlankWorkbook(); switchModule('excel'); });
-  document.getElementById('dashPass42').addEventListener('click', () => { state.imgCfg.photoTab = 'passport'; state.imgCfg.passportPreset = 'a4-42'; state.imgCfg.passportCount = 42; switchModule('image-studio'); });
-  document.getElementById('dashPhotosPdf').addEventListener('click', () => { state.imgCfg.photoTab = 'multi-pdf'; switchModule('image-studio'); });
-  document.getElementById('dashInstallBtn').addEventListener('click', triggerInstallApp);
-  document.getElementById('dashShareBtn').addEventListener('click', openShareModal);
-  document.getElementById('dashFooterShare').addEventListener('click', openShareModal);
+  root.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => switchModule(el.dataset.open)));
+  document.getElementById('dashQuickScanBtn')?.addEventListener('click', () => switchModule('docs-scanner'));
+  document.getElementById('dashFooterShare')?.addEventListener('click', openShareModal);
   const sInp = document.getElementById('dashSearchInp');
-  sInp.addEventListener('input', e => { state.dashSearch = e.target.value; renderDashboard(root); const n = document.getElementById('dashSearchInp'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); });
+  sInp?.addEventListener('input', e => {
+    state.dashSearch = e.target.value;
+    renderDashboard(root);
+    const n = document.getElementById('dashSearchInp');
+    if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+  });
+}
+
+// ============================================================================
+// CLEAN HUB WRAPPERS (OFFICE, SHOP, CREATIVE, UTILS)
+// ============================================================================
+function renderHubShell(root, hubKey, tabs, renderSub) {
+  const cur = state.hubTabs[hubKey] || tabs[0][0];
+  root.innerHTML = `
+    <div class="office-ribbon-wrap" style="margin-bottom:10px;">
+      <div class="ribbon-tabs">
+        ${tabs.map(([id, lbl]) => `<button class="ribbon-tab ${cur === id ? 'active' : ''}" data-hubsub="${id}">${lbl}</button>`).join('')}
+      </div>
+    </div>
+    <div id="hubSubMount"></div>
+  `;
+  root.querySelectorAll('[data-hubsub]').forEach(b => b.addEventListener('click', () => {
+    state.hubTabs[hubKey] = b.dataset.hubsub;
+    renderHubShell(root, hubKey, tabs, renderSub);
+  }));
+  renderSub(document.getElementById('hubSubMount'), cur);
+}
+
+function renderOfficeHub(root) {
+  renderHubShell(root, 'office', [
+    ['excel', '📊 Excel Pro'], ['word', '📝 MS Word'], ['powerpoint', '📽️ PowerPoint'], ['notepad', '📄 Notepad']
+  ], (m, cur) => {
+    if (cur === 'excel') renderExcel(m);
+    else if (cur === 'word') renderWord(m);
+    else if (cur === 'powerpoint') renderPowerPoint(m);
+    else renderNotepad(m);
+  });
+}
+
+function renderShopHub(root) {
+  renderHubShell(root, 'shop', [
+    ['gst-bill', '🧾 GST Bill + UPI'], ['biodata', '💍 Bio-Data & CV'], ['forms', '📜 Legal Forms'],
+    ['bulkcards', '🪪 Bulk ID/Visiting'], ['cert-studio', '🏆 Certificates'], ['bizkit', '🏷️ Quote & Menu']
+  ], (m, cur) => {
+    if (cur === 'gst-bill') renderGstBilling(m);
+    else if (cur === 'cert-studio') renderCertStudio(m);
+    else { state.luxCfg.tab = cur; renderLuxurySuite(m); }
+  });
+}
+
+function renderCreativeHub(root) {
+  renderHubShell(root, 'creative', [
+    ['photoshop-pro', '🎨 Photoshop Pro'], ['animator-studio', '🎬 GIF Animator'],
+    ['posters', '🎉 Festival Posters'], ['sig-studio', '✍️ Signature'], ['batchwm', '🏷️ Batch Watermark']
+  ], (m, cur) => {
+    if (cur === 'photoshop-pro') renderPhotoshopStudio(m);
+    else if (cur === 'animator-studio') renderAnimatorStudio(m);
+    else if (cur === 'sig-studio') renderSignatureStudio(m);
+    else { state.luxCfg.tab = cur; renderLuxurySuite(m); }
+  });
+}
+
+function renderUtilsHub(root) {
+  renderHubShell(root, 'utils', [
+    ['file-manager', '📦 Files & ZIP'], ['conversion', '🔄 Converter'], ['super-tools', '⚡ Calculators'],
+    ['vault', '🗄️ Customer Vault'], ['backup', '🛡️ Backup'], ['settings', '⚙️ Settings']
+  ], (m, cur) => {
+    if (cur === 'file-manager') renderFileManager(m);
+    else if (cur === 'conversion') renderConversion(m);
+    else if (cur === 'super-tools') renderSuperToolsHub(m);
+    else if (cur === 'backup') renderBackup(m);
+    else if (cur === 'settings') renderSettings(m);
+    else { state.luxCfg.tab = 'vault'; renderLuxurySuite(m); }
+  });
+}
+
+// ============================================================================
+// UNIFIED STICKY DOCS & PHOTO SCANNER (PINCH-ZOOM, 4-CORNER AUTO-CROP, FILTERS,
+// MAGIC BG REMOVE/CHANGE, OBJECT REMOVER, 42-PASSPORT, AADHAAR & MULTI-PHOTO PDF)
+// ============================================================================
+function renderDocsScanner(root) {
+  const ds = state.docScanCfg;
+  const cur = ds.activeIdx >= 0 && ds.items[ds.activeIdx] ? ds.items[ds.activeIdx] : null;
+  const fab = document.getElementById('mobileFabBtn');
+  if (fab) fab.style.display = 'none';
+
+  root.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <!-- STICKY PHOTO PREVIEW STAGE (Zero top gap!) -->
+      <div class="panel" style="position:sticky;top:0;z-index:25;padding:8px 10px;margin-top:-6px;border:1.5px solid var(--accent);box-shadow:0 6px 18px rgba(15,23,42,0.16);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px;">
+          <strong style="font-size:13px;">📷 Docs Scanner ${cur ? `(${ds.activeIdx + 1}/${ds.items.length})` : ''}</strong>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;">+ Photo <input type="file" id="dsUploadInp" accept="image/*" multiple style="display:none;" /></label>
+            ${cur ? `<button class="btn btn-sm ${cur.cropEditMode ? 'btn-primary' : ''}" id="dsQuickCropBtn">✂️ Crop</button><button class="btn btn-sm" id="dsQuickRotBtn">↻</button><button class="btn btn-sm btn-danger" id="dsDelCurBtn">🗑️</button>` : ''}
+            <button class="btn btn-success btn-sm" id="dsQuickPdfBtn">📄 PDF (${ds.items.length})</button>
+          </div>
+        </div>
+
+        <div style="background:#0f172a;border-radius:10px;padding:4px;text-align:center;position:relative;">
+          <canvas id="dsMainCanvas" width="440" height="290" style="max-width:100%;max-height:35vh;touch-action:none;cursor:${ds.tapWandOn || ds.eraserOn ? 'cell' : 'crosshair'};border-radius:6px;"></canvas>
+          <div style="font-size:10.5px;color:#cbd5e1;margin-top:3px;" id="dsHintBar">
+            ${cur?.cropEditMode ? '✂️ 4 Yellow Corners (1,2,3,4) set karke niche "✓ Apply Crop" dabaein' : ds.tapWandOn ? '🎯 Tap-to-Remove ON: Background par touch karein (ya AI Sticker Cutout dabaein)' : ds.eraserOn ? '🧹 Object Eraser ON: Photo par ungli ferें' : '🤏 2-Finger Pinch to Zoom • Clean Cropped / Edited Preview'}
+          </div>
+        </div>
+
+        ${ds.items.length ? `
+          <div style="display:flex;gap:5px;overflow-x:auto;padding-top:6px;">
+            ${ds.items.map((it, i) => `
+              <button data-dsidx="${i}" style="flex-shrink:0;padding:3px 8px;border-radius:8px;border:2px solid ${i === ds.activeIdx ? '#2563eb' : 'var(--border)'};background:${i === ds.activeIdx ? 'var(--accent-soft)' : 'var(--surface-2)'};color:var(--text);font-size:11px;font-weight:700;cursor:pointer;">
+                #${i + 1} ${it.name.slice(0, 10)}
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- COMPACT SINGLE-LINE 5-TAB BAR (Zero text wrapping!) -->
+      <div style="display:flex;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0;">
+        ${[
+          ['crop', '✂️ Crop'],
+          ['filter', '✨ Filter'],
+          ['bg', '🪄 AI Cutout'],
+          ['passport', '🪪 Passport/ID'],
+          ['export', '📄 PDF/Print']
+        ].map(([id, lbl]) => `
+          <button data-dstab="${id}" style="flex-shrink:0;white-space:nowrap;padding:7px 11px;border-radius:10px;border:1.5px solid ${ds.tab === id ? '#2563eb' : 'var(--border)'};background:${ds.tab === id ? 'linear-gradient(135deg,#2563eb,#1d4ed8)' : 'var(--surface)'};color:${ds.tab === id ? '#fff' : 'var(--text)'};font-size:12px;font-weight:700;cursor:pointer;">${lbl}</button>
+        `).join('')}
+      </div>
+
+      <div class="panel" id="dsToolPanel" style="padding:12px;"></div>
+    </div>
+  `;
+
+  const autoDetectCorners = (item) => {
+    if (!item || !item.imgEl) return;
+    const img = item.imgEl;
+    const sc = Math.min(1, 240 / Math.max(img.width, img.height));
+    const sw = Math.max(20, Math.round(img.width * sc)), sh = Math.max(20, Math.round(img.height * sc));
+    const tmp = document.createElement('canvas'); tmp.width = sw; tmp.height = sh;
+    const tctx = tmp.getContext('2d', { willReadFrequently: true });
+    tctx.drawImage(img, 0, 0, sw, sh);
+    const d = tctx.getImageData(0, 0, sw, sh).data;
+    const sample = (x0, y0) => {
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let y = y0; y < Math.min(sh, y0 + 5); y++)
+        for (let x = x0; x < Math.min(sw, x0 + 5); x++) {
+          const i = (y * sw + x) * 4; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
+        }
+      return [r / n, g / n, b / n];
+    };
+    const cs = [sample(0, 0), sample(sw - 5, 0), sample(0, sh - 5), sample(sw - 5, sh - 5)];
+    const bgR = cs.reduce((a, c) => a + c[0], 0) / 4, bgG = cs.reduce((a, c) => a + c[1], 0) / 4, bgB = cs.reduce((a, c) => a + c[2], 0) / 4;
+    const isFg = (x, y) => { const i = (y * sw + x) * 4; return (Math.abs(d[i] - bgR) + Math.abs(d[i + 1] - bgG) + Math.abs(d[i + 2] - bgB)) > 48; };
+    let top = 0, bottom = sh - 1, left = 0, right = sw - 1;
+    for (let y = 0; y < sh; y++) { let f = 0; for (let x = 0; x < sw; x++) if (isFg(x, y)) f++; if (f > sw * 0.08) { top = y; break; } }
+    for (let y = sh - 1; y >= top; y--) { let f = 0; for (let x = 0; x < sw; x++) if (isFg(x, y)) f++; if (f > sw * 0.08) { bottom = y; break; } }
+    for (let x = 0; x < sw; x++) { let f = 0; for (let y = top; y <= bottom; y++) if (isFg(x, y)) f++; if (f > (bottom - top + 1) * 0.08) { left = x; break; } }
+    for (let x = sw - 1; x >= left; x--) { let f = 0; for (let y = top; y <= bottom; y++) if (isFg(x, y)) f++; if (f > (bottom - top + 1) * 0.08) { right = x; break; } }
+    const l = Math.max(0, left / sw - 0.01), t = Math.max(0, top / sh - 0.01), r = Math.min(1, (right + 1) / sw + 0.01), b = Math.min(1, (bottom + 1) / sh + 0.01);
+    item.corners = (r - l >= 0.15 && b - t >= 0.15) ? [[l, t], [r, t], [r, b], [l, b]] : [[0.03, 0.03], [0.97, 0.03], [0.97, 0.97], [0.03, 0.97]];
+  };
+
+  const buildProcessedCanvas = (item, maxW = 1200) => {
+    // If AI Sticker Cutout canvas was already computed, composite it over chosen bgColor!
+    if (item.aiStickerCanvas) {
+      const sc = Math.min(1, maxW / Math.max(item.aiStickerCanvas.width, item.aiStickerCanvas.height));
+      const ow = Math.max(40, Math.round(item.aiStickerCanvas.width * sc));
+      const oh = Math.max(40, Math.round(item.aiStickerCanvas.height * sc));
+      const out = document.createElement('canvas'); out.width = ow; out.height = oh;
+      const ctx = out.getContext('2d');
+      if (item.bgColor && item.bgColor !== 'transparent') {
+        ctx.fillStyle = item.bgColor; ctx.fillRect(0, 0, ow, oh);
+      }
+      ctx.filter = `brightness(${item.brightness || 100}%) contrast(${item.contrast || 100}%)`;
+      ctx.drawImage(item.aiStickerCanvas, 0, 0, ow, oh);
+      return out;
+    }
+
+    const srcImg = item.workCanvas || item.imgEl;
+    const rot = ((item.rot || 0) % 360 + 360) % 360;
+    const rw = (rot === 90 || rot === 270) ? srcImg.height : srcImg.width;
+    const rh = (rot === 90 || rot === 270) ? srcImg.width : srcImg.height;
+    const rotCv = document.createElement('canvas'); rotCv.width = rw; rotCv.height = rh;
+    const rctx = rotCv.getContext('2d', { willReadFrequently: true });
+    rctx.translate(rw / 2, rh / 2); rctx.rotate((rot * Math.PI) / 180);
+    rctx.drawImage(srcImg, -srcImg.width / 2, -srcImg.height / 2);
+
+    const sc = Math.min(1, maxW / Math.max(rw, rh));
+    const sw = Math.max(40, Math.round(rw * sc)), sh = Math.max(40, Math.round(rh * sc));
+    const tmp = document.createElement('canvas'); tmp.width = sw; tmp.height = sh;
+    const tctx = tmp.getContext('2d', { willReadFrequently: true });
+    tctx.drawImage(rotCv, 0, 0, sw, sh);
+    const sData = tctx.getImageData(0, 0, sw, sh).data;
+
+    const [p0, p1, p2, p3] = item.corners || [[0, 0], [1, 0], [1, 1], [0, 1]];
+    const topW = Math.hypot((p1[0] - p0[0]) * sw, (p1[1] - p0[1]) * sh);
+    const botW = Math.hypot((p2[0] - p3[0]) * sw, (p2[1] - p3[1]) * sh);
+    const leftH = Math.hypot((p3[0] - p0[0]) * sw, (p3[1] - p0[1]) * sh);
+    const rightH = Math.hypot((p2[0] - p1[0]) * sw, (p2[1] - p1[1]) * sh);
+    const ow = Math.max(60, Math.round(Math.max(topW, botW)));
+    const oh = Math.max(60, Math.round(Math.max(leftH, rightH)));
+
+    const out = document.createElement('canvas'); out.width = ow; out.height = oh;
+    const octx = out.getContext('2d', { willReadFrequently: true });
+    const oImg = octx.createImageData(ow, oh);
+    const od = oImg.data;
+    const br = (item.brightness || 100) / 100, co = (item.contrast || 100) / 100;
+    for (let y = 0; y < oh; y++) {
+      const v = y / Math.max(1, oh - 1);
+      for (let x = 0; x < ow; x++) {
+        const u = x / Math.max(1, ow - 1);
+        const sxN = (1 - u) * (1 - v) * p0[0] + u * (1 - v) * p1[0] + u * v * p2[0] + (1 - u) * v * p3[0];
+        const syN = (1 - u) * (1 - v) * p0[1] + u * (1 - v) * p1[1] + u * v * p2[1] + (1 - u) * v * p3[1];
+        const sx = Math.max(0, Math.min(sw - 1, Math.round(sxN * (sw - 1))));
+        const sy = Math.max(0, Math.min(sh - 1, Math.round(syN * (sh - 1))));
+        const si = (sy * sw + sx) * 4, di = (y * ow + x) * 4;
+        let r = sData[si], g = sData[si + 1], b = sData[si + 2];
+        if (item.filter === 'xerox') {
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          const bw = lum > 138 ? 255 : Math.max(0, Math.round((lum / 138) * 75));
+          r = g = b = bw;
+        } else if (item.filter === 'magic') {
+          r = (r - 128) * 1.24 + 144; g = (g - 128) * 1.24 + 144; b = (b - 128) * 1.24 + 144;
+        } else if (item.filter === 'crisp') {
+          r = (r - 128) * 1.35 + 132; g = (g - 128) * 1.35 + 132; b = (b - 128) * 1.35 + 132;
+        } else if (item.filter === 'bright') {
+          r += 24; g += 24; b += 24;
+        }
+        r = ((r * br) - 128) * co + 128;
+        g = ((g * br) - 128) * co + 128;
+        b = ((b * br) - 128) * co + 128;
+        od[di] = Math.max(0, Math.min(255, Math.round(r)));
+        od[di + 1] = Math.max(0, Math.min(255, Math.round(g)));
+        od[di + 2] = Math.max(0, Math.min(255, Math.round(b)));
+        od[di + 3] = 255;
+      }
+    }
+    octx.putImageData(oImg, 0, 0);
+    if (item.bgRemove || (item.bgTapSeeds && item.bgTapSeeds.length)) {
+      applyMagicBgRemoval(out, item.bgTol || 32, item.bgColor || '#ffffff', (item.bgTapSeeds && item.bgTapSeeds.length) ? item.bgTapSeeds : null);
+    }
+    return out;
+  };
+
+  let viewRect = { x: 0, y: 0, w: 0, h: 0 };
+  const drawMainStage = () => {
+    const cv = document.getElementById('dsMainCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, cv.width, cv.height);
+    if (!cur) {
+      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Tap "+ Photo" to scan Docs, Aadhaar or Passport', cv.width / 2, cv.height / 2);
+      return;
+    }
+    const showCorners = Boolean(cur.cropEditMode);
+    const dispCv = showCorners ? (cur.workCanvas || cur.imgEl) : buildProcessedCanvas(cur, 560);
+    const pad = 22; // Generous padding so all 4 numbered handles are 100% inside frame!
+    const baseSc = Math.min((cv.width - pad * 2) / dispCv.width, (cv.height - pad * 2) / dispCv.height);
+    const sc = baseSc * (ds.zoom || 1);
+    const dw = dispCv.width * sc, dh = dispCv.height * sc;
+    const dx = (cv.width - dw) / 2 + (ds.panX || 0), dy = (cv.height - dh) / 2 + (ds.panY || 0);
+    viewRect = { x: dx, y: dy, w: dw, h: dh };
+    ctx.drawImage(dispCv, dx, dy, dw, dh);
+
+    if (showCorners && Array.isArray(cur.corners)) {
+      const pts = cur.corners.map(([u, v]) => [dx + u * dw, dy + v * dh]);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+      pts.slice(1).forEach(p => ctx.lineTo(p[0], p[1])); ctx.closePath(); ctx.stroke();
+      pts.forEach(([px, py], idx) => {
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(String(idx + 1), px, py + 4);
+      });
+    }
+  };
+
+  const applyObjectEraseAt = (normX, normY) => {
+    if (!cur) return;
+    if (!cur.workCanvas) {
+      const wc = document.createElement('canvas'); wc.width = cur.imgEl.width; wc.height = cur.imgEl.height;
+      wc.getContext('2d').drawImage(cur.imgEl, 0, 0);
+      cur.workCanvas = wc;
+    }
+    const wc = cur.workCanvas, wctx = wc.getContext('2d', { willReadFrequently: true });
+    const cx = Math.round(normX * wc.width), cy = Math.round(normY * wc.height);
+    const rad = Math.max(8, Math.round((ds.eraserSize / 350) * Math.max(wc.width, wc.height)));
+    const x0 = Math.max(0, cx - rad), y0 = Math.max(0, cy - rad);
+    const x1 = Math.min(wc.width - 1, cx + rad), y1 = Math.min(wc.height - 1, cy + rad);
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    if (bw < 3 || bh < 3) return;
+    const patch = wctx.getImageData(x0, y0, bw, bh);
+    const d = patch.data;
+    let sr = 0, sg = 0, sb = 0, n = 0;
+    for (let y = 0; y < bh; y++)
+      for (let x = 0; x < bw; x++)
+        if (x === 0 || x === bw - 1 || y === 0 || y === bh - 1) {
+          const i = (y * bw + x) * 4; sr += d[i]; sg += d[i + 1]; sb += d[i + 2]; n++;
+        }
+    if (!n) return;
+    sr /= n; sg /= n; sb /= n;
+    for (let y = 0; y < bh; y++)
+      for (let x = 0; x < bw; x++) {
+        const dist = Math.hypot((x0 + x) - cx, (y0 + y) - cy) / rad;
+        if (dist <= 1) {
+          const blend = Math.max(0, 1 - dist * dist);
+          const i = (y * bw + x) * 4;
+          d[i] = Math.round(d[i] * (1 - blend) + sr * blend);
+          d[i + 1] = Math.round(d[i + 1] * (1 - blend) + sg * blend);
+          d[i + 2] = Math.round(d[i + 2] * (1 - blend) + sb * blend);
+        }
+      }
+    wctx.putImageData(patch, x0, y0);
+  };
+
+  // Render Active Tool Panel
+  const tp = document.getElementById('dsToolPanel');
+  if (ds.tab === 'crop') {
+    const canUndo = Boolean(cur && cur.cropHistory && cur.cropHistory.length);
+    tp.innerHTML = `
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        ${cur?.cropEditMode
+          ? `<button class="btn btn-success btn-sm" id="dsApplyCropBtn">✓ Apply Crop (Preview Result)</button>`
+          : `<button class="btn btn-primary btn-sm" id="dsEditCropBtn">✂️ Adjust 4 Corners</button>`}
+        ${canUndo ? `<button class="btn btn-sm" id="dsUndoCropBtn">↩ Undo Crop (Purani Image)</button>` : ''}
+        <button class="btn btn-sm" id="dsAutoCropBtn">✨ Auto-Crop</button>
+        <button class="btn btn-sm" id="dsFullCropBtn">⬜ Full Image</button>
+        <button class="btn btn-sm" id="dsResetZoomBtn">🔍 Reset Zoom</button>
+      </div>
+      <label style="font-size:12px;">Pinch / Slider Zoom (${Math.round(ds.zoom * 100)}%) <input type="range" id="dsZoomRng" min="100" max="300" value="${Math.round(ds.zoom * 100)}" style="width:100%;" /></label>
+    `;
+    document.getElementById('dsApplyCropBtn')?.addEventListener('click', () => {
+      if (!cur) return;
+      if (!cur.cropHistory) cur.cropHistory = [];
+      cur.cropHistory.push(cur.corners.map(c => [...c]));
+      cur.cropEditMode = false;
+      cur.aiStickerCanvas = null;
+      renderDocsScanner(root);
+      showToast('✓ Cropped image ready! Undo se purani image wapas la sakte hain.');
+    });
+    document.getElementById('dsEditCropBtn')?.addEventListener('click', () => { if (cur) { cur.cropEditMode = true; renderDocsScanner(root); } });
+    document.getElementById('dsUndoCropBtn')?.addEventListener('click', () => {
+      if (!cur || !cur.cropHistory?.length) return;
+      cur.cropHistory.pop();
+      cur.corners = cur.cropHistory.length ? cur.cropHistory[cur.cropHistory.length - 1].map(c => [...c]) : [[0, 0], [1, 0], [1, 1], [0, 1]];
+      cur.cropEditMode = false;
+      cur.aiStickerCanvas = null;
+      renderDocsScanner(root);
+      showToast('↩ Purani image restore ho gayi!');
+    });
+    document.getElementById('dsAutoCropBtn')?.addEventListener('click', () => { if (cur) { autoDetectCorners(cur); cur.cropEditMode = true; renderDocsScanner(root); } });
+    document.getElementById('dsFullCropBtn')?.addEventListener('click', () => { if (cur) { cur.corners = [[0, 0], [1, 0], [1, 1], [0, 1]]; cur.cropEditMode = false; cur.aiStickerCanvas = null; renderDocsScanner(root); } });
+    document.getElementById('dsResetZoomBtn')?.addEventListener('click', () => { ds.zoom = 1; ds.panX = 0; ds.panY = 0; renderDocsScanner(root); });
+    document.getElementById('dsZoomRng')?.addEventListener('input', (e) => { ds.zoom = Number(e.target.value) / 100; drawMainStage(); });
+
+  } else if (ds.tab === 'filter') {
+    const flt = cur?.filter || 'original';
+    tp.innerHTML = `
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        ${[['original','🖼️ Original'],['magic','✨ Magic Color'],['xerox','📄 Xerox B&W'],['crisp','⚡ Crisp Scan'],['bright','☀️ Bright']].map(([id, lbl]) =>
+          `<button class="btn btn-sm ${flt === id ? 'btn-primary' : ''}" data-dsflt="${id}">${lbl}</button>`
+        ).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">
+        <label>Brightness (${cur?.brightness || 100}%) <input type="range" id="dsBrRng" min="60" max="150" value="${cur?.brightness || 100}" style="width:100%;" /></label>
+        <label>Contrast (${cur?.contrast || 100}%) <input type="range" id="dsCoRng" min="60" max="160" value="${cur?.contrast || 100}" style="width:100%;" /></label>
+      </div>
+    `;
+    tp.querySelectorAll('[data-dsflt]').forEach(b => b.addEventListener('click', () => { if (cur) { cur.filter = b.dataset.dsflt; cur.cropEditMode = false; renderDocsScanner(root); } }));
+    document.getElementById('dsBrRng')?.addEventListener('input', (e) => { if (cur) { cur.brightness = Number(e.target.value); drawMainStage(); } });
+    document.getElementById('dsCoRng')?.addEventListener('input', (e) => { if (cur) { cur.contrast = Number(e.target.value); drawMainStage(); } });
+
+  } else if (ds.tab === 'bg') {
+    const tapCnt = (cur?.bgTapSeeds || []).length;
+    tp.innerHTML = `
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+        <button class="btn btn-primary btn-sm" id="dsAiStickerBtn" style="background:linear-gradient(135deg,#7c3aed,#2563eb);border:none;">🤖 AI Sticker Cutout (Person Auto Separate)</button>
+        <button class="btn btn-sm ${ds.tapWandOn ? 'btn-success' : ''}" id="dsTapWandBtn">🎯 ${ds.tapWandOn ? 'Tap-to-Remove: ON' : 'Tap Color Remove'}</button>
+        ${(tapCnt || cur?.aiStickerCanvas) ? `<button class="btn btn-sm btn-danger" id="dsClearTapBtn">↩ Undo BG</button>` : ''}
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+        <span style="font-size:11.5px;color:var(--muted);">BG Color:</span>
+        ${[['#ffffff','White'],['#38bdf8','Sky Blue'],['#1d4ed8','Studio Blue'],['#dc2626','Red'],['transparent','PNG Sticker']].map(([c, lbl]) =>
+          `<button class="btn btn-sm ${cur?.bgColor === c ? 'btn-primary' : ''}" data-dsbg="${c}">${lbl}</button>`
+        ).join('')}
+        <input type="color" id="dsBgPick" value="${(cur?.bgColor && cur.bgColor !== 'transparent') ? cur.bgColor : '#ffffff'}" />
+      </div>
+      <div style="padding-top:8px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-sm ${ds.eraserOn ? 'btn-danger' : ''}" id="dsEraserToggleBtn">🧹 ${ds.eraserOn ? 'Object Remover: ON' : 'Object Remover Brush'}</button>
+        <label style="font-size:11.5px;">Size <input type="range" id="dsEraseSz" min="10" max="60" value="${ds.eraserSize}" style="width:70px;" /></label>
+        <label style="font-size:11.5px;">Tap Match <input type="range" id="dsBgTol" min="8" max="75" value="${cur?.bgTol || 28}" style="width:70px;" /></label>
+        <button class="btn btn-sm" id="dsEraseResetBtn">↺ Original</button>
+      </div>
+    `;
+    document.getElementById('dsAiStickerBtn')?.addEventListener('click', async () => {
+      if (!cur) return showToast('Upload a photo first');
+      cur.cropEditMode = false;
+      cur.aiStickerCanvas = null;
+      showToast('🤖 AI Person Sticker cutting...');
+      const baseCv = buildProcessedCanvas(cur, 800);
+      const res = await runAiPersonStickerCutout(baseCv, 'transparent');
+      cur.aiStickerCanvas = res.canvas;
+      cur.bgColor = cur.bgColor || '#38bdf8';
+      renderDocsScanner(root);
+      showToast(res.usedAi ? '✓ AI Sticker Cutout ready! Ab koi bhi BG color chunein.' : '✓ Offline BG cutout applied (Online hone par AI Sticker aur sharp hota hai)');
+    });
+    document.getElementById('dsTapWandBtn')?.addEventListener('click', () => { ds.tapWandOn = !ds.tapWandOn; if (ds.tapWandOn) ds.eraserOn = false; if (cur) cur.cropEditMode = false; renderDocsScanner(root); });
+    document.getElementById('dsClearTapBtn')?.addEventListener('click', () => { if (cur) { cur.bgTapSeeds = []; cur.bgRemove = false; cur.aiStickerCanvas = null; renderDocsScanner(root); } });
+    document.getElementById('dsBgTol')?.addEventListener('input', (e) => { if (cur) { cur.bgTol = Number(e.target.value); drawMainStage(); } });
+    tp.querySelectorAll('[data-dsbg]').forEach(b => b.addEventListener('click', () => {
+      if (!cur) return;
+      cur.bgColor = b.dataset.dsbg;
+      if (!cur.aiStickerCanvas && !cur.bgTapSeeds?.length) cur.bgRemove = true;
+      renderDocsScanner(root);
+    }));
+    document.getElementById('dsBgPick')?.addEventListener('input', (e) => { if (cur) { cur.bgColor = e.target.value; drawMainStage(); } });
+    document.getElementById('dsEraserToggleBtn')?.addEventListener('click', () => { ds.eraserOn = !ds.eraserOn; if (ds.eraserOn) ds.tapWandOn = false; if (cur) cur.cropEditMode = false; renderDocsScanner(root); });
+    document.getElementById('dsEraseSz')?.addEventListener('input', (e) => { ds.eraserSize = Number(e.target.value); });
+    document.getElementById('dsEraseResetBtn')?.addEventListener('click', () => { if (cur) { cur.workCanvas = null; cur.bgTapSeeds = []; cur.bgRemove = false; cur.aiStickerCanvas = null; renderDocsScanner(root); showToast('Original restored!'); } });
+
+  } else if (ds.tab === 'passport') {
+    tp.innerHTML = `
+      <div class="two-col">
+        <div>
+          <strong style="font-size:13px;">🪪 42-Photo A4 Passport Sheet</strong>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;font-size:12px;">
+            <label>Photos <input type="number" class="input" id="dsPassCnt" min="1" max="42" value="${ds.passCount}" style="width:100%;" /></label>
+            <label style="display:flex;align-items:center;gap:5px;margin-top:16px;"><input type="checkbox" id="dsPassCoat" ${ds.passCoat ? 'checked' : ''} /> 👔 Coat-Tie</label>
+            <input class="input" id="dsPassNm" placeholder="Name (optional)" value="${ds.passName}" />
+            <input class="input" id="dsPassDt" placeholder="Date (optional)" value="${ds.passDate}" />
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <button class="btn btn-primary btn-sm" id="dsPassPdfBtn">⬇ Passport PDF</button>
+            <button class="btn btn-success btn-sm" id="dsPassPngBtn">🖼️ PNG</button>
+            <button class="btn btn-sm" id="dsPassPrintBtn">🖨️ Print</button>
+          </div>
+          <div style="text-align:center;background:var(--surface-2);padding:8px;border-radius:8px;border:1px solid var(--border);">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;">LIVE A4 PASSPORT OVERVIEW (${ds.passCount} PHOTOS)</div>
+            <canvas id="dsPassPreviewCv" width="260" height="368" style="max-width:100%;border:1px solid #cbd5e1;background:#fff;"></canvas>
+          </div>
+        </div>
+
+        <div>
+          <strong style="font-size:13px;">🧩 Real-Size ID Combiner (85.6×54mm)</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0;">
+            <select class="select" id="dsIdLay">
+              <option value="a4-side" ${ds.idLayout === 'a4-side' ? 'selected' : ''}>A4 Side-by-Side</option>
+              <option value="a4-stack" ${ds.idLayout === 'a4-stack' ? 'selected' : ''}>A4 Top-Bottom</option>
+            </select>
+            <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="dsIdBorder" ${ds.idBorder ? 'checked' : ''} /> Border</label>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <button class="btn btn-primary btn-sm" id="dsIdPdfBtn">⬇ ID PDF</button>
+            <button class="btn btn-success btn-sm" id="dsIdPngBtn">🖼️ PNG</button>
+            <button class="btn btn-sm" id="dsIdPrintBtn">🖨️ Print</button>
+          </div>
+          <div style="text-align:center;background:var(--surface-2);padding:8px;border-radius:8px;border:1px solid var(--border);">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;">LIVE REAL-SIZE A4 ID OVERVIEW</div>
+            <canvas id="dsIdPreviewCv" width="260" height="368" style="max-width:100%;border:1px solid #cbd5e1;background:#fff;"></canvas>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const buildDsPassportSheet = (sheetW = 1654) => {
+      if (!cur) return null;
+      const sheetH = Math.round(sheetW * (297 / 210));
+      const tile = document.createElement('canvas'); tile.width = 420; tile.height = 540;
+      const tctx = tile.getContext('2d');
+      const proc = buildProcessedCanvas(cur, 700);
+      const sc = Math.max(420 / proc.width, 540 / proc.height);
+      tctx.drawImage(proc, (420 - proc.width * sc) / 2, (540 - proc.height * sc) / 2, proc.width * sc, proc.height * sc);
+      if (ds.passCoat) {
+        tctx.fillStyle = '#0f172a'; tctx.beginPath(); tctx.moveTo(58, 540); tctx.quadraticCurveTo(105, 390, 176, 390);
+        tctx.lineTo(244, 390); tctx.quadraticCurveTo(315, 390, 362, 540); tctx.closePath(); tctx.fill();
+        tctx.fillStyle = '#ffffff'; tctx.beginPath(); tctx.moveTo(172, 390); tctx.lineTo(248, 390); tctx.lineTo(210, 505); tctx.closePath(); tctx.fill();
+        tctx.fillStyle = '#b91c1c'; tctx.beginPath(); tctx.moveTo(200, 415); tctx.lineTo(220, 415); tctx.lineTo(228, 500); tctx.lineTo(210, 528); tctx.lineTo(192, 500); tctx.closePath(); tctx.fill();
+      }
+      if (ds.passName || ds.passDate) {
+        tctx.fillStyle = '#ffffff'; tctx.fillRect(0, 488, 420, 52);
+        tctx.fillStyle = '#0f172a'; tctx.font = 'bold 20px sans-serif'; tctx.textAlign = 'center';
+        tctx.fillText(`${ds.passName} ${ds.passDate}`.trim(), 210, 522);
+      }
+      const a4 = document.createElement('canvas'); a4.width = sheetW; a4.height = sheetH;
+      const ctx = a4.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, sheetW, sheetH);
+      const cols = 6, rows = 7, mg = Math.round(sheetW * 0.028), sp = Math.round(sheetW * 0.013);
+      const pw = (sheetW - mg * 2 - sp * (cols - 1)) / cols, ph = (sheetH - mg * 2 - sp * (rows - 1)) / rows;
+      let n = 0;
+      for (let r = 0; r < rows && n < ds.passCount; r++) {
+        for (let c = 0; c < cols && n < ds.passCount; c++) {
+          const x = mg + c * (pw + sp), y = mg + r * (ph + sp);
+          ctx.drawImage(tile, x, y, pw, ph);
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1; ctx.strokeRect(x, y, pw, ph);
+          n++;
+        }
+      }
+      return a4;
+    };
+
+    const buildDsIdSheet = (sheetW = 1654) => {
+      if (!ds.items.length) return null;
+      const sheetH = Math.round(sheetW * (297 / 210));
+      const a4 = document.createElement('canvas'); a4.width = sheetW; a4.height = sheetH;
+      const ctx = a4.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, sheetW, sheetH);
+      const pxMm = sheetW / 210, cw = Math.round(85.6 * pxMm), ch = Math.round(54.0 * pxMm), gap = Math.round(8 * pxMm);
+      const list = ds.items.slice(0, 8).map(it => buildProcessedCanvas(it, 700));
+      if (ds.idLayout === 'a4-stack' || list.length === 1) {
+        const x = Math.round((sheetW - cw) / 2);
+        list.forEach((im, i) => {
+          const y = Math.round(16 * pxMm) + i * (ch + gap);
+          ctx.drawImage(im, x, y, cw, ch);
+          if (ds.idBorder) { ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1; ctx.strokeRect(x, y, cw, ch); }
+        });
+      } else {
+        const x1 = Math.round((sheetW - (cw * 2 + gap)) / 2), x2 = x1 + cw + gap;
+        list.forEach((im, i) => {
+          const x = (i % 2 === 0) ? x1 : x2;
+          const y = Math.round(16 * pxMm) + Math.floor(i / 2) * (ch + gap);
+          ctx.drawImage(im, x, y, cw, ch);
+          if (ds.idBorder) { ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1; ctx.strokeRect(x, y, cw, ch); }
+        });
+      }
+      return a4;
+    };
+
+    const drawOverviews = () => {
+      const pPv = document.getElementById('dsPassPreviewCv');
+      if (pPv) {
+        const pctx = pPv.getContext('2d'); pctx.fillStyle = '#fff'; pctx.fillRect(0, 0, pPv.width, pPv.height);
+        const s = buildDsPassportSheet(260);
+        if (s) pctx.drawImage(s, 0, 0, pPv.width, pPv.height);
+      }
+      const iPv = document.getElementById('dsIdPreviewCv');
+      if (iPv) {
+        const ictx = iPv.getContext('2d'); ictx.fillStyle = '#fff'; ictx.fillRect(0, 0, iPv.width, iPv.height);
+        const s2 = buildDsIdSheet(260);
+        if (s2) ictx.drawImage(s2, 0, 0, iPv.width, iPv.height);
+      }
+    };
+    drawOverviews();
+
+    document.getElementById('dsPassCnt')?.addEventListener('input', (e) => { ds.passCount = Math.max(1, Math.min(42, Number(e.target.value) || 42)); drawOverviews(); });
+    document.getElementById('dsPassCoat')?.addEventListener('change', (e) => { ds.passCoat = e.target.checked; drawOverviews(); });
+    document.getElementById('dsPassNm')?.addEventListener('input', (e) => { ds.passName = e.target.value; drawOverviews(); });
+    document.getElementById('dsPassDt')?.addEventListener('input', (e) => { ds.passDate = e.target.value; drawOverviews(); });
+    document.getElementById('dsIdLay')?.addEventListener('change', (e) => { ds.idLayout = e.target.value; drawOverviews(); });
+    document.getElementById('dsIdBorder')?.addEventListener('change', (e) => { ds.idBorder = e.target.checked; drawOverviews(); });
+
+    document.getElementById('dsPassPdfBtn')?.addEventListener('click', () => { const c = buildDsPassportSheet(1654); if (c) downloadBytes(buildImagesToPDF([{ width: c.width, height: c.height, jpegBytes: dataUrlToUint8(c.toDataURL('image/jpeg', 0.96)) }], 'A4'), `MahaOffice-Passport-${ds.passCount}.pdf`, 'application/pdf'); else showToast('Upload photo first'); });
+    document.getElementById('dsPassPngBtn')?.addEventListener('click', () => { const c = buildDsPassportSheet(1654); if (c) downloadBytes(dataUrlToUint8(c.toDataURL('image/png')), `MahaOffice-Passport-${ds.passCount}.png`, 'image/png'); else showToast('Upload photo first'); });
+    document.getElementById('dsPassPrintBtn')?.addEventListener('click', () => { const c = buildDsPassportSheet(1654); if (c) triggerPrintHtml(`<div style="text-align:center;"><img src="${c.toDataURL('image/png')}" style="width:100%;max-width:210mm;display:block;margin:0 auto;" /></div>`); else showToast('Upload photo first'); });
+    document.getElementById('dsIdPdfBtn')?.addEventListener('click', () => { const c = buildDsIdSheet(1654); if (c) downloadBytes(buildImagesToPDF([{ width: c.width, height: c.height, jpegBytes: dataUrlToUint8(c.toDataURL('image/jpeg', 0.96)) }], 'A4'), 'MahaOffice-RealSize-Cards.pdf', 'application/pdf'); else showToast('Upload photo first'); });
+    document.getElementById('dsIdPngBtn')?.addEventListener('click', () => { const c = buildDsIdSheet(1654); if (c) downloadBytes(dataUrlToUint8(c.toDataURL('image/png')), 'MahaOffice-RealSize-Cards.png', 'image/png'); else showToast('Upload photo first'); });
+    document.getElementById('dsIdPrintBtn')?.addEventListener('click', () => { const c = buildDsIdSheet(1654); if (c) triggerPrintHtml(`<div style="text-align:center;"><img src="${c.toDataURL('image/png')}" style="width:100%;max-width:210mm;display:block;margin:0 auto;" /></div>`); else showToast('Upload photo first'); });
+
+  } else if (ds.tab === 'export') {
+    tp.innerHTML = `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <select class="select" id="dsPdfModeSel">
+          <option value="a4-fit" ${ds.pdfMode === 'a4-fit' ? 'selected' : ''}>📄 A4 Page (1 Photo / Page)</option>
+          <option value="real-size" ${ds.pdfMode === 'real-size' ? 'selected' : ''}>📐 Real Image Size (Zero Blank)</option>
+          <option value="2up" ${ds.pdfMode === '2up' ? 'selected' : ''}>📑 2 Photos / A4</option>
+          <option value="4up" ${ds.pdfMode === '4up' ? 'selected' : ''}>📑 4 Photos / A4</option>
+        </select>
+        <button class="btn btn-primary btn-sm" id="dsExportAllPdfBtn">⬇ Multi-Photo PDF (${ds.items.length})</button>
+        <button class="btn btn-success btn-sm" id="dsExportCurPngBtn">🖼️ PNG</button>
+        <button class="btn btn-sm" id="dsExportCurJpgBtn">📷 JPG</button>
+        <button class="btn btn-sm" id="dsExportPrintBtn">🖨️ Print</button>
+      </div>
+    `;
+    document.getElementById('dsPdfModeSel')?.addEventListener('change', (e) => { ds.pdfMode = e.target.value; });
+    document.getElementById('dsExportAllPdfBtn')?.addEventListener('click', () => exportAllDocsPdf());
+    document.getElementById('dsExportCurPngBtn')?.addEventListener('click', () => { if (!cur) return showToast('Upload a photo first'); const p = buildProcessedCanvas(cur, 1600); downloadBytes(dataUrlToUint8(p.toDataURL('image/png')), 'MahaOffice-Scan.png', 'image/png'); });
+    document.getElementById('dsExportCurJpgBtn')?.addEventListener('click', () => { if (!cur) return showToast('Upload a photo first'); const p = buildProcessedCanvas(cur, 1600); downloadBytes(dataUrlToUint8(p.toDataURL('image/jpeg', 0.94)), 'MahaOffice-Scan.jpg', 'image/jpeg'); });
+    document.getElementById('dsExportPrintBtn')?.addEventListener('click', () => { if (!cur) return showToast('Upload a photo first'); const p = buildProcessedCanvas(cur, 1600); triggerPrintHtml(`<div style="text-align:center;"><img src="${p.toDataURL('image/png')}" style="width:100%;max-width:210mm;display:block;margin:0 auto;" /></div>`); });
+  }
+
+  const exportAllDocsPdf = () => {
+    if (!ds.items.length) return showToast('Upload 1 or more photos first');
+    const processed = ds.items.map(it => buildProcessedCanvas(it, 1500));
+    if (ds.pdfMode === 'real-size') {
+      const imgs = processed.map(c => ({ width: c.width, height: c.height, jpegBytes: dataUrlToUint8(c.toDataURL('image/jpeg', 0.94)) }));
+      downloadBytes(buildRealSizeImagesPDF(imgs), `MahaOffice-Docs-${imgs.length}Pages.pdf`, 'application/pdf');
+      return;
+    }
+    const perPage = ds.pdfMode === '4up' ? 4 : (ds.pdfMode === '2up' ? 2 : 1);
+    const pages = [];
+    for (let i = 0; i < processed.length; i += perPage) {
+      const slice = processed.slice(i, i + perPage);
+      const a4 = document.createElement('canvas'); a4.width = 1654; a4.height = 2339;
+      const ctx = a4.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 1654, 2339);
+      const cols = perPage === 4 ? 2 : 1, rows = perPage === 1 ? 1 : 2, mg = 48, sp = 28;
+      const cw = (1654 - mg * 2 - sp * (cols - 1)) / cols, ch = (2339 - mg * 2 - sp * (rows - 1)) / rows;
+      slice.forEach((im, idx) => {
+        const x = mg + (idx % cols) * (cw + sp), y = mg + Math.floor(idx / cols) * (ch + sp);
+        const sc = Math.min(cw / im.width, ch / im.height);
+        const dw = im.width * sc, dh = im.height * sc;
+        ctx.drawImage(im, x + (cw - dw) / 2, y + (ch - dh) / 2, dw, dh);
+      });
+      pages.push({ width: 1654, height: 2339, jpegBytes: dataUrlToUint8(a4.toDataURL('image/jpeg', 0.95)) });
+    }
+    downloadBytes(buildImagesToPDF(pages, 'A4'), `MahaOffice-Docs-${processed.length}Photos.pdf`, 'application/pdf');
+  };
+
+  document.getElementById('dsUploadInp')?.addEventListener('change', (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    files.forEach((f) => {
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const item = { name: f.name, imgEl: img, workCanvas: null, aiStickerCanvas: null, cropEditMode: true, cropHistory: [], rot: 0, filter: 'original', brightness: 100, contrast: 100, bgRemove: false, bgTapSeeds: [], bgTol: 28, bgColor: '#ffffff', corners: [[0.03,0.03],[0.97,0.03],[0.97,0.97],[0.03,0.97]] };
+          if (ds.autoCropOnUpload) autoDetectCorners(item);
+          ds.items.push(item);
+          ds.activeIdx = ds.items.length - 1;
+          ds.zoom = 1; ds.panX = 0; ds.panY = 0;
+          renderDocsScanner(root);
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(f);
+    });
+  });
+  document.getElementById('dsQuickCropBtn')?.addEventListener('click', () => {
+    if (cur) { cur.cropEditMode = !cur.cropEditMode; ds.tab = 'crop'; ds.tapWandOn = false; ds.eraserOn = false; renderDocsScanner(root); }
+  });
+  document.getElementById('dsQuickRotBtn')?.addEventListener('click', () => { if (cur) { cur.rot = ((cur.rot || 0) + 90) % 360; cur.aiStickerCanvas = null; drawMainStage(); } });
+  document.getElementById('dsDelCurBtn')?.addEventListener('click', () => { if (cur) { ds.items.splice(ds.activeIdx, 1); ds.activeIdx = Math.min(ds.activeIdx, ds.items.length - 1); renderDocsScanner(root); } });
+  document.getElementById('dsQuickPdfBtn')?.addEventListener('click', exportAllDocsPdf);
+  root.querySelectorAll('[data-dsidx]').forEach(b => b.addEventListener('click', () => { ds.activeIdx = Number(b.dataset.dsidx); ds.zoom = 1; ds.panX = 0; ds.panY = 0; renderDocsScanner(root); }));
+  root.querySelectorAll('[data-dstab]').forEach(b => b.addEventListener('click', () => {
+    ds.tab = b.dataset.dstab;
+    if (ds.tab !== 'bg') { ds.eraserOn = false; ds.tapWandOn = false; }
+    if (cur && ds.tab !== 'crop') cur.cropEditMode = false;
+    renderDocsScanner(root);
+  }));
+
+  const cv = document.getElementById('dsMainCanvas');
+  if (cv) {
+    let pinchStartDist = 0, pinchStartZoom = 1, dragCorner = -1, panning = false, erasing = false, lastPt = null;
+    const toCvPt = (clientX, clientY) => {
+      const r = cv.getBoundingClientRect();
+      return { x: (clientX - r.left) * (cv.width / r.width), y: (clientY - r.top) * (cv.height / r.height) };
+    };
+    const onDown = (e) => {
+      if (!cur) return;
+      if (e.touches && e.touches.length === 2) {
+        pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        pinchStartZoom = ds.zoom || 1;
+        dragCorner = -1; panning = false; erasing = false;
+        e.preventDefault(); return;
+      }
+      const t = e.touches ? e.touches[0] : e;
+      const p = toCvPt(t.clientX, t.clientY);
+      lastPt = p;
+      if (ds.tapWandOn && viewRect.w > 0) {
+        const u = (p.x - viewRect.x) / viewRect.w, v = (p.y - viewRect.y) / viewRect.h;
+        if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+          if (!Array.isArray(cur.bgTapSeeds)) cur.bgTapSeeds = [];
+          cur.bgTapSeeds.push([u, v]);
+          cur.bgRemove = true;
+          cur.aiStickerCanvas = null;
+          renderDocsScanner(root);
+        }
+        e.preventDefault(); return;
+      }
+      if (ds.eraserOn && viewRect.w > 0) {
+        erasing = true;
+        cur.aiStickerCanvas = null;
+        applyObjectEraseAt((p.x - viewRect.x) / viewRect.w, (p.y - viewRect.y) / viewRect.h);
+        drawMainStage(); e.preventDefault(); return;
+      }
+      if (cur.cropEditMode && Array.isArray(cur.corners) && viewRect.w > 0) {
+        dragCorner = cur.corners.findIndex(([u, v]) => Math.hypot((viewRect.x + u * viewRect.w) - p.x, (viewRect.y + v * viewRect.h) - p.y) < 36);
+        if (dragCorner >= 0) { e.preventDefault(); return; }
+      }
+      if ((ds.zoom || 1) > 1) { panning = true; e.preventDefault(); }
+    };
+    const onMove = (e) => {
+      if (!cur) return;
+      if (e.touches && e.touches.length === 2 && pinchStartDist > 0) {
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        ds.zoom = Math.max(1, Math.min(3, pinchStartZoom * (d / pinchStartDist)));
+        drawMainStage(); e.preventDefault(); return;
+      }
+      const t = e.touches ? e.touches[0] : e;
+      const p = toCvPt(t.clientX, t.clientY);
+      if (erasing && viewRect.w > 0) {
+        applyObjectEraseAt((p.x - viewRect.x) / viewRect.w, (p.y - viewRect.y) / viewRect.h);
+        drawMainStage(); e.preventDefault(); return;
+      }
+      if (dragCorner >= 0 && viewRect.w > 0) {
+        cur.corners[dragCorner] = [
+          Math.max(0, Math.min(1, (p.x - viewRect.x) / viewRect.w)),
+          Math.max(0, Math.min(1, (p.y - viewRect.y) / viewRect.h))
+        ];
+        drawMainStage(); e.preventDefault(); return;
+      }
+      if (panning && lastPt) {
+        ds.panX += (p.x - lastPt.x); ds.panY += (p.y - lastPt.y);
+        lastPt = p; drawMainStage(); e.preventDefault();
+      }
+    };
+    const onUp = () => { pinchStartDist = 0; dragCorner = -1; panning = false; erasing = false; lastPt = null; };
+    cv.addEventListener('mousedown', onDown); cv.addEventListener('touchstart', onDown, { passive: false });
+    window.addEventListener('mousemove', onMove); window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mouseup', onUp); window.addEventListener('touchend', onUp);
+  }
+
+  drawMainStage();
 }
 
 // ============================================================================
@@ -6431,24 +7101,12 @@ function renderPdfPrintStudio(root) {
 // ============================================================================
 // 5. IMAGE UPLOAD (MULTI -> PDF), MAGIC BG REMOVE & COLOR CHANGER, PASSPORT MAKER
 // ============================================================================
-function applyMagicBgRemoval(canvas, tolerance, replaceColor) {
+function applyMagicBgRemoval(canvas, tolerance, replaceColor, tapSeeds = null) {
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const w = canvas.width, h = canvas.height;
   const imgData = ctx.getImageData(0, 0, w, h);
   const d = imgData.data;
   const orig = new Uint8ClampedArray(d);
-
-  // Sample 12 border points (top, left, right) so gradient walls/shadows are covered
-  const borderPts = [];
-  for (let i = 0; i < 6; i++) borderPts.push([Math.round((i / 5) * (w - 1)), 1]);
-  for (let i = 1; i <= 3; i++) {
-    const yy = Math.round((i / 4) * h);
-    borderPts.push([1, yy], [w - 2, yy]);
-  }
-  const palette = borderPts.map(([bx, by]) => {
-    const idx = (by * w + bx) * 4;
-    return [orig[idx], orig[idx + 1], orig[idx + 2]];
-  });
 
   let rr = 255, rg = 255, rb = 255, ra = 255;
   if (replaceColor === 'transparent') { ra = 0; }
@@ -6459,76 +7117,131 @@ function applyMagicBgRemoval(canvas, tolerance, replaceColor) {
     rb = parseInt(hex.slice(4, 6), 16) || 255;
   }
 
-  const visited = new Uint8Array(w * h);
   const bgMask = new Uint8Array(w * h);
   const queue = new Int32Array(w * h);
-  let head = 0, tail = 0;
-  const globalTolSq = (tolerance * 2.55) ** 2;
-  const localTolSq = Math.max(18, tolerance * 0.95) ** 2;
+  const tolSq = (tolerance * 2.15) ** 2;
 
-  const isSkinInFaceZone = (x, y, r, g, b) => {
-    const nx = x / w, ny = y / h;
-    if (nx < 0.24 || nx > 0.76 || ny < 0.14 || ny > 0.78) return false;
-    return r > 90 && g > 40 && b > 20 && r > g && r > b && (r - g) > 14 && (r - b) > 18;
-  };
+  const runFloodFromSeed = (sx, sy, protectPortrait) => {
+    const startX = Math.max(0, Math.min(w - 1, Math.round(sx)));
+    const startY = Math.max(0, Math.min(h - 1, Math.round(sy)));
+    const sPos = startY * w + startX;
+    const si = sPos * 4;
+    const sr = orig[si], sg = orig[si + 1], sb = orig[si + 2];
 
-  const minPaletteDistSq = (r, g, b) => {
-    let best = 1e9;
-    for (let k = 0; k < palette.length; k++) {
-      const p = palette[k];
-      const ds = (r - p[0]) ** 2 + (g - p[1]) ** 2 + (b - p[2]) ** 2;
-      if (ds < best) best = ds;
+    const visited = new Uint8Array(w * h);
+    let head = 0, tail = 0;
+    visited[sPos] = 1;
+    bgMask[sPos] = 1;
+    queue[tail++] = sPos;
+
+    while (head < tail) {
+      const pos = queue[head++];
+      const x = pos % w, y = (pos - x) / w;
+      const pushN = (nx, ny) => {
+        if (nx < 0 || nx >= w || ny < 0 || ny >= h) return;
+        const np = ny * w + nx;
+        if (visited[np]) return;
+        if (protectPortrait) {
+          // Protect inner torso/clothes + face center zone during Auto BG Remove
+          const nxN = nx / w, nyN = ny / h;
+          if (nyN > 0.56 && nxN > 0.18 && nxN < 0.82) return;
+          if (nyN > 0.16 && nyN < 0.62 && nxN > 0.28 && nxN < 0.72) return;
+        }
+        const ni = np * 4;
+        const dr = orig[ni] - sr, dg = orig[ni + 1] - sg, db = orig[ni + 2] - sb;
+        if (dr * dr + dg * dg + db * db <= tolSq) {
+          visited[np] = 1;
+          bgMask[np] = 1;
+          queue[tail++] = np;
+        }
+      };
+      pushN(x + 1, y); pushN(x - 1, y); pushN(x, y + 1); pushN(x, y - 1);
     }
-    return best;
   };
 
-  const seed = (x, y) => {
-    const pos = y * w + x;
-    if (visited[pos]) return;
-    visited[pos] = 1; bgMask[pos] = 1; queue[tail++] = pos;
-  };
-  for (let x = 0; x < w; x++) { seed(x, 0); seed(x, 1); }
-  for (let y = 0; y < Math.round(h * 0.85); y++) { seed(0, y); seed(w - 1, y); }
-
-  while (head < tail) {
-    const pos = queue[head++];
-    const x = pos % w, y = (pos - x) / w;
-    const pi = pos * 4;
-    const pr = orig[pi], pg = orig[pi + 1], pb = orig[pi + 2];
-
-    const pushN = (nx, ny) => {
-      if (nx < 0 || nx >= w || ny < 0 || ny >= h) return;
-      const np = ny * w + nx;
-      if (visited[np]) return;
-      const ni = np * 4;
-      const r = orig[ni], g = orig[ni + 1], b = orig[ni + 2];
-      if (isSkinInFaceZone(nx, ny, r, g, b)) return;
-      const locDist = (r - pr) ** 2 + (g - pg) ** 2 + (b - pb) ** 2;
-      const palDist = minPaletteDistSq(r, g, b);
-      if (palDist <= globalTolSq || locDist <= localTolSq * 0.65) {
-        visited[np] = 1; bgMask[np] = 1; queue[tail++] = np;
-      }
-    };
-    pushN(x + 1, y); pushN(x - 1, y); pushN(x, y + 1); pushN(x, y - 1);
+  if (Array.isArray(tapSeeds) && tapSeeds.length > 0) {
+    // Exact Tap-to-Remove Magic Wand: removes ONLY connected region matching each tapped spot!
+    tapSeeds.forEach(([u, v]) => runFloodFromSeed(u * (w - 1), v * (h - 1), false));
+  } else {
+    // Auto BG Remove: seed ONLY from top corners + top edge (above shoulders so clothes never get touched!)
+    const autoSeeds = [[2, 2], [w - 3, 2], [Math.floor(w * 0.25), 2], [Math.floor(w * 0.75), 2], [2, Math.floor(h * 0.28)], [w - 3, Math.floor(h * 0.28)]];
+    autoSeeds.forEach(([sx, sy]) => runFloodFromSeed(sx, sy, true));
   }
 
-  // Apply replacement + 1px soft edge feathering
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const pos = y * w + x, i = pos * 4;
       if (bgMask[pos]) {
         d[i] = rr; d[i + 1] = rg; d[i + 2] = rb; d[i + 3] = ra;
-      } else if (x > 0 && x < w - 1 && y > 0 && y < h - 1) {
+      } else if (x > 0 && x < w - 1 && y > 0 && y < h - 1 && ra === 255) {
         const bgN = bgMask[pos - 1] + bgMask[pos + 1] + bgMask[pos - w] + bgMask[pos + w];
-        if (bgN >= 2 && ra === 255) {
-          d[i] = Math.round(orig[i] * 0.55 + rr * 0.45);
-          d[i + 1] = Math.round(orig[i + 1] * 0.55 + rg * 0.45);
-          d[i + 2] = Math.round(orig[i + 2] * 0.55 + rb * 0.45);
+        if (bgN >= 2) {
+          d[i] = Math.round(orig[i] * 0.6 + rr * 0.4);
+          d[i + 1] = Math.round(orig[i + 1] * 0.6 + rg * 0.4);
+          d[i + 2] = Math.round(orig[i + 2] * 0.6 + rb * 0.4);
         }
       }
     }
   }
   ctx.putImageData(imgData, 0, 0);
+}
+
+let __mahaAiSegmenter = null;
+async function runAiPersonStickerCutout(sourceCanvas, bgColor) {
+  const w = sourceCanvas.width, h = sourceCanvas.height;
+  // Try real MediaPipe Selfie Segmenter (exact person sticker cutout on any wall/background!)
+  try {
+    if (!__mahaAiSegmenter) {
+      const visionMod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+      const fileset = await visionMod.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+      __mahaAiSegmenter = await visionMod.ImageSegmenter.createFromOptions(fileset, {
+        baseOptions: {
+          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite'
+        },
+        outputCategoryMask: false,
+        outputConfidenceMasks: true,
+        runningMode: 'IMAGE'
+      });
+    }
+    const res = __mahaAiSegmenter.segment(sourceCanvas);
+    const mask = res.confidenceMasks && res.confidenceMasks[0] ? res.confidenceMasks[0].getAsFloat32Array() : null;
+    if (mask && mask.length === w * h) {
+      const out = document.createElement('canvas'); out.width = w; out.height = h;
+      const ctx = out.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(sourceCanvas, 0, 0);
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      let rr = 255, rg = 255, rb = 255, ra = 255;
+      if (bgColor === 'transparent') { ra = 0; }
+      else {
+        const hex = (bgColor || '#ffffff').replace('#', '');
+        rr = parseInt(hex.slice(0, 2), 16) || 255;
+        rg = parseInt(hex.slice(2, 4), 16) || 255;
+        rb = parseInt(hex.slice(4, 6), 16) || 255;
+      }
+      for (let i = 0; i < w * h; i++) {
+        const conf = mask[i]; // 1.0 = person, 0.0 = background
+        const p = i * 4;
+        if (ra === 0) {
+          d[p + 3] = Math.round(Math.max(0, Math.min(1, (conf - 0.25) / 0.5)) * 255);
+        } else {
+          const alpha = Math.max(0, Math.min(1, (conf - 0.25) / 0.5));
+          d[p] = Math.round(d[p] * alpha + rr * (1 - alpha));
+          d[p + 1] = Math.round(d[p + 1] * alpha + rg * (1 - alpha));
+          d[p + 2] = Math.round(d[p + 2] * alpha + rb * (1 - alpha));
+          d[p + 3] = 255;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return { canvas: out, usedAi: true };
+    }
+  } catch (e) {}
+
+  // Offline fallback: safe border flood fill
+  const out = document.createElement('canvas'); out.width = w; out.height = h;
+  out.getContext('2d').drawImage(sourceCanvas, 0, 0);
+  applyMagicBgRemoval(out, 32, bgColor || '#ffffff', null);
+  return { canvas: out, usedAi: false };
 }
 
 function getPassportDimsMm(preset) {
