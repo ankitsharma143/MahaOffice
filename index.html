@@ -4074,6 +4074,9 @@ async function readZipUniversal(zipBytes) {
 }
 
 function downloadBytes(bytes, filename, mime = 'application/octet-stream') {
+  if (window.MahaAds && typeof window.MahaAds.onExportCompleted === 'function') {
+    try { window.MahaAds.onExportCompleted(); } catch {}
+  }
   const blob = new Blob([bytes], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
