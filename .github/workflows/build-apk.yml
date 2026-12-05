@@ -1,4 +1,4 @@
-name: Build MahaOffice PRO+ APK
+name: Build MahaOffice PRO+ Release APK
 
 on:
   push:
@@ -19,25 +19,19 @@ jobs:
       - name: Auto-Detect or Unzip Android Project
         id: locate
         run: |
-          # Agar android/settings.gradle nahi hai to repo mein maujood ZIP ko khud unzip karein
           if [ ! -f "android/settings.gradle" ]; then
             ZIP_FILE=$(find . -maxdepth 2 -name "*MahaOffice*.zip" | head -n 1)
             if [ -n "$ZIP_FILE" ]; then
-              echo "Unzipping $ZIP_FILE ..."
               unzip -qo "$ZIP_FILE" -d _unpacked
             fi
           fi
-
           SETTINGS_PATH=$(find . -maxdepth 4 -name "settings.gradle" | head -n 1)
           if [ -z "$SETTINGS_PATH" ]; then
-            echo "ERROR: Repo mein MahaOffice-GitHub-AutoAPK-v2.0.2.zip ya android/ folder upload karein!"
+            echo "ERROR: Repo mein MahaOffice-GitHub-AutoAPK-v2.0.2.zip upload karein!"
             exit 1
           fi
           ANDROID_DIR=$(dirname "$SETTINGS_PATH")
           echo "android_dir=$ANDROID_DIR" >> "$GITHUB_OUTPUT"
-          echo "Found Gradle project at: $ANDROID_DIR"
-
-          # Latest root index.html ko Android assets mein sync karein
           if [ -f "index.html" ]; then
             mkdir -p "$ANDROID_DIR/app/src/main/assets/public"
             cp index.html "$ANDROID_DIR/app/src/main/assets/public/index.html"
@@ -54,37 +48,46 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Decode Release Keystore (Optional)
-        id: keystore
+      - name: Prepare Release Signing Keystore
+        id: sign
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > "${{ steps.locate.outputs.android_dir }}/app/release-keystore.jks"
-            echo "has_keystore=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_keystore=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Build Android APK
-        working-directory: ${{ steps.locate.outputs.android_dir }}
-        env:
-          KEYSTORE_FILE: release-keystore.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ "${{ steps.keystore.outputs.has_keystore }}" = "true" ]; then
-            gradle assembleRelease --no-daemon --stacktrace
-            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/MahaOffice-PRO-v2.0.2-signed.apk"
+          KS_PATH="${{ steps.locate.outputs.android_dir }}/app/release-keystore.jks"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$KS_PATH"
+            echo "ks_pass=$KEYSTORE_PASSWORD" >> "$GITHUB_OUTPUT"
+            echo "key_alias=$KEY_ALIAS" >> "$GITHUB_OUTPUT"
+            echo "key_pass=$KEY_PASSWORD" >> "$GITHUB_OUTPUT"
           else
-            gradle assembleDebug --no-daemon --stacktrace
-            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/MahaOffice-PRO-v2.0.2.apk"
+            keytool -genkeypair -v -keystore "$KS_PATH" -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias mahaoffice -storepass MahaOffice2026 -keypass MahaOffice2026 \
+              -dname "CN=Ankit Sharma, OU=MahaIndustries, O=MahaIndustries, L=Lucknow, ST=UP, C=IN"
+            cp "$KS_PATH" "$GITHUB_WORKSPACE/mahaoffice-release.jks"
+            echo "ks_pass=MahaOffice2026" >> "$GITHUB_OUTPUT"
+            echo "key_alias=mahaoffice" >> "$GITHUB_OUTPUT"
+            echo "key_pass=MahaOffice2026" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Upload APK Artifact
+      - name: Build Signed Release APK
+        working-directory: ${{ steps.locate.outputs.android_dir }}
+        env:
+          KEYSTORE_FILE: release-keystore.jks
+          KEYSTORE_PASSWORD: ${{ steps.sign.outputs.ks_pass }}
+          KEY_ALIAS: ${{ steps.sign.outputs.key_alias }}
+          KEY_PASSWORD: ${{ steps.sign.outputs.key_pass }}
+        run: |
+          gradle assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/MahaOffice-PRO-v2.0.2-RELEASE-SIGNED.apk"
+
+      - name: Upload Signed Release APK & Keystore
         uses: actions/upload-artifact@v4
         with:
-          name: MahaOffice-PRO-APK
-          path: MahaOffice-PRO-*.apk
+          name: MahaOffice-PRO-RELEASE-APK
+          path: |
+            MahaOffice-PRO-v2.0.2-RELEASE-SIGNED.apk
+            mahaoffice-release.jks
           retention-days: 30
