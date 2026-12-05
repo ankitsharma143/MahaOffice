@@ -16,12 +16,31 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Sync Latest index.html into Android Assets
+      - name: Auto-Detect or Unzip Android Project
+        id: locate
         run: |
+          # Agar android/settings.gradle nahi hai to repo mein maujood ZIP ko khud unzip karein
+          if [ ! -f "android/settings.gradle" ]; then
+            ZIP_FILE=$(find . -maxdepth 2 -name "*MahaOffice*.zip" | head -n 1)
+            if [ -n "$ZIP_FILE" ]; then
+              echo "Unzipping $ZIP_FILE ..."
+              unzip -qo "$ZIP_FILE" -d _unpacked
+            fi
+          fi
+
+          SETTINGS_PATH=$(find . -maxdepth 4 -name "settings.gradle" | head -n 1)
+          if [ -z "$SETTINGS_PATH" ]; then
+            echo "ERROR: Repo mein MahaOffice-GitHub-AutoAPK-v2.0.2.zip ya android/ folder upload karein!"
+            exit 1
+          fi
+          ANDROID_DIR=$(dirname "$SETTINGS_PATH")
+          echo "android_dir=$ANDROID_DIR" >> "$GITHUB_OUTPUT"
+          echo "Found Gradle project at: $ANDROID_DIR"
+
+          # Latest root index.html ko Android assets mein sync karein
           if [ -f "index.html" ]; then
-            mkdir -p android/app/src/main/assets/public
-            cp index.html android/app/src/main/assets/public/index.html
-            echo "Synced root index.html into Android assets."
+            mkdir -p "$ANDROID_DIR/app/src/main/assets/public"
+            cp index.html "$ANDROID_DIR/app/src/main/assets/public/index.html"
           fi
 
       - name: Set up JDK 17
@@ -35,22 +54,20 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Decode Release Keystore (if configured in GitHub Secrets)
+      - name: Decode Release Keystore (Optional)
         id: keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release-keystore.jks
+            echo "$KEYSTORE_BASE64" | base64 --decode > "${{ steps.locate.outputs.android_dir }}/app/release-keystore.jks"
             echo "has_keystore=true" >> "$GITHUB_OUTPUT"
-            echo "Release keystore decoded."
           else
             echo "has_keystore=false" >> "$GITHUB_OUTPUT"
-            echo "No KEYSTORE_BASE64 secret found — building installable debug-signed APK."
           fi
 
       - name: Build Android APK
-        working-directory: android
+        working-directory: ${{ steps.locate.outputs.android_dir }}
         env:
           KEYSTORE_FILE: release-keystore.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -59,10 +76,10 @@ jobs:
         run: |
           if [ "${{ steps.keystore.outputs.has_keystore }}" = "true" ]; then
             gradle assembleRelease --no-daemon --stacktrace
-            cp app/build/outputs/apk/release/app-release.apk ../MahaOffice-PRO-v2.0.2-signed.apk
+            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/MahaOffice-PRO-v2.0.2-signed.apk"
           else
             gradle assembleDebug --no-daemon --stacktrace
-            cp app/build/outputs/apk/debug/app-debug.apk ../MahaOffice-PRO-v2.0.2.apk
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/MahaOffice-PRO-v2.0.2.apk"
           fi
 
       - name: Upload APK Artifact
