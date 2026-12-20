@@ -16,26 +16,25 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Auto-Detect or Unzip Android Project
+      - name: Auto-Detect or Unzip Latest Android Project
         id: locate
         run: |
-          if [ ! -f "android/settings.gradle" ]; then
-            ZIP_FILE=$(find . -maxdepth 2 -name "*MahaOffice*.zip" | head -n 1)
-            if [ -n "$ZIP_FILE" ]; then
-              unzip -qo "$ZIP_FILE" -d _unpacked
-            fi
+          ZIP_FILE=$(find . -maxdepth 2 \( -name "*MahaOfficePRO*.zip" -o -name "*MahaOffice*.zip" \) | sort -V | tail -n 1)
+          echo "Using ZIP: $ZIP_FILE"
+          if [ -n "$ZIP_FILE" ]; then
+            rm -rf _unpacked
+            unzip -qo "$ZIP_FILE" -d _unpacked
+            SETTINGS_PATH=$(find _unpacked -maxdepth 4 -name "settings.gradle" | head -n 1)
+          else
+            SETTINGS_PATH=$(find . -maxdepth 4 -name "settings.gradle" | head -n 1)
           fi
-          SETTINGS_PATH=$(find . -maxdepth 4 -name "settings.gradle" | head -n 1)
           if [ -z "$SETTINGS_PATH" ]; then
-            echo "ERROR: Repo mein MahaOffice-GitHub-AutoAPK-v2.0.2.zip upload karein!"
+            echo "ERROR: Repo mein MahaOfficePRO-GitHub-AutoAPK-v2.0.4.zip upload karein!"
             exit 1
           fi
           ANDROID_DIR=$(dirname "$SETTINGS_PATH")
           echo "android_dir=$ANDROID_DIR" >> "$GITHUB_OUTPUT"
-          if [ -f "index.html" ]; then
-            mkdir -p "$ANDROID_DIR/app/src/main/assets/public"
-            cp index.html "$ANDROID_DIR/app/src/main/assets/public/index.html"
-          fi
+          grep -E "versionCode|versionName" "$ANDROID_DIR/app/build.gradle" || true
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -81,13 +80,13 @@ jobs:
           KEY_PASSWORD: ${{ steps.sign.outputs.key_pass }}
         run: |
           gradle assembleRelease --no-daemon --stacktrace
-          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/MahaOffice-PRO-v2.0.2-RELEASE-SIGNED.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/MahaOffice-PRO-v2.0.4-RELEASE-SIGNED.apk"
 
-      - name: Upload Signed Release APK & Keystore
+      - name: Upload Signed Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: MahaOffice-PRO-RELEASE-APK
+          name: MahaOffice-PRO-v2.0.4-RELEASE-APK
           path: |
-            MahaOffice-PRO-v2.0.2-RELEASE-SIGNED.apk
+            MahaOffice-PRO-v2.0.4-RELEASE-SIGNED.apk
             mahaoffice-release.jks
           retention-days: 30
