@@ -4215,6 +4215,15 @@ function downloadBytes(bytes, filename, mime = 'application/octet-stream') {
     try { window.MahaAds.onExportCompleted(); } catch {}
   }
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const rec = JSON.parse(localStorage.getItem('maha_recent_v1') || '[]');
+      const item = { name: String(filename || 'File'), size: u8.length, mime: String(mime || ''), ts: Date.now() };
+      const filtered = rec.filter(x => x && x.name !== item.name);
+      filtered.unshift(item);
+      localStorage.setItem('maha_recent_v1', JSON.stringify(filtered.slice(0, 8)));
+    }
+  } catch {}
   if (window.MahaNative && typeof window.MahaNative.saveBase64File === 'function') {
     try {
       const b64 = uint8ToBase64(u8);
@@ -5092,6 +5101,11 @@ function renderDashboard(root) {
     { id: 'f-files', name: 'Files & ZIP', cat: 'Shop & Forms', icon: '📦', bg: '#dbeafe', badge: 'ZIP', open: { mod: 'utils-hub', hub: 'utils', sub: 'file-manager' }, kw: 'files manager zip archive folder' },
     { id: 'f-calc', name: 'Calculators', cat: 'Shop & Forms', icon: '🧮', bg: '#ccfbf1', badge: 'CALC', open: { mod: 'utils-hub', hub: 'utils', sub: 'super-tools' }, kw: 'calculator gst emi age bmi interest percentage' },
     { id: 'f-backup', name: 'Backup/Restore', cat: 'Shop & Forms', icon: '🛡️', bg: '#dcfce7', badge: 'ZIP', open: { mod: 'utils-hub', hub: 'utils', sub: 'backup' }, kw: 'backup restore export import data' },
+    { id: 'f-doc-clean', name: 'Auto Cleaner', cat: 'Scan & ID', icon: '🧹', bg: '#ccfbf1', badge: 'PRO', open: { mod: 'photo-to-pdf', p2p: 'doc-cleaner' }, kw: 'clean shadow white deskew border remove aadhaar pan marksheet scan' },
+    { id: 'f-sign-pad', name: 'Signature Pad', cat: 'Image & CAD', icon: '🖋️', bg: '#e0e7ff', badge: 'SIGN', open: { mod: 'photo-to-pdf', p2p: 'sign-pad' }, kw: 'digital signature draw sign finger png transparent self attested date stamp' },
+    { id: 'f-bulk-proc', name: 'Bulk Processor', cat: 'PDF Tools', icon: '⚡', bg: '#fef3c7', badge: 'BULK', open: { mod: 'photo-to-pdf', p2p: 'bulk-proc' }, kw: 'bulk batch multiple photos watermark kb resize rename pdf' },
+    { id: 'f-pdf-org', name: 'PDF Organizer', cat: 'PDF Tools', icon: '🗂️', bg: '#fee2e2', badge: 'SORT', open: { mod: 'photo-to-pdf', p2p: 'pdf-organizer' }, kw: 'pdf organize reorder move rotate delete blank page thumbnail' },
+    { id: 'f-shop-pro', name: 'Shop Profile', cat: 'Shop & Forms', icon: '🏪', bg: '#dcfce7', badge: 'PRO', open: { mod: 'photo-to-pdf', p2p: 'shop-profile' }, kw: 'shop profile gstin upi feedback support rate storage cache clean ad free' },
     { id: 'f-settings', name: 'Settings & Theme', cat: 'Shop & Forms', icon: '⚙️', bg: '#f1f5f9', badge: 'APP', open: { mod: 'utils-hub', hub: 'utils', sub: 'settings' }, kw: 'settings dark mode theme pin lock language' }
   ];
 
@@ -5162,6 +5176,40 @@ function renderDashboard(root) {
         `).join('')}
       </div>
       <div id="dashAllGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:6px;"></div>
+    </div>
+
+    <!-- Recent Exports (Quick Resume) -->
+    ${(() => {
+      try {
+        const rec = JSON.parse(localStorage.getItem('maha_recent_v1') || '[]');
+        if (!rec.length) return '';
+        const fmtB = b => b >= 1048576 ? (b/1048576).toFixed(2)+' MB' : (b/1024).toFixed(1)+' KB';
+        return `
+        <div style="margin:12px 0 10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 6px;">
+            <div style="font-size:13px;font-weight:800;color:${isDarkTheme ? '#f8fafc' : '#0f172a'};">🕘 Recent Exports</div>
+            <button type="button" id="dashClearRecent" style="border:none;background:none;color:#64748b;font-size:11px;font-weight:700;cursor:pointer;">Clear</button>
+          </div>
+          <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;">
+            ${rec.map(r => `
+              <div style="flex-shrink:0;min-width:140px;max-width:175px;padding:8px 10px;border-radius:12px;border:1px solid ${isDarkTheme ? '#334155' : '#e2e8f0'};background:${isDarkTheme ? '#1e293b' : '#ffffff'};box-shadow:0 1px 4px rgba(15,23,42,0.05);">
+                <div style="font-size:11.5px;font-weight:700;color:${isDarkTheme ? '#f1f5f9' : '#0f172a'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${String(r.name || 'File').replace(/</g,'&lt;')}</div>
+                <div style="font-size:10.5px;color:#64748b;margin-top:2px;">${fmtB(r.size || 0)} • Saved</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      } catch { return ''; }
+    })()}
+
+    <!-- Quick Pro Strip: Shop Profile & Storage Cleaner -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px;">
+      <button type="button" id="dashShopProBtn" style="display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:12px;border:1.5px solid #16a34a;background:${isDarkTheme ? '#052e16' : '#f0fdf4'};color:${isDarkTheme ? '#bbf7d0' : '#166534'};font-weight:800;font-size:12px;cursor:pointer;text-align:left;">
+        <span style="font-size:20px;">🏪</span><span>Shop Profile &amp; Support<br><small style="font-weight:600;opacity:0.85;">GSTIN, UPI, Rate &amp; Clean</small></span>
+      </button>
+      <button type="button" id="dashBulkBtn" style="display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:12px;border:1.5px solid #d97706;background:${isDarkTheme ? '#451a03' : '#fffbeb'};color:${isDarkTheme ? '#fde68a' : '#92400e'};font-weight:800;font-size:12px;cursor:pointer;text-align:left;">
+        <span style="font-size:20px;">⚡</span><span>Bulk Photo → PDF<br><small style="font-weight:600;opacity:0.85;">Watermark + Exact KB</small></span>
+      </button>
     </div>
 
     <!-- Clean Smart Hubs -->
@@ -5251,6 +5299,18 @@ function renderDashboard(root) {
     });
   });
 
+  document.getElementById('dashClearRecent')?.addEventListener('click', () => {
+    try { localStorage.removeItem('maha_recent_v1'); } catch {}
+    renderDashboard(root);
+  });
+  document.getElementById('dashShopProBtn')?.addEventListener('click', () => {
+    if (typeof p2p !== 'undefined' && p2p) { p2p.screen = 'shop-profile'; p2p.convTool = 'shop-profile'; }
+    switchModule('photo-to-pdf');
+  });
+  document.getElementById('dashBulkBtn')?.addEventListener('click', () => {
+    if (typeof p2p !== 'undefined' && p2p) { p2p.screen = 'bulk-proc'; p2p.convTool = 'bulk-proc'; }
+    switchModule('photo-to-pdf');
+  });
   document.getElementById('dashQuickScanBtn')?.addEventListener('click', () => switchModule('docs-scanner'));
   document.getElementById('dashFooterShare')?.addEventListener('click', openShareModal);
 
@@ -6042,7 +6102,7 @@ function renderPhotoToPdf(root) {
       if (t === 'img2pdf') { p2p.scanMode = 'docs'; document.getElementById('p2pQuickFileInp')?.click(); }
       else if (t === 'smart-scan') { p2p.scanMode = 'docs'; p2p.screen = 'scan'; renderPhotoToPdf(root); }
       else if (t === 'scan-id') { p2p.scanMode = 'idcard'; p2p.pages = []; p2p.captureStage = 'front'; p2p.screen = 'id-intro'; renderPhotoToPdf(root); }
-      else if (['sig-extract','qr-tool','ocr-scan','backup-zip','exam-merger','pvc-sheet','biodata-maker','voice-pdf','pdf-mgr','privacy-scrub','bill-tracker','gst-invoice','upi-poster','pdf-form-fill','bulk-cert','px-resizer','exam-paper','doc-vault','visiting-card','receipt-maker','photo-stamp','pdf-booklet','vector-cad','photo-text-edit','pdf-photo-resizer'].includes(t)) {
+      else if (['sig-extract','qr-tool','ocr-scan','backup-zip','exam-merger','pvc-sheet','biodata-maker','voice-pdf','pdf-mgr','privacy-scrub','bill-tracker','gst-invoice','upi-poster','pdf-form-fill','bulk-cert','px-resizer','exam-paper','doc-vault','visiting-card','receipt-maker','photo-stamp','pdf-booklet','vector-cad','photo-text-edit','pdf-photo-resizer','doc-cleaner','sign-pad','bulk-proc','pdf-organizer','shop-profile'].includes(t)) {
         p2p.convTool = t; p2p.screen = t; renderPhotoToPdf(root);
       } else if (t === 'doodle' || t === 'add-text' || t === 'compress') {
         if (!p2p.pages.length) { p2p.scanMode = 'docs'; document.getElementById('p2pQuickFileInp')?.click(); }
@@ -8929,6 +8989,474 @@ Q4. Explain the structure of an atom.</textarea>
     document.getElementById('pprDlBtn')?.addEventListener('click', () => {
       if (!pr.resultBytes) return;
       downloadBytes(pr.resultBytes, pr.resultName, pr.resultMime);
+    });
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AB: AUTO-CLEANER & SHADOW REMOVER (PRINT-READY DOCUMENT SCAN)
+  // =========================================================================
+  if (p2p.screen === 'doc-cleaner') {
+    const dc = p2p.docCleaner || (p2p.docCleaner = {
+      imgEl: null, fileName: 'Clean_Scan', strength: 78, autoCrop: true, bwMode: false, showOrig: false
+    });
+
+    const buildCleanCanvas = () => {
+      const img = dc.imgEl;
+      const cv = document.createElement('canvas');
+      cv.width = img.width; cv.height = img.height;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      if (dc.showOrig) return cv;
+
+      const id = ctx.getImageData(0, 0, cv.width, cv.height);
+      const d = id.data;
+      const gain = 1.0 + (dc.strength / 100) * 0.95;
+      const whiteLift = Math.round(215 - (dc.strength / 100) * 58);
+
+      for (let i = 0; i < d.length; i += 4) {
+        let r = d[i], g = d[i + 1], b = d[i + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        if (dc.bwMode) {
+          const v = lum > (whiteLift - 12) ? 255 : Math.max(0, Math.min(255, Math.round((lum - whiteLift * 0.55) * (gain + 0.8) + 120)));
+          d[i] = d[i + 1] = d[i + 2] = v;
+        } else {
+          // Adaptive shadow lift: bright paper pixels snap cleanly to crisp white, ink stays sharp
+          if (lum >= whiteLift) {
+            d[i] = d[i + 1] = d[i + 2] = 255;
+          } else {
+            const factor = 255 / Math.max(60, whiteLift);
+            r = Math.min(255, Math.max(0, Math.round(((r * factor) - 128) * (0.9 + gain * 0.18) + 128)));
+            g = Math.min(255, Math.max(0, Math.round(((g * factor) - 128) * (0.9 + gain * 0.18) + 128)));
+            b = Math.min(255, Math.max(0, Math.round(((b * factor) - 128) * (0.9 + gain * 0.18) + 128)));
+            d[i] = r; d[i + 1] = g; d[i + 2] = b;
+          }
+        }
+      }
+      ctx.putImageData(id, 0, 0);
+
+      if (dc.autoCrop && cv.width > 40 && cv.height > 40) {
+        // Trim dark outer scanner borders automatically
+        const w = cv.width, h = cv.height;
+        const isDarkBorder = (x, y) => {
+          const i = (y * w + x) * 4;
+          return (d[i] + d[i + 1] + d[i + 2]) < 150;
+        };
+        let top = 0, bot = h - 1, left = 0, right = w - 1;
+        const maxTrimX = Math.floor(w * 0.08), maxTrimY = Math.floor(h * 0.08);
+        while (top < maxTrimY) {
+          let dark = 0; for (let x = 0; x < w; x += 4) if (isDarkBorder(x, top)) dark++;
+          if (dark > (w / 4) * 0.65) top++; else break;
+        }
+        while (bot > h - 1 - maxTrimY) {
+          let dark = 0; for (let x = 0; x < w; x += 4) if (isDarkBorder(x, bot)) dark++;
+          if (dark > (w / 4) * 0.65) bot--; else break;
+        }
+        while (left < maxTrimX) {
+          let dark = 0; for (let y = 0; y < h; y += 4) if (isDarkBorder(left, y)) dark++;
+          if (dark > (h / 4) * 0.65) left++; else break;
+        }
+        while (right > w - 1 - maxTrimX) {
+          let dark = 0; for (let y = 0; y < h; y += 4) if (isDarkBorder(right, y)) dark++;
+          if (dark > (h / 4) * 0.65) right--; else break;
+        }
+        const cw = Math.max(20, right - left + 1), ch = Math.max(20, bot - top + 1);
+        if (cw < w || ch < h) {
+          const out = document.createElement('canvas'); out.width = cw; out.height = ch;
+          out.getContext('2d').drawImage(cv, left, top, cw, ch, 0, 0, cw, ch);
+          return out;
+        }
+      }
+      return cv;
+    };
+
+    const drawDC = () => {
+      const pv = document.getElementById('dcPrevCv');
+      if (!pv || !dc.imgEl) return;
+      const out = buildCleanCanvas();
+      pv.width = out.width; pv.height = out.height;
+      pv.getContext('2d').drawImage(out, 0, 0);
+    };
+
+    root.innerHTML = `
+      <div class="p2p-top">
+        <button id="dcBack" class="p2p-iconbtn">←</button>
+        <div class="p2p-title">🧹 Auto Cleaner &amp; Shadow Remover</div>
+        <button id="dcCmp" class="p2p-iconbtn" style="width:auto;padding:0 9px;font-size:12px;">${dc.showOrig ? 'Original' : 'Clean'}</button>
+      </div>
+      <div class="p2p-card" style="margin:0 8px 10px;">
+        <div style="display:flex;gap:8px;">
+          <label class="p2p-btn primary" style="flex:1;cursor:pointer;">📁 Upload Photo <input id="dcFile" type="file" accept="image/*" style="display:none;"></label>
+          <label class="p2p-btn" style="flex:1;cursor:pointer;">📷 Camera <input id="dcCam" type="file" accept="image/*" capture="environment" style="display:none;"></label>
+        </div>
+        <div style="font-size:11.5px;color:#64748b;margin-top:6px;">Aadhaar, PAN, marksheet ya notes ke dark shadows aur black borders ko 1-tap mein crisp white scan banata hai.</div>
+      </div>
+      ${dc.imgEl ? `
+      <div class="p2p-card" style="margin:0 8px 10px;text-align:center;">
+        <canvas id="dcPrevCv" style="max-width:100%;height:auto;border-radius:8px;border:1px solid #cbd5e1;"></canvas>
+      </div>
+      <div class="p2p-card" style="margin:0 8px 10px;">
+        <label style="font-size:12.5px;font-weight:700;">White Clean Strength: <span id="dcStrVal">${dc.strength}%</span>
+          <input id="dcStr" type="range" min="10" max="100" value="${dc.strength}" style="width:100%;margin-top:4px;">
+        </label>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;">
+          <label style="display:flex;align-items:center;gap:5px;"><input id="dcCrop" type="checkbox" ${dc.autoCrop ? 'checked' : ''}> Auto-Trim Dark Borders</label>
+          <label style="display:flex;align-items:center;gap:5px;"><input id="dcBw" type="checkbox" ${dc.bwMode ? 'checked' : ''}> Crisp B&amp;W Xerox Mode</label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+          <button id="dcDlJpg" class="p2p-btn primary">📥 Download JPG</button>
+          <button id="dcDlPdf" class="p2p-btn" style="background:#dc2626;color:#fff;">📄 Download PDF</button>
+        </div>
+      </div>` : ''}
+    `;
+
+    document.getElementById('dcBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('dcCmp')?.addEventListener('click', () => { dc.showOrig = !dc.showOrig; renderPhotoToPdf(root); });
+    const loadDC = f => {
+      if (!f) return;
+      dc.fileName = (f.name || 'Clean_Scan').replace(/\.[^.]+$/, '') + '-clean';
+      const r = new FileReader();
+      r.onload = () => { const im = new Image(); im.onload = () => { dc.imgEl = im; dc.showOrig = false; renderPhotoToPdf(root); }; im.src = r.result; };
+      r.readAsDataURL(f);
+    };
+    document.getElementById('dcFile')?.addEventListener('change', e => loadDC(e.target.files?.[0]));
+    document.getElementById('dcCam')?.addEventListener('change', e => loadDC(e.target.files?.[0]));
+    if (dc.imgEl) {
+      drawDC();
+      document.getElementById('dcStr')?.addEventListener('input', e => { dc.strength = Number(e.target.value); const l = document.getElementById('dcStrVal'); if (l) l.textContent = dc.strength + '%'; drawDC(); });
+      document.getElementById('dcCrop')?.addEventListener('change', e => { dc.autoCrop = !!e.target.checked; drawDC(); });
+      document.getElementById('dcBw')?.addEventListener('change', e => { dc.bwMode = !!e.target.checked; drawDC(); });
+      document.getElementById('dcDlJpg')?.addEventListener('click', () => {
+        const prev = dc.showOrig; dc.showOrig = false;
+        const out = buildCleanCanvas(); dc.showOrig = prev;
+        downloadBytes(dataUrlToUint8(out.toDataURL('image/jpeg', 0.94)), `${dc.fileName}.jpg`, 'image/jpeg');
+      });
+      document.getElementById('dcDlPdf')?.addEventListener('click', () => {
+        const prev = dc.showOrig; dc.showOrig = false;
+        const out = buildCleanCanvas(); dc.showOrig = prev;
+        const jb = dataUrlToUint8(out.toDataURL('image/jpeg', 0.94));
+        downloadBytes(buildRealSizeImagesPDF([{ width: out.width, height: out.height, jpegBytes: jb }]), `${dc.fileName}.pdf`, 'application/pdf');
+      });
+    }
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AC: DIGITAL SIGNATURE PAD + SELF-ATTESTED DATE STAMP
+  // =========================================================================
+  if (p2p.screen === 'sign-pad') {
+    const sp = p2p.signPad || (p2p.signPad = { color: '#0f172a', size: 4, stampText: '', strokes: [] });
+    const today = new Date().toLocaleDateString('en-IN');
+
+    root.innerHTML = `
+      <div class="p2p-top">
+        <button id="spBack" class="p2p-iconbtn">←</button>
+        <div class="p2p-title">🖋️ Digital Signature Pad</div>
+        <button id="spClear" class="p2p-iconbtn" style="width:auto;padding:0 10px;font-size:12px;">Clear</button>
+      </div>
+      <div class="p2p-card" style="margin:0 8px 10px;">
+        <div style="font-size:12px;color:#475569;margin-bottom:6px;">Ungli ya mouse se niche sign draw karo (Transparent PNG export).</div>
+        <canvas id="spCanvas" width="720" height="300" style="width:100%;height:auto;background:#ffffff;border:2px dashed #94a3b8;border-radius:10px;touch-action:none;display:block;"></canvas>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:700;">Ink:</span>
+          ${[['#0f172a','Black'],['#1d4ed8','Blue'],['#dc2626','Red']].map(([hex,lbl]) => `
+            <button type="button" class="p2p-btn sp-col" data-c="${hex}" style="min-height:34px;padding:4px 10px;font-size:12px;${sp.color===hex ? 'border:2px solid #f59e0b;background:'+hex+';color:#fff;' : ''}">${lbl}</button>
+          `).join('')}
+          <label style="font-size:12px;margin-left:auto;display:flex;align-items:center;gap:6px;">Size <input id="spSize" type="range" min="2" max="12" value="${sp.size}" style="width:80px;"></label>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+          <button type="button" id="spStampSelf" class="p2p-btn" style="flex:1;font-size:12px;">📌 + Self-Attested (${today})</button>
+          <button type="button" id="spUndo" class="p2p-btn" style="font-size:12px;">↩️ Undo</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+          <button type="button" id="spDlPng" class="p2p-btn primary">📥 Transparent PNG</button>
+          <button type="button" id="spDlJpg" class="p2p-btn" style="background:#0f766e;color:#fff;">📥 White BG JPG</button>
+        </div>
+      </div>
+    `;
+
+    const cv = document.getElementById('spCanvas');
+    const ctx = cv.getContext('2d');
+    const redraw = () => {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      sp.strokes.forEach(st => {
+        if (!st.pts.length) return;
+        ctx.save(); ctx.strokeStyle = st.color; ctx.lineWidth = st.size; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(st.pts[0].x, st.pts[0].y);
+        for (let i = 1; i < st.pts.length; i++) ctx.lineTo(st.pts[i].x, st.pts[i].y);
+        ctx.stroke(); ctx.restore();
+      });
+      if (sp.stampText) {
+        ctx.save(); ctx.fillStyle = sp.color; ctx.font = 'bold 20px Arial, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(sp.stampText, cv.width / 2, cv.height - 22); ctx.restore();
+      }
+    };
+    redraw();
+
+    let drawing = false, curStroke = null;
+    const pt = e => {
+      const r = cv.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return { x: (t.clientX - r.left) * (cv.width / Math.max(1, r.width)), y: (t.clientY - r.top) * (cv.height / Math.max(1, r.height)) };
+    };
+    const start = e => { e.preventDefault(); drawing = true; curStroke = { color: sp.color, size: sp.size, pts: [pt(e)] }; sp.strokes.push(curStroke); redraw(); };
+    const move = e => { if (!drawing || !curStroke) return; e.preventDefault(); curStroke.pts.push(pt(e)); redraw(); };
+    const end = () => { drawing = false; curStroke = null; };
+    cv.addEventListener('mousedown', start); cv.addEventListener('mousemove', move); cv.addEventListener('mouseup', end); cv.addEventListener('mouseleave', end);
+    cv.addEventListener('touchstart', start, { passive: false }); cv.addEventListener('touchmove', move, { passive: false }); cv.addEventListener('touchend', end);
+
+    document.getElementById('spBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('spClear')?.addEventListener('click', () => { sp.strokes = []; sp.stampText = ''; redraw(); });
+    document.getElementById('spUndo')?.addEventListener('click', () => { sp.strokes.pop(); redraw(); });
+    document.getElementById('spStampSelf')?.addEventListener('click', () => { sp.stampText = sp.stampText ? '' : `Self-Attested  |  Date: ${today}`; redraw(); });
+    document.getElementById('spSize')?.addEventListener('input', e => { sp.size = Number(e.target.value) || 4; });
+    root.querySelectorAll('.sp-col').forEach(b => b.addEventListener('click', () => { sp.color = b.dataset.c; renderPhotoToPdf(root); }));
+    document.getElementById('spDlPng')?.addEventListener('click', () => {
+      downloadBytes(dataUrlToUint8(cv.toDataURL('image/png')), `Signature-${Date.now()}.png`, 'image/png');
+    });
+    document.getElementById('spDlJpg')?.addEventListener('click', () => {
+      const wcv = document.createElement('canvas'); wcv.width = cv.width; wcv.height = cv.height;
+      const wctx = wcv.getContext('2d'); wctx.fillStyle = '#fff'; wctx.fillRect(0, 0, wcv.width, wcv.height); wctx.drawImage(cv, 0, 0);
+      downloadBytes(dataUrlToUint8(wcv.toDataURL('image/jpeg', 0.94)), `Signature-${Date.now()}.jpg`, 'image/jpeg');
+    });
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AD: BULK PHOTO / PDF PROCESSOR (WATERMARK + EXACT KB + RENAME)
+  // =========================================================================
+  if (p2p.screen === 'bulk-proc') {
+    const bp = p2p.bulkProc || (p2p.bulkProc = { items: [], wmText: '', maxKb: 150, prefix: 'MahaDoc', busy: false });
+
+    const processOne = (item, wm, maxKb) => {
+      const cv = document.createElement('canvas');
+      cv.width = item.img.width; cv.height = item.img.height;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(item.img, 0, 0);
+      if (wm) {
+        ctx.save();
+        ctx.translate(cv.width / 2, cv.height / 2);
+        ctx.rotate(-Math.PI / 6);
+        const fs = Math.max(20, Math.round(Math.min(cv.width, cv.height) * 0.08));
+        ctx.font = `bold ${fs}px Arial, sans-serif`;
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.24)';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(wm, 0, 0);
+        ctx.restore();
+      }
+      const targetBytes = Math.max(10240, maxKb * 1024);
+      let q = 0.88, bytes = dataUrlToUint8(cv.toDataURL('image/jpeg', q));
+      while (bytes.length > targetBytes && q > 0.35) {
+        q -= 0.1;
+        bytes = dataUrlToUint8(cv.toDataURL('image/jpeg', q));
+      }
+      return { width: cv.width, height: cv.height, jpegBytes: bytes };
+    };
+
+    root.innerHTML = `
+      <div class="p2p-top">
+        <button id="bpBack" class="p2p-iconbtn">←</button>
+        <div class="p2p-title">⚡ Bulk Photo/PDF Processor</div>
+        <span style="font-size:11px;background:#fef3c7;color:#92400e;padding:3px 7px;border-radius:999px;font-weight:800;">${bp.items.length}</span>
+      </div>
+      <div class="p2p-card" style="margin:0 8px 10px;">
+        <label class="p2p-btn primary" style="width:100%;cursor:pointer;">
+          📁 Select Multiple Photos (2–50)
+          <input id="bpFiles" type="file" accept="image/*" multiple style="display:none;">
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+          <label style="font-size:12px;font-weight:700;">File Prefix
+            <input id="bpPrefix" type="text" value="${bp.prefix}" style="width:100%;margin-top:3px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;">
+          </label>
+          <label style="font-size:12px;font-weight:700;">Max KB / Photo
+            <input id="bpMaxKb" type="number" min="20" max="2000" value="${bp.maxKb}" style="width:100%;margin-top:3px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;">
+          </label>
+        </div>
+        <label style="display:block;font-size:12px;font-weight:700;margin-top:8px;">Optional Watermark Text
+          <input id="bpWm" type="text" value="${bp.wmText}" placeholder="e.g. SELF-ATTESTED / MahaIndustries" style="width:100%;margin-top:3px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;">
+        </label>
+        <div id="bpProg" style="margin-top:8px;font-size:12px;font-weight:700;color:#1d4ed8;"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+          <button id="bpGoPdf" class="p2p-btn" style="background:#dc2626;color:#fff;" ${bp.items.length ? '' : 'disabled'}>📄 Export 1 PDF</button>
+          <button id="bpClear" class="p2p-btn" ${bp.items.length ? '' : 'disabled'}>🗑️ Clear List</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('bpBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('bpPrefix')?.addEventListener('input', e => { bp.prefix = e.target.value || 'MahaDoc'; });
+    document.getElementById('bpMaxKb')?.addEventListener('input', e => { bp.maxKb = Number(e.target.value) || 150; });
+    document.getElementById('bpWm')?.addEventListener('input', e => { bp.wmText = e.target.value; });
+    document.getElementById('bpClear')?.addEventListener('click', () => { bp.items = []; renderPhotoToPdf(root); });
+    document.getElementById('bpFiles')?.addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []).slice(0, 50);
+      for (const f of files) {
+        await new Promise(res => {
+          const r = new FileReader();
+          r.onload = () => { const im = new Image(); im.onload = () => { bp.items.push({ name: f.name, img: im }); res(); }; im.onerror = res; im.src = r.result; };
+          r.readAsDataURL(f);
+        });
+      }
+      renderPhotoToPdf(root);
+    });
+    document.getElementById('bpGoPdf')?.addEventListener('click', () => {
+      if (!bp.items.length) return;
+      const prog = document.getElementById('bpProg');
+      const outPages = bp.items.map((it, idx) => {
+        if (prog) prog.textContent = `Processing ${idx + 1}/${bp.items.length}...`;
+        return processOne(it, bp.wmText.trim(), bp.maxKb);
+      });
+      const pdf = buildRealSizeImagesPDF(outPages);
+      downloadBytes(pdf, `${bp.prefix}-Bulk-${outPages.length}p.pdf`, 'application/pdf');
+      if (prog) prog.textContent = `✅ Ready! ${outPages.length} pages → ${(pdf.length/1024).toFixed(1)} KB`;
+    });
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AE: PDF PAGE ORGANIZER (REORDER, ROTATE & DELETE PAGES)
+  // =========================================================================
+  if (p2p.screen === 'pdf-organizer') {
+    const po = p2p.pdfOrg || (p2p.pdfOrg = { name: 'Organized', pages: [] });
+
+    root.innerHTML = `
+      <div class="p2p-top">
+        <button id="poBack" class="p2p-iconbtn">←</button>
+        <div class="p2p-title">🗂️ PDF Page Organizer</div>
+        <span style="font-size:11px;background:#fee2e2;color:#991b1b;padding:3px 7px;border-radius:999px;font-weight:800;">${po.pages.length}p</span>
+      </div>
+      <div class="p2p-card" style="margin:0 8px 10px;">
+        <label class="p2p-btn primary" style="width:100%;cursor:pointer;">
+          📂 Select PDF to Organize
+          <input id="poFile" type="file" accept=".pdf,application/pdf" style="display:none;">
+        </label>
+        ${po.pages.length ? `<button id="poExport" class="p2p-btn" style="width:100%;margin-top:8px;background:#16a34a;color:#fff;">📥 Save Organized PDF (${po.pages.length} pages)</button>` : `<div style="font-size:12px;color:#64748b;margin-top:8px;">PDF ke pages ko upar-neeche reorder karo, 90° rotate karo, ya duplicate/blank page delete karke nayi PDF save karo.</div>`}
+      </div>
+      ${po.pages.length ? `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 8px 14px;">
+        ${po.pages.map((pg, idx) => `
+          <div class="p2p-card" style="padding:8px;text-align:center;">
+            <div style="font-size:11.5px;font-weight:800;margin-bottom:4px;">Page ${idx + 1} ${pg.rot ? `(${pg.rot}°)` : ''}</div>
+            <img src="${pg.thumb}" style="width:100%;height:120px;object-fit:contain;background:#f8fafc;border-radius:6px;transform:rotate(${pg.rot}deg);">
+            <div style="display:flex;gap:4px;justify-content:center;margin-top:6px;">
+              <button class="p2p-btn po-mv" data-i="${idx}" data-d="-1" style="min-height:30px;padding:2px 7px;font-size:12px;" ${idx===0?'disabled':''}>◀</button>
+              <button class="p2p-btn po-rot" data-i="${idx}" style="min-height:30px;padding:2px 7px;font-size:12px;">↻</button>
+              <button class="p2p-btn po-del" data-i="${idx}" style="min-height:30px;padding:2px 7px;font-size:12px;color:#dc2626;">✕</button>
+              <button class="p2p-btn po-mv" data-i="${idx}" data-d="1" style="min-height:30px;padding:2px 7px;font-size:12px;" ${idx===po.pages.length-1?'disabled':''}>▶</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>` : ''}
+    `;
+
+    document.getElementById('poBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('poFile')?.addEventListener('change', async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const ext = await extractPdfPagesOffline(await f.arrayBuffer(), f.name);
+      po.name = (f.name || 'Organized').replace(/\.pdf$/i, '') + '-organized';
+      po.pages = (ext.results || []).map(r => ({ canvas: r.canvas, thumb: r.canvas.toDataURL('image/jpeg', 0.55), rot: 0 }));
+      renderPhotoToPdf(root);
+    });
+    root.querySelectorAll('.po-mv').forEach(b => b.addEventListener('click', () => {
+      const i = Number(b.dataset.i), j = i + Number(b.dataset.d);
+      if (j < 0 || j >= po.pages.length) return;
+      [po.pages[i], po.pages[j]] = [po.pages[j], po.pages[i]];
+      renderPhotoToPdf(root);
+    }));
+    root.querySelectorAll('.po-rot').forEach(b => b.addEventListener('click', () => {
+      const i = Number(b.dataset.i);
+      po.pages[i].rot = (po.pages[i].rot + 90) % 360;
+      renderPhotoToPdf(root);
+    }));
+    root.querySelectorAll('.po-del').forEach(b => b.addEventListener('click', () => {
+      po.pages.splice(Number(b.dataset.i), 1);
+      renderPhotoToPdf(root);
+    }));
+    document.getElementById('poExport')?.addEventListener('click', () => {
+      const items = po.pages.map(pg => {
+        const src = pg.canvas;
+        const swap = pg.rot === 90 || pg.rot === 270;
+        const cv = document.createElement('canvas');
+        cv.width = swap ? src.height : src.width;
+        cv.height = swap ? src.width : src.height;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.translate(cv.width / 2, cv.height / 2);
+        ctx.rotate((pg.rot * Math.PI) / 180);
+        ctx.drawImage(src, -src.width / 2, -src.height / 2);
+        return { width: cv.width, height: cv.height, jpegBytes: dataUrlToUint8(cv.toDataURL('image/jpeg', 0.90)) };
+      });
+      downloadBytes(buildRealSizeImagesPDF(items), `${po.name}.pdf`, 'application/pdf');
+    });
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AF: SHOP PROFILE AUTO-FILL, STORAGE CLEANER & SUPPORT CENTER
+  // =========================================================================
+  if (p2p.screen === 'shop-profile') {
+    let prof = { name: '', owner: '', phone: '7500343487', gstin: '', upi: '', addr: '' };
+    try { prof = { ...prof, ...JSON.parse(localStorage.getItem('maha_shop_profile_v1') || '{}') }; } catch {}
+    let usedKb = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        usedKb += ((k?.length || 0) + (localStorage.getItem(k)?.length || 0)) * 2 / 1024;
+      }
+    } catch {}
+
+    root.innerHTML = `
+      <div class="p2p-top">
+        <button id="spfBack" class="p2p-iconbtn">←</button>
+        <div class="p2p-title">🏪 Shop Profile &amp; Support</div>
+      </div>
+      <div class="p2p-card" style="margin:0 8px 10px;">
+        <div style="font-weight:800;font-size:14px;margin-bottom:8px;">Business / Shop Profile (Offline Auto-Save)</div>
+        <div style="display:grid;gap:7px;">
+          <input id="spfName" type="text" value="${(prof.name||'').replace(/"/g,'&quot;')}" placeholder="Shop / Office Name" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+          <input id="spfOwner" type="text" value="${(prof.owner||'').replace(/"/g,'&quot;')}" placeholder="Owner Name" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+          <input id="spfPhone" type="text" value="${(prof.phone||'').replace(/"/g,'&quot;')}" placeholder="Phone / WhatsApp Number" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+          <input id="spfGst" type="text" value="${(prof.gstin||'').replace(/"/g,'&quot;')}" placeholder="GSTIN (optional)" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+          <input id="spfUpi" type="text" value="${(prof.upi||'').replace(/"/g,'&quot;')}" placeholder="UPI ID (e.g. name@upi)" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+          <input id="spfAddr" type="text" value="${(prof.addr||'').replace(/"/g,'&quot;')}" placeholder="Shop Address / City" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+          <button id="spfSave" class="p2p-btn primary">💾 Save Shop Profile</button>
+          <div id="spfMsg" style="font-size:12px;font-weight:700;color:#16a34a;text-align:center;"></div>
+        </div>
+      </div>
+
+      <div class="p2p-card" style="margin:0 8px 10px;">
+        <div style="font-weight:800;font-size:14px;margin-bottom:6px;">🧹 Offline Storage &amp; Cache Cleaner</div>
+        <div style="font-size:12.5px;color:#475569;margin-bottom:8px;">Local app cache used: <b>${usedKb.toFixed(1)} KB</b></div>
+        <button id="spfCleanCache" class="p2p-btn" style="width:100%;background:#fef3c7;color:#92400e;">🧹 Clear Recent History &amp; Temp Cache</button>
+      </div>
+
+      <div class="p2p-card" style="margin:0 8px 16px;">
+        <div style="font-weight:800;font-size:14px;margin-bottom:8px;">📞 Support, Feedback &amp; Updates</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <a href="tel:7500343487" class="p2p-btn" style="text-decoration:none;background:#dcfce7;color:#166534;">📞 Call Support</a>
+          <a href="mailto:ankitbhartiya143@gmail.com?subject=MahaOffice%20PRO%2B%20Feedback" class="p2p-btn" style="text-decoration:none;background:#dbeafe;color:#1d4ed8;">✉️ Email / Bug</a>
+        </div>
+        <div style="font-size:11.5px;color:#64748b;margin-top:8px;text-align:center;">MahaOffice PRO+ • 100% Offline • Developer: MahaIndustries (Pro Ankit Sharma)</div>
+      </div>
+    `;
+
+    document.getElementById('spfBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('spfSave')?.addEventListener('click', () => {
+      const next = {
+        name: document.getElementById('spfName')?.value || '',
+        owner: document.getElementById('spfOwner')?.value || '',
+        phone: document.getElementById('spfPhone')?.value || '',
+        gstin: document.getElementById('spfGst')?.value || '',
+        upi: document.getElementById('spfUpi')?.value || '',
+        addr: document.getElementById('spfAddr')?.value || ''
+      };
+      try { localStorage.setItem('maha_shop_profile_v1', JSON.stringify(next)); } catch {}
+      const msg = document.getElementById('spfMsg'); if (msg) msg.textContent = '✅ Shop Profile saved offline!';
+    });
+    document.getElementById('spfCleanCache')?.addEventListener('click', () => {
+      try { localStorage.removeItem('maha_recent_v1'); } catch {}
+      renderPhotoToPdf(root);
     });
     return;
   }
