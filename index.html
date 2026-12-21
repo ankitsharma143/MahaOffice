@@ -5243,6 +5243,16 @@ function renderDashboard(root) {
     { id: 'f-app-tpl', name: 'Applications', cat: 'Office & Write', icon: '📑', bg: '#fef3c7', badge: 'TPL', open: { mod: 'photo-to-pdf', p2p: 'app-templates' }, kw: 'application leave chhutti bank kyc police complaint affidavit notice template hindi english' },
     { id: 'f-frame-fit', name: 'Photo Frame Fit', cat: 'Photo & Edit', icon: '🖼️', bg: '#fce7f3', badge: 'FIT', open: { mod: 'photo-to-pdf', p2p: 'frame-fit' }, kw: 'frame fit no crop whatsapp status reel 9:16 16:9 1:1 4x6 5x7 a4 dp' },
     { id: 'f-land-unit', name: 'Bigha/Gaj Calc', cat: 'Shop & Utils', icon: '🌾', bg: '#e0e7ff', badge: 'LAND', open: { mod: 'photo-to-pdf', p2p: 'land-unit' }, kw: 'bigha biswa gaj acre hectare sq ft land plot khet area converter up india' },
+    { id: 'f-masked-aadhaar', name: 'Masked Aadhaar', cat: 'Scan & ID', icon: '🛡️', bg: '#fee2e2', badge: 'SAFE', open: { mod: 'photo-to-pdf', p2p: 'masked-aadhaar' }, kw: 'masked aadhaar redact blur black out hide number pan bank safe kyc privacy' },
+    { id: 'f-sarkari-photo', name: 'Sarkari Form Photo', cat: 'Scan & ID', icon: '🇮🇳', bg: '#fef3c7', badge: 'EXAM', open: { mod: 'photo-to-pdf', p2p: 'sarkari-photo' }, kw: 'ssc railway up police upsc exam photo name date strip signature join kb resize' },
+    { id: 'f-kyc-stamp', name: 'KYC Watermark', cat: 'PDF Studio', icon: '🔒', bg: '#ede9fe', badge: 'KYC', open: { mod: 'photo-to-pdf', p2p: 'kyc-stamp' }, kw: 'kyc watermark diagonal stamp self attested bank sim card anti misuse pdf' },
+    { id: 'f-multi-up-tile', name: 'Grid & Poster Tile', cat: 'PDF Studio', icon: '🧱', bg: '#dbeafe', badge: 'PRINT', open: { mod: 'photo-to-pdf', p2p: 'multi-up-tile' }, kw: 'multi up print 2 4 6 9 grid poster tile 2x2 3x3 a4 cut lines split print' },
+    { id: 'f-bulk-bg-zip', name: 'Batch BG → ZIP', cat: 'Photo & Edit', icon: '🪄', bg: '#dcfce7', badge: 'ZIP', open: { mod: 'photo-to-pdf', p2p: 'bulk-bg-zip' }, kw: 'batch bulk background remover transparent png zip fast remove bg logo' },
+    { id: 'f-bulk-cert', name: 'Bulk Certificate', cat: 'Office & Write', icon: '🎓', bg: '#fef9c3', badge: 'CSV', open: { mod: 'photo-to-pdf', p2p: 'bulk-cert' }, kw: 'bulk certificate id card csv mail merge students staff award pdf template' },
+    { id: 'f-gst-invoice', name: 'GST Bill & Thermal', cat: 'Shop & Utils', icon: '🧾', bg: '#ccfbf1', badge: 'BILL', open: { mod: 'photo-to-pdf', p2p: 'gst-invoice' }, kw: 'gst invoice bill receipt thermal 58mm 80mm a4 cgst sgst igst shop billing' },
+    { id: 'f-upi-qr', name: 'UPI QR Standee', cat: 'Shop & Utils', icon: '📲', bg: '#e0f2fe', badge: 'UPI', open: { mod: 'photo-to-pdf', p2p: 'upi-qr' }, kw: 'upi payment qr code standee poster phonepe gpay paytm shop printable offline' },
+    { id: 'f-khata-book', name: 'Khata / Udhar Book', cat: 'Shop & Utils', icon: '📒', bg: '#fce7f3', badge: 'LEDGER', open: { mod: 'photo-to-pdf', p2p: 'khata-book' }, kw: 'khata udhar book ledger customer balance whatsapp reminder credit debit' },
+    { id: 'f-backup-restore', name: 'Backup & Restore', cat: 'Shop & Utils', icon: '💾', bg: '#e2e8f0', badge: 'SYNC', open: { mod: 'photo-to-pdf', p2p: 'backup-restore' }, kw: 'backup restore export import json shop khata gst bills settings data safe' },
     { id: 'f-settings', name: 'Settings & Theme', cat: 'Shop & Utils', icon: '⚙️', bg: '#f1f5f9', badge: 'APP', open: { mod: 'utils-hub', hub: 'utils', sub: 'settings' }, kw: 'settings dark mode theme pin lock language' }
   ];
 
@@ -6290,7 +6300,7 @@ function renderPhotoToPdf(root) {
       if (t === 'img2pdf') { p2p.scanMode = 'docs'; document.getElementById('p2pQuickFileInp')?.click(); }
       else if (t === 'smart-scan') { p2p.scanMode = 'docs'; p2p.screen = 'scan'; renderPhotoToPdf(root); }
       else if (t === 'scan-id') { p2p.scanMode = 'idcard'; p2p.pages = []; p2p.captureStage = 'front'; p2p.screen = 'id-intro'; renderPhotoToPdf(root); }
-      else if (['sig-extract','qr-tool','ocr-scan','backup-zip','exam-merger','pvc-sheet','biodata-maker','voice-pdf','pdf-mgr','privacy-scrub','bill-tracker','gst-invoice','upi-poster','pdf-form-fill','bulk-cert','px-resizer','exam-paper','doc-vault','visiting-card','receipt-maker','photo-stamp','pdf-booklet','vector-cad','photo-text-edit','pdf-photo-resizer','doc-cleaner','sign-pad','bulk-proc','pdf-organizer','shop-profile','id-smart-join','emi-gst-slip','ats-resume','app-templates','frame-fit','land-unit'].includes(t)) {
+      else if (['sig-extract','qr-tool','ocr-scan','backup-zip','exam-merger','pvc-sheet','biodata-maker','voice-pdf','pdf-mgr','privacy-scrub','bill-tracker','gst-invoice','upi-poster','pdf-form-fill','bulk-cert','px-resizer','exam-paper','doc-vault','visiting-card','receipt-maker','photo-stamp','pdf-booklet','vector-cad','photo-text-edit','pdf-photo-resizer','doc-cleaner','sign-pad','bulk-proc','pdf-organizer','shop-profile','id-smart-join','emi-gst-slip','ats-resume','app-templates','frame-fit','land-unit','masked-aadhaar','sarkari-photo','kyc-stamp','multi-up-tile','bulk-bg-zip','bulk-cert','gst-invoice','upi-qr','khata-book','backup-restore'].includes(t)) {
         p2p.convTool = t; p2p.screen = t; renderPhotoToPdf(root);
       } else if (t === 'doodle' || t === 'add-text' || t === 'compress') {
         if (!p2p.pages.length) { p2p.scanMode = 'docs'; document.getElementById('p2pQuickFileInp')?.click(); }
@@ -10016,6 +10026,1022 @@ Q4. Explain the structure of an atom.</textarea>
     root.querySelectorAll('.ff-r').forEach(b => b.addEventListener('click', () => { ff.ratio = b.dataset.r; renderPhotoToPdf(root); }));
     document.getElementById('ffBg')?.addEventListener('input', e => { ff.bg = e.target.value; drawFF(); });
     document.getElementById('ffDl')?.addEventListener('click', () => downloadBytes(dataUrlToUint8(makeCv().toDataURL('image/jpeg', 0.94)), `${ff.name}-${ff.ratio.replace(':','x')}.jpg`, 'image/jpeg'));
+    return;
+  }
+
+
+  // =========================================================================
+  // SHARED OFFLINE HELPERS: PURE-JS ZIP BUILDER, FAST INT32 BG REMOVER, QR
+  // =========================================================================
+  function mahaBuildZip(entries) {
+    // entries: [{ name: 'a.png', data: Uint8Array }]  (Store method 0, valid CRC32)
+    const crcTable = mahaBuildZip._t || (mahaBuildZip._t = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })());
+    const crc32 = (u8) => {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < u8.length; i++) c = crcTable[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    };
+    const enc = new TextEncoder();
+    const locals = [];
+    const centrals = [];
+    let offset = 0;
+    for (const e of entries) {
+      const nameB = enc.encode(e.name);
+      const data = e.data instanceof Uint8Array ? e.data : new Uint8Array(e.data);
+      const crc = crc32(data);
+      const lh = new Uint8Array(30 + nameB.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(8, 0, true); // store
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameB.length, true);
+      lh.set(nameB, 30);
+      locals.push(lh, data);
+
+      const ch = new Uint8Array(46 + nameB.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameB.length, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameB, 46);
+      centrals.push(ch);
+      offset += lh.length + data.length;
+    }
+    const cdSize = centrals.reduce((s, a) => s + a.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    const total = offset + cdSize + 22;
+    const out = new Uint8Array(total);
+    let p = 0;
+    for (const a of locals) { out.set(a, p); p += a.length; }
+    for (const a of centrals) { out.set(a, p); p += a.length; }
+    out.set(eocd, p);
+    return out;
+  }
+
+  function mahaFastFloodBgRemove(imgEl, tol = 38, maxDim = 1024) {
+    let w = imgEl.naturalWidth || imgEl.width, h = imgEl.naturalHeight || imgEl.height;
+    if (Math.max(w, h) > maxDim) {
+      const s = maxDim / Math.max(w, h);
+      w = Math.round(w * s); h = Math.round(h * s);
+    }
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(imgEl, 0, 0, w, h);
+    const im = ctx.getImageData(0, 0, w, h), d = im.data;
+    const total = w * h;
+    const visited = new Uint8Array(total);
+    const stack = new Int32Array(total);
+    let sp = 0;
+    const sr = d[0], sg = d[1], sb = d[2];
+    const tol2 = tol * tol * 3;
+    const tryPush = (idx) => {
+      if (idx < 0 || idx >= total || visited[idx]) return;
+      const o = idx * 4;
+      const dr = d[o] - sr, dg = d[o + 1] - sg, db = d[o + 2] - sb;
+      if (dr * dr + dg * dg + db * db <= tol2) {
+        visited[idx] = 1;
+        stack[sp++] = idx;
+      }
+    };
+    for (let x = 0; x < w; x++) { tryPush(x); tryPush((h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { tryPush(y * w); tryPush(y * w + (w - 1)); }
+    while (sp > 0) {
+      const idx = stack[--sp];
+      d[idx * 4 + 3] = 0;
+      const x = idx % w;
+      if (x > 0) tryPush(idx - 1);
+      if (x < w - 1) tryPush(idx + 1);
+      if (idx >= w) tryPush(idx - w);
+      if (idx < total - w) tryPush(idx + w);
+    }
+    ctx.putImageData(im, 0, 0);
+    return c;
+  }
+
+  // Minimal Offline QR Code Matrix Generator (Byte mode, Version 1..10, ECC L) — Zero CDN
+  function mahaMakeQrMatrix(text) {
+    // Reuse existing qrcode helper if already present in app
+    if (typeof window.generateQrMatrix === 'function') return window.generateQrMatrix(text);
+    const data = new TextEncoder().encode(text);
+    // GF(256) tables
+    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+    let v = 1;
+    for (let i = 0; i < 255; i++) { EXP[i] = v; LOG[v] = i; v <<= 1; if (v & 256) v ^= 0x11d; }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+    const gMul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+    const rsGen = (deg) => {
+      let poly = [1];
+      for (let i = 0; i < deg; i++) {
+        const next = new Array(poly.length + 1).fill(0);
+        for (let j = 0; j < poly.length; j++) { next[j] ^= poly[j]; next[j + 1] ^= gMul(poly[j], EXP[i]); }
+        poly = next;
+      }
+      return poly;
+    };
+    const rsRem = (msg, deg) => {
+      const gen = rsGen(deg), res = new Uint8Array(msg.length + deg);
+      res.set(msg);
+      for (let i = 0; i < msg.length; i++) {
+        const c = res[i];
+        if (c !== 0) for (let j = 0; j < gen.length; j++) res[i + j] ^= gMul(gen[j], c);
+      }
+      return res.slice(msg.length);
+    };
+    // Version table (ECC L, single-block capacities for V1..V5, 2-block for V6+)
+    const SPECS = [
+      null,
+      { ver: 1, sz: 21, dc: 19, ec: 7, blocks: 1, align: [] },
+      { ver: 2, sz: 25, dc: 34, ec: 10, blocks: 1, align: [6, 18] },
+      { ver: 3, sz: 29, dc: 55, ec: 15, blocks: 1, align: [6, 22] },
+      { ver: 4, sz: 33, dc: 80, ec: 20, blocks: 1, align: [6, 26] },
+      { ver: 5, sz: 37, dc: 108, ec: 26, blocks: 1, align: [6, 30] },
+      { ver: 6, sz: 41, dc: 136, ec: 18, blocks: 2, align: [6, 34] },
+      { ver: 7, sz: 45, dc: 156, ec: 20, blocks: 2, align: [6, 22, 38] },
+      { ver: 8, sz: 49, dc: 194, ec: 24, blocks: 2, align: [6, 24, 42] },
+    ];
+    let spec = SPECS.find((s, i) => i > 0 && data.length + 2 <= s.dc);
+    if (!spec) spec = SPECS[8];
+    const sz = spec.sz;
+    // Build bitstream
+    const bits = [];
+    const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    pushBits(0b0100, 4); // Byte mode
+    pushBits(Math.min(data.length, spec.dc - 2), 8);
+    for (let i = 0; i < Math.min(data.length, spec.dc - 2); i++) pushBits(data[i], 8);
+    for (let i = 0; i < 4 && bits.length < spec.dc * 8; i++) bits.push(0);
+    while (bits.length % 8 !== 0) bits.push(0);
+    const bytes = new Uint8Array(spec.dc);
+    for (let i = 0; i < bits.length / 8; i++) {
+      let b = 0;
+      for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j];
+      bytes[i] = b;
+    }
+    const pads = [0xEC, 0x11];
+    for (let i = bits.length / 8, pi = 0; i < spec.dc; i++, pi++) bytes[i] = pads[pi & 1];
+    // Split blocks & compute ECC
+    const bLen = Math.floor(spec.dc / spec.blocks);
+    const dBlocks = [], eBlocks = [];
+    for (let b = 0; b < spec.blocks; b++) {
+      const slice = bytes.slice(b * bLen, (b + 1) * bLen);
+      dBlocks.push(slice);
+      eBlocks.push(rsRem(slice, spec.ec));
+    }
+    const finalBytes = [];
+    for (let i = 0; i < bLen; i++) for (let b = 0; b < spec.blocks; b++) finalBytes.push(dBlocks[b][i]);
+    for (let i = 0; i < spec.ec; i++) for (let b = 0; b < spec.blocks; b++) finalBytes.push(eBlocks[b][i]);
+
+    // Initialize matrix (-1 = empty)
+    const m = Array.from({ length: sz }, () => new Int8Array(sz).fill(-1));
+    const isFunc = Array.from({ length: sz }, () => new Uint8Array(sz));
+    const setF = (r, c, val) => { if (r >= 0 && c >= 0 && r < sz && c < sz) { m[r][c] = val; isFunc[r][c] = 1; } };
+    const drawFinder = (r0, c0) => {
+      for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+        const r = r0 + dr, c = c0 + dc;
+        if (r < 0 || c < 0 || r >= sz || c >= sz) continue;
+        const on = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+        setF(r, c, on ? 1 : 0);
+      }
+    };
+    drawFinder(0, 0); drawFinder(0, sz - 7); drawFinder(sz - 7, 0);
+    for (let i = 8; i < sz - 8; i++) { setF(6, i, i % 2 === 0 ? 1 : 0); setF(i, 6, i % 2 === 0 ? 1 : 0); }
+    for (const r of spec.align) for (const c of spec.align) {
+      if (isFunc[r][c]) continue;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+        setF(r + dr, c + dc, (Math.max(Math.abs(dr), Math.abs(dc)) === 2 || (dr === 0 && dc === 0)) ? 1 : 0);
+      }
+    }
+    setF(4 * spec.ver + 9, 8, 1);
+    // Reserve format info
+    for (let i = 0; i < 9; i++) { if (!isFunc[8][i]) setF(8, i, 0); if (!isFunc[i][8]) setF(i, 8, 0); }
+    for (let i = 0; i < 8; i++) { if (!isFunc[8][sz - 1 - i]) setF(8, sz - 1 - i, 0); if (!isFunc[sz - 1 - i][8]) setF(sz - 1 - i, 8, 0); }
+    // Reserve version info for V7+
+    if (spec.ver >= 7) {
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { setF(i, sz - 11 + j, 0); setF(sz - 11 + j, i, 0); }
+    }
+    // Place data bits (zigzag)
+    let bi = 0, bitI = 7, up = true;
+    for (let col = sz - 1; col >= 1; col -= 2) {
+      if (col === 6) col--;
+      for (let k = 0; k < sz; k++) {
+        const r = up ? sz - 1 - k : k;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = col - dx;
+          if (!isFunc[r][c]) {
+            let bit = 0;
+            if (bi < finalBytes.length) {
+              bit = (finalBytes[bi] >>> bitI) & 1;
+              if (--bitI < 0) { bitI = 7; bi++; }
+            }
+            // Mask pattern 0: (r + c) % 2 === 0
+            m[r][c] = bit ^ (((r + c) & 1) === 0 ? 1 : 0);
+          }
+        }
+      }
+      up = !up;
+    }
+    // Format bits for ECC L (01) + Mask 0 (000) -> 0x77C4 (precomputed BCH + XOR 0x5412)
+    const fmt = 0x77C4;
+    for (let i = 0; i < 15; i++) {
+      const bit = (fmt >>> i) & 1;
+      if (i < 6) m[8][i] = bit;
+      else if (i === 6) m[8][7] = bit;
+      else if (i === 7) m[8][8] = bit;
+      else if (i === 8) m[7][8] = bit;
+      else m[14 - i][8] = bit;
+
+      if (i < 8) m[sz - 1 - i][8] = bit;
+      else m[8][sz - 15 + i] = bit;
+    }
+    return m;
+  }
+
+  // =========================================================================
+  // SCREEN 1AM: MASKED AADHAAR / PRIVACY REDACT TOOL
+  // =========================================================================
+  if (p2p.screen === 'masked-aadhaar') {
+    let img = null;
+    let rects = []; // {x, y, w, h} normalized 0..1
+    let mode = 'black'; // 'black' or 'blur'
+    let dragStart = null;
+    root.innerHTML = `<div class="p2p-shell">
+      <div class="p2p-top">${p2pBackButton()}<div class="p2p-title">🛡️ Masked Aadhaar & Redact</div></div>
+      <div class="p2p-card" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:12px;color:#475569;">Aadhaar ke pehle 8 digits, PAN ya bank account ko permanently black-out ya blur karein (irreversible flatten export).</div>
+        <input id="maFile" type="file" accept="image/*" style="font-size:14px;" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="maModeBlack" class="p2p-btn primary" style="background:#0f172a;">⬛ Black-Out</button>
+          <button id="maModeBlur" class="p2p-btn">🌫️ Blur Box</button>
+          <button id="maAutoBtn" class="p2p-btn" style="background:#fef3c7;color:#92400e;">⚡ Auto-Mask Aadhaar Area</button>
+          <button id="maUndoBtn" class="p2p-btn">↩️ Undo</button>
+          <button id="maClearBtn" class="p2p-btn">🗑️ Clear</button>
+        </div>
+        <canvas id="maCanvas" style="width:100%;max-height:420px;border:2px dashed #cbd5e1;border-radius:10px;background:#f8fafc;touch-action:none;"></canvas>
+        <div id="maStatus" style="font-size:12px;color:#0f766e;font-weight:700;">Photo upload karein, phir number ke upar drag karke box banayein.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="maDlJpg" class="p2p-btn primary" style="background:#2563eb;">📸 Download Safe JPG</button>
+          <button id="maDlPdf" class="p2p-btn primary" style="background:#dc2626;">📄 Download Safe PDF</button>
+        </div>
+      </div>
+    </div>`;
+    const cv = document.getElementById('maCanvas'), ctx = cv.getContext('2d');
+    const st = document.getElementById('maStatus');
+    const redraw = () => {
+      if (!img) return;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      rects.forEach((r) => {
+        const x = r.x * cv.width, y = r.y * cv.height, w = r.w * cv.width, h = r.h * cv.height;
+        if (r.mode === 'blur') {
+          ctx.save();
+          ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+          ctx.filter = 'blur(12px)';
+          ctx.drawImage(img, 0, 0, cv.width, cv.height);
+          ctx.filter = 'none';
+          ctx.fillStyle = 'rgba(15,23,42,0.18)';
+          ctx.fillRect(x, y, w, h);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(x, y, w, h);
+        }
+      });
+    };
+    const getPt = (e) => {
+      const b = cv.getBoundingClientRect();
+      const cx = (e.touches ? e.touches[0].clientX : e.clientX);
+      const cy = (e.touches ? e.touches[0].clientY : e.clientY);
+      return { x: Math.max(0, Math.min(1, (cx - b.left) / b.width)), y: Math.max(0, Math.min(1, (cy - b.top) / b.height)) };
+    };
+    document.getElementById('maFile').addEventListener('change', (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          img = im; rects = [];
+          const maxW = 1400;
+          const sc = Math.min(1, maxW / im.naturalWidth);
+          cv.width = Math.round(im.naturalWidth * sc);
+          cv.height = Math.round(im.naturalHeight * sc);
+          redraw();
+          st.textContent = 'Ready! Ungli/mouse se drag karke number hide karein.';
+        };
+        im.src = r.result;
+      };
+      r.readAsDataURL(f);
+    });
+    const onDown = (e) => { if (!img) return; dragStart = getPt(e); e.preventDefault(); };
+    const onMove = (e) => {
+      if (!img || !dragStart) return;
+      const p = getPt(e); redraw();
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+      ctx.strokeRect(Math.min(dragStart.x, p.x) * cv.width, Math.min(dragStart.y, p.y) * cv.height, Math.abs(p.x - dragStart.x) * cv.width, Math.abs(p.y - dragStart.y) * cv.height);
+      ctx.setLineDash([]);
+      e.preventDefault();
+    };
+    const onUp = (e) => {
+      if (!img || !dragStart) return;
+      const b = cv.getBoundingClientRect();
+      const ct = e.changedTouches ? e.changedTouches[0] : e;
+      const p = { x: Math.max(0, Math.min(1, (ct.clientX - b.left) / b.width)), y: Math.max(0, Math.min(1, (ct.clientY - b.top) / b.height)) };
+      const rw = Math.abs(p.x - dragStart.x), rh = Math.abs(p.y - dragStart.y);
+      if (rw > 0.01 && rh > 0.01) rects.push({ x: Math.min(dragStart.x, p.x), y: Math.min(dragStart.y, p.y), w: rw, h: rh, mode });
+      dragStart = null; redraw();
+      st.textContent = `${rects.length} mask box applied.`;
+    };
+    cv.addEventListener('mousedown', onDown); cv.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+    cv.addEventListener('touchstart', onDown, { passive: false }); cv.addEventListener('touchmove', onMove, { passive: false }); cv.addEventListener('touchend', onUp);
+    document.getElementById('maModeBlack').onclick = () => { mode = 'black'; st.textContent = 'Mode: Black-Out'; };
+    document.getElementById('maModeBlur').onclick = () => { mode = 'blur'; st.textContent = 'Mode: Blur Box'; };
+    document.getElementById('maUndoBtn').onclick = () => { rects.pop(); redraw(); st.textContent = `${rects.length} mask box remaining.`; };
+    document.getElementById('maClearBtn').onclick = () => { rects = []; redraw(); st.textContent = 'Cleared all masks.'; };
+    document.getElementById('maAutoBtn').onclick = () => {
+      if (!img) return;
+      rects.push({ x: 0.25, y: 0.72, w: 0.34, h: 0.11, mode });
+      redraw();
+      st.textContent = 'Auto-mask placed (bottom-center). Adjust ya Undo karke perfect kar lein.';
+    };
+    document.getElementById('maDlJpg').onclick = () => {
+      if (!img) return (typeof showToast==='function'?showToast('Pehle document photo upload karein'):console.warn('Pehle document photo upload karein'));
+      redraw();
+      downloadBytes(dataUrlToUint8(cv.toDataURL('image/jpeg', 0.93)), 'MahaOffice-Masked-ID.jpg', 'image/jpeg');
+    };
+    document.getElementById('maDlPdf').onclick = () => {
+      if (!img) return (typeof showToast==='function'?showToast('Pehle document photo upload karein'):console.warn('Pehle document photo upload karein'));
+      redraw();
+      const bytes = buildImagesToPDF([{ width: cv.width, height: cv.height, jpegBytes: dataUrlToUint8(cv.toDataURL('image/jpeg', 0.93)) }], 'A4');
+      downloadBytes(bytes, 'MahaOffice-Masked-ID.pdf', 'application/pdf');
+    };
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AN: SARKARI FORM PHOTO (SSC / RAILWAY / UP POLICE / UPSC)
+  // =========================================================================
+  if (p2p.screen === 'sarkari-photo') {
+    const PRESETS = {
+      ssc: { label: 'SSC / CGL / CHSL (3.5×4.5 cm)', w: 413, h: 531, maxKb: 48 },
+      railway: { label: 'Railway RRB (35×45 mm)', w: 413, h: 531, maxKb: 50 },
+      uppolice: { label: 'UP Police / State (3.5×4.5 cm)', w: 413, h: 531, maxKb: 48 },
+      upsc: { label: 'UPSC / Passport (35×45 mm)', w: 413, h: 531, maxKb: 95 },
+    };
+    let photoImg = null, sigImg = null;
+    const today = new Date().toLocaleDateString('en-GB').replace(/\//g, '-');
+    root.innerHTML = `<div class="p2p-shell">
+      <div class="p2p-top">${p2pBackButton()}<div class="p2p-title">🇮🇳 Sarkari Form Photo Studio</div></div>
+      <div class="p2p-card" style="display:flex;flex-direction:column;gap:10px;">
+        <select id="sfPreset" style="padding:10px;border-radius:8px;border:1px solid #cbd5e1;font-size:15px;">
+          ${Object.entries(PRESETS).map(([k, v]) => `<option value="${k}">${v.label} — Max ${v.maxKb} KB</option>`).join('')}
+        </select>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input id="sfName" type="text" placeholder="CANDIDATE NAME" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;" />
+          <input id="sfDate" type="text" value="DOP: ${today}" placeholder="DOP: DD-MM-YYYY" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;" />
+        </div>
+        <label style="font-size:12px;font-weight:700;">1. Passport Photo Upload:</label>
+        <input id="sfPhoto" type="file" accept="image/*" />
+        <label style="font-size:12px;font-weight:700;">2. Signature Upload (Optional — Join karne ke liye):</label>
+        <input id="sfSig" type="file" accept="image/*" />
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px;"><input id="sfShowStrip" type="checkbox" checked /> Bottom Name + Date white strip lagayein</label>
+        <canvas id="sfCanvas" width="413" height="531" style="width:220px;max-width:100%;margin:0 auto;border:1px solid #cbd5e1;border-radius:8px;background:#fff;"></canvas>
+        <div id="sfInfo" style="text-align:center;font-size:12px;color:#0f766e;font-weight:700;">Upload photo to generate exact exam JPG.</div>
+        <button id="sfDl" class="p2p-btn primary" style="background:#dc2626;padding:12px;">📥 Download Exact-KB Form JPG</button>
+      </div>
+    </div>`;
+    const cv = document.getElementById('sfCanvas'), ctx = cv.getContext('2d');
+    const render = () => {
+      const p = PRESETS[document.getElementById('sfPreset').value] || PRESETS.ssc;
+      const stripOn = document.getElementById('sfShowStrip').checked;
+      const extraSig = sigImg ? 115 : 0;
+      cv.width = p.w; cv.height = p.h + extraSig;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
+      const stripH = stripOn ? 78 : 0;
+      const imgAreaH = p.h - stripH;
+      if (photoImg) {
+        const ir = photoImg.naturalWidth / photoImg.naturalHeight;
+        const tr = cv.width / imgAreaH;
+        let sx = 0, sy = 0, sw = photoImg.naturalWidth, sh = photoImg.naturalHeight;
+        if (ir > tr) { sw = sh * tr; sx = (photoImg.naturalWidth - sw) / 2; }
+        else { sh = sw / tr; sy = (photoImg.naturalHeight - sh) * 0.2; }
+        ctx.drawImage(photoImg, sx, sy, sw, sh, 0, 0, cv.width, imgAreaH);
+      } else {
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 0, cv.width, imgAreaH);
+        ctx.fillStyle = '#475569'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Photo Preview', cv.width / 2, imgAreaH / 2);
+      }
+      if (stripOn) {
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, imgAreaH, cv.width, stripH);
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.strokeRect(1, imgAreaH, cv.width - 2, stripH - 1);
+        const nm = (document.getElementById('sfName').value || 'YOUR NAME').toUpperCase();
+        const dt = (document.getElementById('sfDate').value || '').toUpperCase();
+        ctx.fillStyle = '#000000'; ctx.textAlign = 'center';
+        ctx.font = 'bold 23px sans-serif'; ctx.fillText(nm.slice(0, 26), cv.width / 2, imgAreaH + 31);
+        ctx.font = 'bold 19px sans-serif'; ctx.fillText(dt.slice(0, 28), cv.width / 2, imgAreaH + 60);
+      }
+      if (sigImg) {
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, p.h, cv.width, extraSig);
+        ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(4, p.h + 4, cv.width - 8, extraSig - 8);
+        const sr = sigImg.naturalWidth / sigImg.naturalHeight;
+        let dw = cv.width - 24, dh = dw / sr;
+        if (dh > extraSig - 18) { dh = extraSig - 18; dw = dh * sr; }
+        ctx.drawImage(sigImg, (cv.width - dw) / 2, p.h + (extraSig - dh) / 2, dw, dh);
+      }
+    };
+    const loadImg = (input, cb) => {
+      input.addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { cb(im); render(); }; im.src = r.result; }; r.readAsDataURL(f);
+      });
+    };
+    loadImg(document.getElementById('sfPhoto'), (im) => photoImg = im);
+    loadImg(document.getElementById('sfSig'), (im) => sigImg = im);
+    ['sfPreset', 'sfName', 'sfDate', 'sfShowStrip'].forEach(id => document.getElementById(id).addEventListener('input', render));
+    render();
+    document.getElementById('sfDl').onclick = () => {
+      if (!photoImg) return (typeof showToast==='function'?showToast('Pehle passport photo upload karein'):console.warn('Pehle passport photo upload karein'));
+      render();
+      const p = PRESETS[document.getElementById('sfPreset').value] || PRESETS.ssc;
+      const targetBytes = p.maxKb * 1024;
+      let q = 0.94, bytes = dataUrlToUint8(cv.toDataURL('image/jpeg', q));
+      for (let i = 0; i < 10 && bytes.length > targetBytes && q > 0.3; i++) {
+        q -= 0.06;
+        bytes = dataUrlToUint8(cv.toDataURL('image/jpeg', q));
+      }
+      document.getElementById('sfInfo').textContent = `Exported ${(bytes.length / 1024).toFixed(1)} KB (Target ≤ ${p.maxKb} KB)`;
+      downloadBytes(bytes, `MahaOffice-Sarkari-${document.getElementById('sfPreset').value}.jpg`, 'image/jpeg');
+    };
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AO: KYC WATERMARK & ANTI-MISUSE DIAGONAL STAMP
+  // =========================================================================
+  if (p2p.screen === 'kyc-stamp') {
+    let img = null;
+    const today = new Date().toLocaleDateString('en-GB');
+    root.innerHTML = `<div class="p2p-shell">
+      <div class="p2p-top">${p2pBackButton()}<div class="p2p-title">🔒 KYC Watermark Stamp</div></div>
+      <div class="p2p-card" style="display:flex;flex-direction:column;gap:10px;">
+        <input id="ksFile" type="file" accept="image/*" />
+        <input id="ksText" type="text" value="FOR BANK KYC ONLY — ${today}" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;" />
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="p2p-btn ksPre" data-t="FOR BANK KYC ONLY — ${today}">Bank KYC</button>
+          <button class="p2p-btn ksPre" data-t="FOR SIM CARD ONLY — ${today}">SIM Card</button>
+          <button class="p2p-btn ksPre" data-t="SELF ATTESTED — ${today}">Self Attested</button>
+          <button class="p2p-btn ksPre" data-t="FOR ADDRESS PROOF ONLY — ${today}">Address Proof</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px;">
+          <label>Opacity <input id="ksOp" type="range" min="10" max="80" value="32" style="width:100%;" /></label>
+          <label>Size <input id="ksSz" type="range" min="16" max="72" value="34" style="width:100%;" /></label>
+          <label>Color <input id="ksCol" type="color" value="#b91c1c" style="width:100%;height:30px;" /></label>
+        </div>
+        <canvas id="ksCanvas" style="width:100%;max-height:420px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;"></canvas>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="ksDlJpg" class="p2p-btn primary" style="background:#2563eb;">📸 Download JPG</button>
+          <button id="ksDlPdf" class="p2p-btn primary" style="background:#dc2626;">📄 Download PDF</button>
+        </div>
+      </div>
+    </div>`;
+    const cv = document.getElementById('ksCanvas'), ctx = cv.getContext('2d');
+    const draw = () => {
+      if (!img) return;
+      const sc = Math.min(1, 1400 / img.naturalWidth);
+      cv.width = Math.round(img.naturalWidth * sc);
+      cv.height = Math.round(img.naturalHeight * sc);
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      const txt = document.getElementById('ksText').value || 'FOR KYC ONLY';
+      const op = Number(document.getElementById('ksOp').value) / 100;
+      const sz = Math.round(Number(document.getElementById('ksSz').value) * (cv.width / 900));
+      ctx.save();
+      ctx.globalAlpha = op;
+      ctx.fillStyle = document.getElementById('ksCol').value;
+      ctx.font = `bold ${Math.max(14, sz)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.translate(cv.width / 2, cv.height / 2);
+      ctx.rotate(-Math.PI / 5);
+      const stepY = Math.max(90, sz * 4.2);
+      const stepX = Math.max(320, ctx.measureText(txt).width + 90);
+      for (let y = -cv.height; y <= cv.height; y += stepY) {
+        for (let x = -cv.width; x <= cv.width; x += stepX) {
+          ctx.fillText(txt, x, y);
+        }
+      }
+      ctx.restore();
+    };
+    document.getElementById('ksFile').addEventListener('change', (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { img = im; draw(); }; im.src = r.result; }; r.readAsDataURL(f);
+    });
+    ['ksText', 'ksOp', 'ksSz', 'ksCol'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+    document.querySelectorAll('.ksPre').forEach(b => b.addEventListener('click', () => { document.getElementById('ksText').value = b.dataset.t; draw(); }));
+    document.getElementById('ksDlJpg').onclick = () => { if (!img) return (typeof showToast==='function'?showToast('Photo upload karein'):console.warn('Photo upload karein')); draw(); downloadBytes(dataUrlToUint8(cv.toDataURL('image/jpeg', 0.92)), 'MahaOffice-KYC-Stamped.jpg', 'image/jpeg'); };
+    document.getElementById('ksDlPdf').onclick = () => { if (!img) return (typeof showToast==='function'?showToast('Photo upload karein'):console.warn('Photo upload karein')); draw(); downloadBytes(buildImagesToPDF([{ width: cv.width, height: cv.height, jpegBytes: dataUrlToUint8(cv.toDataURL('image/jpeg', 0.92)) }], 'A4'), 'MahaOffice-KYC-Stamped.pdf', 'application/pdf'); };
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AP: MULTI-UP PRINT GRID (2/4/6/9) & POSTER TILING (2x2 / 3x3)
+  // =========================================================================
+  if (p2p.screen === 'multi-up-tile') {
+    let img = null;
+    root.innerHTML = `<div class="p2p-shell">
+      <div class="p2p-top">${p2pBackButton()}<div class="p2p-title">🧱 Print Grid & Poster Tiling</div></div>
+      <div class="p2p-card" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:12px;color:#475569;">1 A4 page par 2/4/6/9 copies print karein, ya 1 bade poster ko 4/9 A4 sheets me split karke wall poster print karein.</div>
+        <input id="mtFile" type="file" accept="image/*" />
+        <select id="mtMode" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;">
+          <option value="grid-2">Multi-Up Grid: 2 Copies on 1 A4 (1×2)</option>
+          <option value="grid-4" selected>Multi-Up Grid: 4 Copies on 1 A4 (2×2)</option>
+          <option value="grid-6">Multi-Up Grid: 6 Copies on 1 A4 (2×3)</option>
+          <option value="grid-9">Multi-Up Grid: 9 Copies on 1 A4 (3×3)</option>
+          <option value="tile-2">Poster Tiling: Split into 4 A4 Sheets (2×2 Big Poster)</option>
+          <option value="tile-3">Poster Tiling: Split into 9 A4 Sheets (3×3 Mega Poster)</option>
+        </select>
+        <div id="mtStatus" style="font-size:12px;color:#0f766e;font-weight:700;">Image upload karein aur A4 PDF download karein.</div>
+        <button id="mtDl" class="p2p-btn primary" style="background:#dc2626;padding:12px;">📄 Generate Print-Ready A4 PDF</button>
+      </div>
+    </div>`;
+    document.getElementById('mtFile').addEventListener('change', (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { img = im; document.getElementById('mtStatus').textContent = `Loaded ${im.naturalWidth}×${im.naturalHeight}px. Ready to export!`; }; im.src = r.result; }; r.readAsDataURL(f);
+    });
+    document.getElementById('mtDl').onclick = () => {
+      if (!img) return (typeof showToast==='function'?showToast('Pehle image upload karein'):console.warn('Pehle image upload karein'));
+      const mode = document.getElementById('mtMode').value;
+      const A4W = 1240, A4H = 1754, mg = 40;
+      const pages = [];
+      if (mode.startsWith('grid-')) {
+        const map = { 'grid-2': [1, 2], 'grid-4': [2, 2], 'grid-6': [2, 3], 'grid-9': [3, 3] };
+        const [cols, rows] = map[mode];
+        const c = document.createElement('canvas'); c.width = A4W; c.height = A4H;
+        const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, A4W, A4H);
+        const cw = (A4W - mg * (cols + 1)) / cols, ch = (A4H - mg * (rows + 1)) / rows;
+        for (let r = 0; r < rows; r++) for (let col = 0; col < cols; col++) {
+          const x = mg + col * (cw + mg), y = mg + r * (ch + mg);
+          const ir = img.naturalWidth / img.naturalHeight, tr = cw / ch;
+          let dw = cw, dh = cw / ir; if (dh > ch) { dh = ch; dw = ch * ir; }
+          ctx.drawImage(img, x + (cw - dw) / 2, y + (ch - dh) / 2, dw, dh);
+          ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([6, 4]); ctx.strokeRect(x, y, cw, ch); ctx.setLineDash([]);
+        }
+        pages.push({ width: A4W, height: A4H, jpegBytes: dataUrlToUint8(c.toDataURL('image/jpeg', 0.92)) });
+      } else {
+        const n = mode === 'tile-3' ? 3 : 2;
+        const sw = img.naturalWidth / n, sh = img.naturalHeight / n;
+        for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
+          const c = document.createElement('canvas'); c.width = A4W; c.height = A4H;
+          const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, A4W, A4H);
+          ctx.drawImage(img, col * sw, r * sh, sw, sh, mg, mg, A4W - 2 * mg, A4H - 2 * mg - 30);
+          ctx.fillStyle = '#475569'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(`Tile Row ${r + 1}, Col ${col + 1} (of ${n}×${n})`, A4W / 2, A4H - 20);
+          ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(mg, mg, A4W - 2 * mg, A4H - 2 * mg - 30);
+          pages.push({ width: A4W, height: A4H, jpegBytes: dataUrlToUint8(c.toDataURL('image/jpeg', 0.90)) });
+        }
+      }
+      downloadBytes(buildImagesToPDF(pages, 'A4'), `MahaOffice-${mode}.pdf`, 'application/pdf');
+    };
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AQ: BATCH AUTO BG REMOVER -> REAL .ZIP (FAST INT32ARRAY)
+  // =========================================================================
+  if (p2p.screen === 'bulk-bg-zip') {
+    let files = [];
+    root.innerHTML = `<div class="p2p-shell">
+      <div class="p2p-top">${p2pBackButton()}<div class="p2p-title">🪄 Batch BG Remover → ZIP</div></div>
+      <div class="p2p-card" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:12px;color:#475569;">2 se 15 logos ya product photos ka background ek saath fast hata kar transparent PNGs ko 1 <b>.ZIP</b> file me download karein (100% offline!).</div>
+        <input id="bbFiles" type="file" accept="image/*" multiple />
+        <label style="font-size:13px;">Tolerance: <b id="bbTolV">38</b> <input id="bbTol" type="range" min="10" max="100" value="38" style="width:100%;" /></label>
+        <div id="bbStatus" style="font-size:12px;color:#0f766e;font-weight:700;">Select multiple images.</div>
+        <div id="bbGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;"></div>
+        <button id="bbRun" class="p2p-btn primary" style="background:#16a34a;padding:12px;">⚡ Remove All BG & Download .ZIP</button>
+      </div>
+    </div>`;
+    document.getElementById('bbTol').addEventListener('input', (e) => { document.getElementById('bbTolV').textContent = e.target.value; });
+    document.getElementById('bbFiles').addEventListener('change', (e) => {
+      files = Array.from(e.target.files || []).slice(0, 15);
+      document.getElementById('bbStatus').textContent = `${files.length} image(s) selected.`;
+    });
+    document.getElementById('bbRun').onclick = async () => {
+      if (!files.length) return (typeof showToast==='function'?showToast('Kam se kam 1 image select karein'):console.warn('Kam se kam 1 image select karein'));
+      const tol = Number(document.getElementById('bbTol').value);
+      const grid = document.getElementById('bbGrid'); grid.innerHTML = '';
+      const zipEntries = [];
+      const t0 = performance.now();
+      for (let i = 0; i < files.length; i++) {
+        document.getElementById('bbStatus').textContent = `Processing ${i + 1}/${files.length}...`;
+        await new Promise(r => setTimeout(r, 0)); // yield so UI never freezes
+        const dataUrl = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(files[i]); });
+        const img = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.src = dataUrl; });
+        const outCanvas = mahaFastFloodBgRemove(img, tol, 1024);
+        const pngUrl = outCanvas.toDataURL('image/png');
+        zipEntries.push({ name: `nobg_${i + 1}_${(files[i].name || 'img').replace(/\.[^.]+$/, '')}.png`, data: dataUrlToUint8(pngUrl) });
+        const thumb = document.createElement('img');
+        thumb.src = pngUrl;
+        thumb.style.cssText = 'width:100%;height:88px;object-fit:contain;border-radius:8px;border:1px solid #cbd5e1;background:repeating-conic-gradient(#e2e8f0 0% 25%, #fff 0% 50%) 50%/12px 12px;';
+        grid.appendChild(thumb);
+      }
+      const zipBytes = mahaBuildZip(zipEntries);
+      const ms = (performance.now() - t0).toFixed(0);
+      document.getElementById('bbStatus').textContent = `Done! ${zipEntries.length} PNGs zipped in ${ms} ms (${(zipBytes.length / 1024).toFixed(1)} KB).`;
+      downloadBytes(zipBytes, 'MahaOffice-NoBG-Pack.zip', 'application/zip');
+    };
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AR: BULK CERTIFICATE / ID CARD MAIL MERGE (CSV -> PDF)
+  // =========================================================================
+  if (p2p.screen === 'bulk-cert') {
+    let shop = {};
+    try { shop = JSON.parse(localStorage.getItem('maha_shop_profile_v1') || '{}'); } catch {}
+    root.innerHTML = `<div class="p2p-shell">
+      <div class="p2p-top">${p2pBackButton()}<div class="p2p-title">🎓 Bulk Certificate Maker (CSV)</div></div>
+      <div class="p2p-card" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input id="bcOrg" type="text" value="${shop.name || 'MahaIndustries Academy'}" placeholder="Organization Name" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;" />
+          <select id="bcTpl" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;">
+            <option value="gold">Royal Gold Theme</option>
+            <option value="navy">Classic Navy Theme</option>
+            <option value="teal">Modern Teal Theme</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input id="bcTitle" type="text" value="CERTIFICATE OF COMPLETION" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;" />
+          <input id="bcSign" type="text" value="Authorized Signatory" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;" />
+        </div>
+        <label style="font-size:12px;font-weight:700;">Paste CSV Lines (Har line me: <code>Naam, Course/Role, Date</code>):</label>
+        <textarea id="bcCsv" rows="6" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;font-family:monospace;">Ankit Sharma, Tally Prime & GST, 21-12-2026
+Priya Verma, ADCA Computer Course, 21-12-2026
+Rahul Kumar, CCC Certification, 21-12-2026</textarea>
+        <button id="bcDl" class="p2p-btn primary" style="background:#b45309;padding:12px;">📄 Generate Multi-Page Certificate PDF</button>
+      </div>
+    </div>`;
+    document.getElementById('bcDl').onclick = () => {
+      const lines = document.getElementById('bcCsv').value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (!lines.length) return (typeof showToast==='function'?showToast('Kam se kam 1 naam dalein'):console.warn('Kam se kam 1 naam dalein'));
+      const org = document.getElementById('bcOrg').value || 'MahaIndustries';
+      const title = document.getElementById('bcTitle').value || 'CERTIFICATE';
+      const sign = document.getElementById('bcSign').value || 'Authorized Signatory';
+      const tpl = document.getElementById('bcTpl').value;
+      const colMap = { gold: ['#fefce8', '#92400e', '#b45309'], navy: ['#f8fafc', '#0f172a', '#1d4ed8'], teal: ['#f0fdfa', '#115e59', '#0d9488'] };
+      const [bg, dark, acc] = colMap[tpl] || colMap.gold;
+      const W = 1754, H = 1240; // Landscape A4
+      const pages = lines.map((line) => {
+        const [name = 'Student Name', course = 'Course Completion', dt = new Date().toLocaleDateString('en-GB')] = line.split(',').map(s => s.trim());
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = dark; ctx.lineWidth = 22; ctx.strokeRect(44, 44, W - 88, H - 88);
+        ctx.strokeStyle = acc; ctx.lineWidth = 6; ctx.strokeRect(72, 72, W - 144, H - 144);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = acc; ctx.font = 'bold 42px sans-serif'; ctx.fillText(org.toUpperCase(), W / 2, 230);
+        ctx.fillStyle = dark; ctx.font = 'bold 74px Georgia, serif'; ctx.fillText(title, W / 2, 370);
+        ctx.fillStyle = '#475569'; ctx.font = '34px Georgia, serif'; ctx.fillText('This certificate is proudly presented to', W / 2, 490);
+        ctx.fillStyle = dark; ctx.font = 'bold italic 88px Georgia, serif'; ctx.fillText(name, W / 2, 630);
+        ctx.strokeStyle = acc; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(W / 2 - 360, 665); ctx.lineTo(W / 2 + 360, 665); ctx.stroke();
+        ctx.fillStyle = '#334155'; ctx.font = '36px sans-serif'; ctx.fillText(`for successfully completing: ${course}`, W / 2, 760);
+        ctx.fillStyle = '#64748b'; ctx.font = 'bold 30px sans-serif';
+        ctx.textAlign = 'left'; ctx.fillText(`Date: ${dt}`, 180, 1020);
+        ctx.textAlign = 'right'; ctx.fillText(sign, W - 180, 1020);
+        ctx.beginPath(); ctx.moveTo(W - 480, 975); ctx.lineTo(W - 150, 975); ctx.stroke();
+        return { width: W, height: H, jpegBytes: dataUrlToUint8(c.toDataURL('image/jpeg', 0.90)) };
+      });
+      downloadBytes(buildImagesToPDF(pages, 'A4_L'), `MahaOffice-Certificates-${pages.length}.pdf`, 'application/pdf');
+    };
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AS: GST INVOICE & THERMAL RECEIPT MAKER (A4 + 58/80mm)
+  // =========================================================================
+  if (p2p.screen === 'gst-invoice') {
+    let shop = {};
+    try { shop = JSON.parse(localStorage.getItem('maha_shop_profile_v1') || '{}'); } catch {}
+    let savedBills = [];
+    try { savedBills = JSON.parse(localStorage.getItem('maha_gst_bills_v1') || '[]'); } catch {}
+    let invSeq = Number(localStorage.getItem('maha_gst_seq_v1') || '1');
+    let items = [{ name: 'Document Print / Service', qty: 1, rate: 100, gst: 18 }];
+    const renderItems = () => {
+      const box = document.getElementById('giItems'); if (!box) return;
+      box.innerHTML = items.map((it, i) => `
+        <div style="display:grid;grid-template-columns:2fr 0.7fr 1fr 0.8fr auto;gap:4px;margin-bottom:6px;align-items:center;">
+          <input data-i="${i}" data-k="name" value="${it.name}" placeholder="Item" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;" />
+          <input data-i="${i}" data-k="qty" type="number" value="${it.qty}" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;" />
+          <input data-i="${i}" data-k="rate" type="number" value="${it.rate}" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;" />
+          <input data-i="${i}" data-k="gst" type="number" value="${it.gst}" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;" />
+          <button data-del="${i}" class="p2p-btn" style="padding:6px 8px;background:#fee2e2;color:#b91c1c;">×</button>
+        </div>`).join('');
+      box.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+        const i = Number(inp.dataset.i), k = inp.dataset.k;
+        items[i][k] = k === 'name' ? inp.value : Number(inp.value || 0);
+        updateTotals();
+      }));
+      box.querySelectorAll('button[data-del]').forEach(b => b.addEventListener('click', () => {
+        items.splice(Number(b.dataset.del), 1); renderItems(); updateTotals();
+      }));
+    };
+    const calc = () => {
+      let sub = 0, tax = 0;
+      items.forEach(it => { const l = it.qty * it.rate; sub += l; tax += l * (it.gst / 100); });
+      return { sub, tax, grand: sub + tax };
+    };
+    const updateTotals = () => {
+      const { sub, tax, grand } = calc();
+      const el = document.getElementById('giTotal');
+      if (el) el.innerHTML = `Subtotal: <b>₹${sub.toFixed(2)}</b> &nbsp;|&nbsp; GST: <b>₹${tax.toFixed(2)}</b> (CGST ₹${(tax/2).toFixed(2)} + SGST ₹${(tax/2).toFixed(2)}) &nbsp;|&nbsp; <span style="color:#0f766e;font-size:15px;">Grand Total: <b>₹${grand.toFixed(2)}</b></span>`;
+    };
+    root.innerHTML = `<div class="p2p-shell">
+      <div class="p2p-top">${p2pBackButton()}<div class="p2p-title">🧾 GST Bill & Thermal Receipt</div></div>
+      <div class="p2p-card" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input id="giShop" value="${shop.name || 'MahaIndustries Shop'}" placeholder="Shop Name" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+          <input id="giGstin" value="${shop.gstin || ''}" placeholder="Shop GSTIN (Optional)" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+          <input id="giCust" placeholder="Customer Name" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+          <input id="giInv" value="INV-${String(invSeq).padStart(3, '0')}" placeholder="Invoice No." style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+        </div>
+        <div style="font-size:11px;color:#64748b;display:grid;grid-template-columns:2fr 0.7fr 1fr 0.8fr auto;gap:4px;">
+          <span>Item</span><span>Qty</span><span>Rate ₹</span><span>GST%</span><span></span>
+        </div>
+        <div id="giItems"></div>
+        <button id="giAdd" class="p2p-btn">+ Add Item</button>
+        <div id="giTotal" style="padding:10px;background:#f0fdfa;border-radius:8px;font-size:13px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="giA4" class="p2p-btn primary" style="background:#0f172a;padding:11px;">📄 Download A4 GST Invoice</button>
+          <button id="giTherm" class="p2p-btn primary" style="background:#0f766e;padding:11px;">🧾 Download 80mm Thermal Slip</button>
+        </div>
+        <div style="font-size:12px;color:#64748b;">Saved Bills: <b>${savedBills.length}</b> (auto-saved offline)</div>
+      </div>
+    </div>`;
+    renderItems(); updateTotals();
+    document.getElementById('giAdd').onclick = () => { items.push({ name: 'Item', qty: 1, rate: 50, gst: 18 }); renderItems(); updateTotals(); };
+    const saveAndBuild = (thermal) => {
+      const { sub, tax, grand } = calc();
+      const inv = document.getElementById('giInv').value || `INV-${invSeq}`;
+      const shopName = document.getElementById('giShop').value || 'Shop';
+      const gstin = document.getElementById('giGstin').value || '';
+      const cust = document.getElementById('giCust').value || 'Walk-in Customer';
+      const dt = new Date().toLocaleDateString('en-GB');
+      savedBills.unshift({ inv, cust, dt, grand, items: JSON.parse(JSON.stringify(items)) });
+      localStorage.setItem('maha_gst_bills_v1', JSON.stringify(savedBills.slice(0, 100)));
+      localStorage.setItem('maha_gst_seq_v1', String(++invSeq));
+      const c = document.createElement('canvas');
+      if (thermal) {
+        c.width = 576; c.height = Math.max(680, 380 + items.length * 56);
+        const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = '#000'; ctx.textAlign = 'center';
+        ctx.font = 'bold 28px monospace'; ctx.fillText(shopName.slice(0, 26), 288, 52);
+        if (gstin) { ctx.font = '18px monospace'; ctx.fillText('GSTIN: ' + gstin, 288, 82); }
+        ctx.font = '18px monospace'; ctx.fillText(`Inv: ${inv} | Date: ${dt}`, 288, 114);
+        ctx.fillText(`Customer: ${cust}`, 288, 142);
+        ctx.fillText('--------------------------------', 288, 168);
+        ctx.textAlign = 'left'; let y = 200;
+        items.forEach(it => {
+          const amt = it.qty * it.rate * (1 + it.gst / 100);
+          ctx.font = 'bold 18px monospace'; ctx.fillText(`${it.name.slice(0, 20)}`, 24, y);
+          ctx.font = '17px monospace'; ctx.fillText(`${it.qty} x ${it.rate} (+${it.gst}%)`, 24, y + 22);
+          ctx.textAlign = 'right'; ctx.fillText(`₹${amt.toFixed(2)}`, 552, y + 22); ctx.textAlign = 'left';
+          y += 54;
+        });
+        ctx.textAlign = 'center'; ctx.fillText('--------------------------------', 288, y + 8);
+        ctx.font = 'bold 26px monospace'; ctx.fillText(`TOTAL: ₹${grand.toFixed(2)}`, 288, y + 48);
+        ctx.font = '17px monospace'; ctx.fillText(`(CGST ₹${(tax/2).toFixed(2)} + SGST ₹${(tax/2).toFixed(2)})`, 288, y + 78);
+        ctx.fillText('Thank you! Visit Again.', 288, y + 120);
+        downloadBytes(buildImagesToPDF([{ width: c.width, height: c.height, jpegBytes: dataUrlToUint8(c.toDataURL('image/jpeg', 0.92)) }], 'A4'), `${inv}-Thermal-80mm.pdf`, 'application/pdf');
+      } else {
+        c.width = 1240; c.height = 1754;
+        const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, c.width, 190);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 46px sans-serif'; ctx.fillText(shopName, 60, 88);
+        ctx.font = '24px sans-serif'; ctx.fillText(gstin ? `GSTIN: ${gstin}` : 'TAX / RETAIL INVOICE', 60, 134);
+        ctx.textAlign = 'right'; ctx.font = 'bold 34px sans-serif'; ctx.fillText('INVOICE', 1180, 88);
+        ctx.font = '24px sans-serif'; ctx.fillText(`${inv}  |  ${dt}`, 1180, 134); ctx.textAlign = 'left';
+        ctx.fillStyle = '#1e293b'; ctx.font = 'bold 26px sans-serif'; ctx.fillText(`Bill To: ${cust}`, 60, 260);
+        let y = 330;
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(60, y - 34, 1120, 50);
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 22px sans-serif';
+        ctx.fillText('Item Description', 80, y); ctx.fillText('Qty', 640, y); ctx.fillText('Rate', 760, y); ctx.fillText('GST%', 900, y); ctx.fillText('Amount', 1040, y);
+        y += 52;
+        items.forEach(it => {
+          const amt = it.qty * it.rate * (1 + it.gst / 100);
+          ctx.fillStyle = '#334155'; ctx.font = '22px sans-serif';
+          ctx.fillText(it.name.slice(0, 34), 80, y); ctx.fillText(String(it.qty), 640, y); ctx.fillText(`₹${it.rate}`, 760, y); ctx.fillText(`${it.gst}%`, 900, y); ctx.fillText(`₹${amt.toFixed(2)}`, 1040, y);
+          ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(60, y + 18); ctx.lineTo(1180, y + 18); ctx.stroke();
+          y += 52;
+        });
+        y += 40;
+        ctx.fillStyle = '#f0fdfa'; ctx.fillRect(680, y - 36, 500, 165);
+        ctx.fillStyle = '#0f172a'; ctx.font = '24px sans-serif';
+        ctx.fillText(`Subtotal: ₹${sub.toFixed(2)}`, 710, y + 4);
+        ctx.fillText(`CGST: ₹${(tax/2).toFixed(2)} | SGST: ₹${(tax/2).toFixed(2)}`, 710, y + 44);
+        ctx.fillStyle = '#0f766e'; ctx.font = 'bold 34px sans-serif';
+        ctx.fillText(`Grand Total: ₹${grand.toFixed(2)}`, 710, y + 100);
+        downloadBytes(buildImagesToPDF([{ width: c.width, height: c.height, jpegBytes: dataUrlToUint8(c.toDataURL('image/jpeg', 0.92)) }], 'A4'), `${inv}-GST-A4.pdf`, 'application/pdf');
+      }
+    };
+    document.getElementById('giA4').onclick = () => saveAndBuild(false);
+    document.getElementById('giTherm').onclick = () => saveAndBuild(true);
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AT: OFFLINE UPI PAYMENT QR STANDEE MAKER
+  // =========================================================================
+  if (p2p.screen === 'upi-qr') {
+    let shop = {};
+    try { shop = JSON.parse(localStorage.getItem('maha_shop_profile_v1') || '{}'); } catch {}
+    root.innerHTML = `<div class="p2p-shell">
+      <div class="p2p-top">${p2pBackButton()}<div class="p2p-title">📲 UPI Payment QR Standee</div></div>
+      <div class="p2p-card" style="display:flex;flex-direction:column;gap:10px;">
+        <input id="uqName" value="${shop.name || 'MahaIndustries'}" placeholder="Shop / Payee Name" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;" />
+        <input id="uqId" value="${shop.upi || ''}" placeholder="UPI ID (e.g. yourname@okicici)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input id="uqAmt" type="number" placeholder="Fixed Amount ₹ (Optional)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;" />
+          <input id="uqNote" placeholder="Note (Optional)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;" />
+        </div>
+        <canvas id="uqCanvas" width="760" height="1040" style="width:270px;max-width:100%;margin:0 auto;border-radius:14px;box-shadow:0 8px 24px rgba(15,23,42,.18);"></canvas>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+          <button id="uqPng" class="p2p-btn primary" style="background:#2563eb;">📸 Download Standee PNG</button>
+          <button id="uqPdf" class="p2p-btn primary" style="background:#dc2626;">📄 Download Printable PDF</button>
+        </div>
+      </div>
+    </div>`;
+    const cv = document.getElementById('uqCanvas'), ctx = cv.getContext('2d');
+    const draw = () => {
+      const nm = document.getElementById('uqName').value.trim() || 'MahaIndustries';
+      const pa = document.getElementById('uqId').value.trim() || 'example@upi';
+      const am = document.getElementById('uqAmt').value.trim();
+      const tn = document.getElementById('uqNote').value.trim();
+      let uri = `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(nm)}&cu=INR`;
+      if (am) uri += `&am=${encodeURIComponent(am)}`;
+      if (tn) uri += `&tn=${encodeURIComponent(tn)}`;
+      ctx.fillStyle = '#0b1736'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 10; ctx.strokeRect(24, 24, cv.width - 48, cv.height - 48);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 34px sans-serif'; ctx.fillText('SCAN & PAY WITH ANY UPI APP', cv.width / 2, 108);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 46px sans-serif'; ctx.fillText(nm.slice(0, 24), cv.width / 2, 178);
+      // QR white card
+      const qrBox = 520, qx = (cv.width - qrBox) / 2, qy = 230;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(qx, qy, qrBox, qrBox);
+      const matrix = mahaMakeQrMatrix(uri);
+      const cells = matrix.length, pad = 28, cs = (qrBox - pad * 2) / cells;
+      ctx.fillStyle = '#000000';
+      for (let r = 0; r < cells; r++) for (let c = 0; c < cells; c++) {
+        if (matrix[r][c] === 1) ctx.fillRect(qx + pad + c * cs, qy + pad + r * cs, Math.ceil(cs), Math.ceil(cs));
+      }
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 30px monospace'; ctx.fillText(pa, cv.width / 2, 825);
+      if (am) { ctx.fillStyle = '#4ade80'; ctx.font = 'bold 42px sans-serif'; ctx.fillText(`Amount: ₹${am}`, cv.width / 2, 892); }
+      ctx.fillStyle = '#94a3b8'; ctx.font = '24px sans-serif'; ctx.fillText('PhonePe • GPay • Paytm • BHIM', cv.width / 2, 964);
+    };
+    ['uqName', 'uqId', 'uqAmt', 'uqNote'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+    draw();
+    document.getElementById('uqPng').onclick = () => { draw(); downloadBytes(dataUrlToUint8(cv.toDataURL('image/png')), 'MahaOffice-UPI-Standee.png', 'image/png'); };
+    document.getElementById('uqPdf').onclick = () => { draw(); downloadBytes(buildImagesToPDF([{ width: cv.width, height: cv.height, jpegBytes: dataUrlToUint8(cv.toDataURL('image/jpeg', 0.94)) }], 'A4'), 'MahaOffice-UPI-Standee.pdf', 'application/pdf'); };
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AU: MINI KHATA / UDHAR BOOK + WHATSAPP REMINDER
+  // =========================================================================
+  if (p2p.screen === 'khata-book') {
+    const KEY = 'maha_khata_v1';
+    let rows = [];
+    try { rows = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch {}
+    const save = () => localStorage.setItem(KEY, JSON.stringify(rows));
+    const paint = () => {
+      let given = 0, got = 0;
+      const byCust = {};
+      rows.forEach(r => {
+        if (r.type === 'given') given += r.amt; else got += r.amt;
+        const k = r.name.trim().toLowerCase();
+        if (!byCust[k]) byCust[k] = { name: r.name, phone: r.phone || '', bal: 0 };
+        if (r.phone) byCust[k].phone = r.phone;
+        byCust[k].bal += (r.type === 'given' ? r.amt : -r.amt);
+      });
+      const net = given - got;
+      root.innerHTML = `<div class="p2p-shell">
+        <div class="p2p-top">${p2pBackButton()}<div class="p2p-title">📒 Mini Khata / Udhar Book</div></div>
+        <div class="p2p-card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">
+            <div style="background:#fef2f2;padding:8px;border-radius:8px;"><div style="font-size:11px;color:#991b1b;">Diya (Credit)</div><b style="color:#dc2626;">₹${given.toFixed(0)}</b></div>
+            <div style="background:#f0fdf4;padding:8px;border-radius:8px;"><div style="font-size:11px;color:#166534;">Liya (Got)</div><b style="color:#16a34a;">₹${got.toFixed(0)}</b></div>
+            <div style="background:#eff6ff;padding:8px;border-radius:8px;"><div style="font-size:11px;color:#1e40af;">${net >= 0 ? 'Lena Hai' : 'Dena Hai'}</div><b style="color:#1d4ed8;">₹${Math.abs(net).toFixed(0)}</b></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <input id="khName" placeholder="Customer Name" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+            <input id="khPhone" placeholder="Mobile (10 digit)" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+            <input id="khAmt" type="number" placeholder="Amount ₹" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+            <input id="khNote" placeholder="Note (Optional)" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="khGive" class="p2p-btn primary" style="flex:1;background:#dc2626;">+ Diya (Udhar)</button>
+            <button id="khGot" class="p2p-btn primary" style="flex:1;background:#16a34a;">+ Liya (Received)</button>
+          </div>
+          <div style="font-weight:800;font-size:13px;margin-top:4px;">Customers (${Object.keys(byCust).length})</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${Object.values(byCust).map(c => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;">
+                <div><b>${c.name}</b><div style="font-size:11px;color:#64748b;">${c.phone || 'No phone'}</div></div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <b style="color:${c.bal >= 0 ? '#dc2626' : '#16a34a'};">₹${Math.abs(c.bal).toFixed(0)} ${c.bal >= 0 ? 'Baaki' : 'Adv'}</b>
+                  ${c.phone && c.bal > 0 ? `<a href="https://wa.me/91${c.phone.replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent(`Namaste ${c.name}, aapka ₹${c.bal.toFixed(0)} baaki hai. Kripya payment kar dein. — MahaOffice`)}" target="_blank" style="padding:5px 8px;background:#22c55e;color:#fff;border-radius:6px;font-size:11px;text-decoration:none;">WhatsApp</a>` : ''}
+                </div>
+              </div>`).join('') || '<div style="font-size:12px;color:#64748b;">Abhi koi entry nahi hai.</div>'}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button id="khCsv" class="p2p-btn">📊 Export CSV</button>
+            <button id="khClear" class="p2p-btn" style="background:#fee2e2;color:#b91c1c;">🗑️ Clear All</button>
+          </div>
+        </div>
+      </div>`;
+      const add = (type) => {
+        const name = document.getElementById('khName').value.trim();
+        const amt = Number(document.getElementById('khAmt').value || 0);
+        if (!name || amt <= 0) return (typeof showToast==='function'?showToast('Customer name aur valid amount dalein'):console.warn('Customer name aur valid amount dalein'));
+        rows.unshift({ name, phone: document.getElementById('khPhone').value.trim(), amt, note: document.getElementById('khNote').value.trim(), type, date: new Date().toLocaleDateString('en-GB') });
+        save(); paint();
+      };
+      document.getElementById('khGive').onclick = () => add('given');
+      document.getElementById('khGot').onclick = () => add('got');
+      document.getElementById('khCsv').onclick = () => {
+        const csv = 'Date,Customer,Phone,Type,Amount,Note\n' + rows.map(r => `${r.date},"${r.name}","${r.phone}",${r.type},${r.amt},"${r.note}"`).join('\n');
+        downloadBytes(new TextEncoder().encode(csv), 'MahaOffice-Khata.csv', 'text/csv');
+      };
+      document.getElementById('khClear').onclick = () => { if (true) { rows = []; save(); paint(); } };
+    };
+    paint();
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AV: 1-FILE FULL BACKUP & RESTORE (JSON)
+  // =========================================================================
+  if (p2p.screen === 'backup-restore') {
+    const KEYS = ['maha_shop_profile_v1', 'maha_khata_v1', 'maha_gst_bills_v1', 'maha_gst_seq_v1', 'maha_recent_v1', 'maha_theme_v1'];
+    const summary = () => KEYS.map(k => {
+      const v = localStorage.getItem(k);
+      let cnt = v ? 'Saved' : 'Empty';
+      try { const p = JSON.parse(v || 'null'); if (Array.isArray(p)) cnt = `${p.length} items`; } catch {}
+      return `<li><b>${k}</b>: ${cnt}</li>`;
+    }).join('');
+    root.innerHTML = `<div class="p2p-shell">
+      <div class="p2p-top">${p2pBackButton()}<div class="p2p-title">💾 1-File Full Backup & Restore</div></div>
+      <div class="p2p-card" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:12px;color:#475569;">Shop Profile, Khata Book, GST Bills, Recent Exports aur Theme settings ko ek <b>.JSON</b> file me backup karein — phone ya PC badalte waqt 1 tap me wapas le aayein!</div>
+        <ul id="brList" style="font-size:12px;color:#334155;padding-left:18px;margin:0;">${summary()}</ul>
+        <button id="brExport" class="p2p-btn primary" style="background:#2563eb;padding:12px;">📥 Download Full Backup (.json)</button>
+        <label style="font-size:12px;font-weight:700;margin-top:6px;">Restore Backup File (.json):</label>
+        <input id="brImport" type="file" accept=".json,application/json" />
+        <div id="brStatus" style="font-size:12px;color:#0f766e;font-weight:700;"></div>
+      </div>
+    </div>`;
+    document.getElementById('brExport').onclick = () => {
+      const payload = { app: 'MahaOffice PRO+', exportedAt: new Date().toISOString(), data: {} };
+      KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) payload.data[k] = v; });
+      const bytes = new TextEncoder().encode(JSON.stringify(payload, null, 2));
+      downloadBytes(bytes, `MahaOffice-Backup-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+      document.getElementById('brStatus').textContent = `Backup exported (${(bytes.length / 1024).toFixed(1)} KB).`;
+    };
+    document.getElementById('brImport').addEventListener('change', (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const obj = JSON.parse(r.result);
+          if (!obj || !obj.data) throw new Error('Invalid backup format');
+          let n = 0;
+          Object.entries(obj.data).forEach(([k, v]) => { if (typeof v === 'string') { localStorage.setItem(k, v); n++; } });
+          document.getElementById('brList').innerHTML = summary();
+          document.getElementById('brStatus').textContent = `Restored ${n} sections successfully!`;
+        } catch (err) {
+          document.getElementById('brStatus').textContent = 'Restore failed: ' + err.message;
+        }
+      };
+      r.readAsText(f);
+    });
     return;
   }
 
