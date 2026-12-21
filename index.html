@@ -18722,8 +18722,17 @@ window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
   showToast('✓ MahaOffice installed on your device!');
 });
+const MAHA_BUILD_VER = '2026.12.21.5';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  try { navigator.serviceWorker.register('./sw.js').catch(() => {}); } catch {}
+  try {
+    if (localStorage.getItem('maha_build_ver') !== MAHA_BUILD_VER) {
+      localStorage.setItem('maha_build_ver', MAHA_BUILD_VER);
+      if (window.caches && caches.keys) {
+        caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
+      }
+    }
+    navigator.serviceWorker.register('./sw.js?v=' + MAHA_BUILD_VER).then(reg => { try { reg.update(); } catch {} }).catch(() => {});
+  } catch {}
 }
 
 async function triggerInstallApp() {
