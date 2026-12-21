@@ -4271,6 +4271,30 @@ window.MahaIDB = (function () {
 })();
 
 // Native Android Share Bridge (WhatsApp / Email / Drive) with Web Share & download fallback
+
+// Native Android ML Kit Offline OCR Bridge (Hindi + English)
+window.MahaOcrCallback = null;
+window.onMahaOcrResult = function (text, err) {
+  const cb = window.MahaOcrCallback;
+  window.MahaOcrCallback = null;
+  if (typeof cb === 'function') cb(text || '', err || null);
+};
+window.runOfflineOcrOnCanvas = function (canvas, lang = 'latin') {
+  return new Promise((resolve) => {
+    if (window.MahaNative && typeof window.MahaNative.recognizeImageText === 'function') {
+      try {
+        window.MahaOcrCallback = (txt, err) => resolve({ text: txt || '', error: err || null, engine: 'ML Kit Offline' });
+        const b64 = canvas.toDataURL('image/jpeg', 0.90).split(',')[1] || '';
+        window.MahaNative.recognizeImageText(b64, lang);
+        return;
+      } catch (e) {
+        return resolve({ text: '', error: String(e), engine: 'fallback' });
+      }
+    }
+    resolve({ text: '', error: 'Native ML Kit OCR Android APK mein active hota hai.', engine: 'none' });
+  });
+};
+
 window.shareFileSmart = async function (bytes, filename, mime = 'application/octet-stream') {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   if (window.MahaNative && typeof window.MahaNative.shareBase64File === 'function') {
@@ -4305,6 +4329,7 @@ function downloadBytes(bytes, filename, mime = 'application/octet-stream') {
       const filtered = rec.filter(x => x && x.name !== item.name);
       filtered.unshift(item);
       localStorage.setItem('maha_recent_v1', JSON.stringify(filtered.slice(0, 8)));
+      if (window.MahaIDB) window.MahaIDB.put('recent_exports', filtered.slice(0, 25));
     }
   } catch {}
   if (window.MahaNative && typeof window.MahaNative.saveBase64File === 'function') {
@@ -4315,7 +4340,30 @@ function downloadBytes(bytes, filename, mime = 'application/octet-stream') {
       return;
     } catch (e) {}
   }
-  const blob = new Blob([u8], { type: mime });
+  try {
+    window._lastExport = { bytes: u8, filename: String(filename || 'File'), mime: String(mime || 'application/octet-stream') };
+    if (typeof document !== 'undefined' && document.body && !window._suppressShareBar) {
+      let bar = document.getElementById('mahaShareToastBar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'mahaShareToastBar';
+        bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:9999;background:#0f172a;color:#fff;padding:10px 12px;border-radius:12px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.35);font-size:12.5px;';
+        document.body.appendChild(bar);
+      }
+      const safeLabel = String(filename || 'File').replace(/</g, '&lt;');
+      bar.innerHTML = `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✅ <b>${safeLabel}</b> (${(u8.length/1024).toFixed(1)} KB)</span>
+        <button id="mahaQuickShareBtn" type="button" style="border:none;background:#16a34a;color:#fff;font-weight:800;padding:6px 11px;border-radius:8px;cursor:pointer;font-size:12px;">📤 Share</button>
+        <button id="mahaQuickShareClose" type="button" style="border:none;background:transparent;color:#94a3b8;font-size:16px;cursor:pointer;">✕</button>`;
+      bar.style.display = 'flex';
+      const qs = document.getElementById('mahaQuickShareBtn');
+      if (qs) qs.onclick = () => { if (window._lastExport) window.shareFileSmart(window._lastExport.bytes, window._lastExport.filename, window._lastExport.mime); };
+      const qc = document.getElementById('mahaQuickShareClose');
+      if (qc) qc.onclick = () => { bar.style.display = 'none'; };
+      clearTimeout(window._mahaShareTimer);
+      window._mahaShareTimer = setTimeout(() => { if (bar) bar.style.display = 'none'; }, 9000);
+    }
+  } catch {}
+    const blob = new Blob([u8], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = filename; document.body.appendChild(a); a.click();
@@ -8398,6 +8446,7 @@ Q4. Explain the structure of an atom.</textarea>
           <div style="font-weight:700;font-size:13.5px;color:#c2410c;">✏️ Selected Text Edit #${te.activeIdx + 1}</div>
           <button id="pteDelBox" class="p2p-btn" style="font-size:11.5px;padding:4px 8px;color:#dc2626;">✕ Remove</button>
         </div>
+        <div style="display:flex;gap:6px;margin-bottom:6px;"><button type="button" id="pteOcrReadBtn" class="p2p-btn" style="flex:1;min-height:34px;padding:4px 8px;font-size:11.5px;background:#dbeafe;color:#1d4ed8;">🔤 Auto-Read Text (ML Kit OCR)</button></div>
         <textarea id="pteTextInput" rows="2" placeholder="Yahan naya text likho (khali chhodne par sirf purana text erase hoga)..." style="width:100%;box-sizing:border-box;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:14px;font-family:inherit;">${activeEd.text || ''}</textarea>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
@@ -8599,6 +8648,25 @@ Q4. Explain the structure of an atom.</textarea>
 
     // Bind active edit controls
     if (activeEd) {
+      document.getElementById('pteOcrReadBtn')?.addEventListener('click', async () => {
+        if (!te.imgEl || !activeEd) return;
+        const btn = document.getElementById('pteOcrReadBtn');
+        if (btn) btn.textContent = '⏳ Reading text...';
+        const cropCv = document.createElement('canvas');
+        cropCv.width = Math.max(16, Math.round(activeEd.w));
+        cropCv.height = Math.max(16, Math.round(activeEd.h));
+        cropCv.getContext('2d').drawImage(te.imgEl, activeEd.x, activeEd.y, activeEd.w, activeEd.h, 0, 0, cropCv.width, cropCv.height);
+        const res = await window.runOfflineOcrOnCanvas(cropCv, 'latin');
+        if (res.text) {
+          activeEd.text = res.text.trim();
+          const inp = document.getElementById('pteTextInput'); if (inp) inp.value = activeEd.text;
+          drawPreview();
+          if (btn) btn.textContent = '✅ Text Read (ML Kit)';
+        } else {
+          if (btn) btn.textContent = '🔤 Auto-Read (APK OCR)';
+          if (typeof showToast === 'function') showToast(res.error || 'No text detected');
+        }
+      });
       document.getElementById('pteDelBox')?.addEventListener('click', () => {
         te.edits.splice(te.activeIdx, 1);
         te.activeIdx = Math.min(te.activeIdx, te.edits.length - 1);
