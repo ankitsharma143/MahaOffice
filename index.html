@@ -5588,10 +5588,11 @@ function renderPhotoToPdf(root) {
         ['docx2pdf','📘','#dbeafe','Docx to PDF'], ['pdf2word','📝','#dbeafe','PDF to Word'],
         ['pdf2ppt','📽️','#ffedd5','PDF to PPT'], ['ocr-scan','🔤','#dcfce7','Photo to Text (OCR)'],
         ['vector-cad','📐','#fef3c7','DXF/SVG/AI/PLT/BMP'],
-        ['photo-text-edit','✏️','#fce7f3','Photo Text Edit']
+        ['photo-text-edit','✏️','#fce7f3','Photo Text Edit'],
+        ['pdf-photo-resizer','⚖️','#dcfce7','PDF & Photo Resizer']
       ],
       popular: [
-        ['smart-scan','📷','#dbeafe','Smart Scan'], ['scan-id','🪪','#ccfbf1','Scan ID Card'],
+        ['smart-scan','📷','#dbeafe','Smart Scan'], ['pdf-photo-resizer','⚖️','#dcfce7','PDF & Photo Resizer'], ['scan-id','🪪','#ccfbf1','Scan ID Card'],
         ['import-pdf','📂','#fef3c7','Import PDF'], ['print-pdf','🖨️','#dbeafe','Print PDF'],
         ['exam-merger','🎓','#e0e7ff','Exam Photo+Sign'], ['pvc-sheet','🪪','#ccfbf1','PVC Card Sheet'],
         ['biodata-maker','📋','#fef3c7','Biodata PDF'], ['voice-pdf','🎤','#fee2e2','Voice to PDF'],
@@ -5745,7 +5746,7 @@ function renderPhotoToPdf(root) {
       if (t === 'img2pdf') { p2p.scanMode = 'docs'; document.getElementById('p2pQuickFileInp')?.click(); }
       else if (t === 'smart-scan') { p2p.scanMode = 'docs'; p2p.screen = 'scan'; renderPhotoToPdf(root); }
       else if (t === 'scan-id') { p2p.scanMode = 'idcard'; p2p.pages = []; p2p.captureStage = 'front'; p2p.screen = 'id-intro'; renderPhotoToPdf(root); }
-      else if (['sig-extract','qr-tool','ocr-scan','backup-zip','exam-merger','pvc-sheet','biodata-maker','voice-pdf','pdf-mgr','privacy-scrub','bill-tracker','gst-invoice','upi-poster','pdf-form-fill','bulk-cert','px-resizer','exam-paper','doc-vault','visiting-card','receipt-maker','photo-stamp','pdf-booklet','vector-cad','photo-text-edit'].includes(t)) {
+      else if (['sig-extract','qr-tool','ocr-scan','backup-zip','exam-merger','pvc-sheet','biodata-maker','voice-pdf','pdf-mgr','privacy-scrub','bill-tracker','gst-invoice','upi-poster','pdf-form-fill','bulk-cert','px-resizer','exam-paper','doc-vault','visiting-card','receipt-maker','photo-stamp','pdf-booklet','vector-cad','photo-text-edit','pdf-photo-resizer'].includes(t)) {
         p2p.convTool = t; p2p.screen = t; renderPhotoToPdf(root);
       } else if (t === 'doodle' || t === 'add-text' || t === 'compress') {
         if (!p2p.pages.length) { p2p.scanMode = 'docs'; document.getElementById('p2pQuickFileInp')?.click(); }
@@ -8225,6 +8226,413 @@ Q4. Explain the structure of an atom.</textarea>
       const jpegBytes = dataUrlToUint8(cv.toDataURL('image/jpeg', 0.94));
       const pdfBytes = buildRealSizeImagesPDF([{ width: cv.width, height: cv.height, jpegBytes }]);
       downloadBytes(pdfBytes, `${te.fileName}.pdf`, 'application/pdf');
+    });
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AA: HD PDF & PHOTO EXACT SIZE RESIZER (NO-PIXELATION KB/MB)
+  // =========================================================================
+  if (p2p.screen === 'pdf-photo-resizer') {
+    const pr = p2p.pdfPhotoResizer || (p2p.pdfPhotoResizer = {
+      fileType: null, // 'pdf' | 'photo'
+      fileName: '',
+      origBytes: 0,
+      origBuffer: null,
+      imgEl: null,
+      pdfCanvases: [],
+      targetVal: 200,
+      targetUnit: 'KB', // 'KB' | 'MB'
+      outFmt: 'auto', // 'auto' | 'jpeg' | 'webp' | 'pdf'
+      sharpBoost: true,
+      exactPad: false,
+      resultBytes: null,
+      resultName: '',
+      resultMime: '',
+      resultMeta: '',
+      busy: false
+    });
+
+    const fmtSize = (b) => b >= 1048576 ? (b / 1048576).toFixed(2) + ' MB' : (b / 1024).toFixed(1) + ' KB';
+
+    // Multi-step progressive downscale so text & edges stay crisp (zero blocky pixelation)
+    const stepDownCanvas = (srcCv, targetW, targetH) => {
+      let cur = srcCv;
+      let cw = srcCv.width, ch = srcCv.height;
+      while (cw * 0.72 > targetW && ch * 0.72 > targetH) {
+        const nw = Math.max(targetW, Math.round(cw * 0.78));
+        const nh = Math.max(targetH, Math.round(ch * 0.78));
+        const tmp = document.createElement('canvas');
+        tmp.width = nw; tmp.height = nh;
+        const tctx = tmp.getContext('2d');
+        tctx.fillStyle = '#ffffff'; tctx.fillRect(0, 0, nw, nh);
+        tctx.imageSmoothingEnabled = true;
+        if ('imageSmoothingQuality' in tctx) tctx.imageSmoothingQuality = 'high';
+        tctx.drawImage(cur, 0, 0, nw, nh);
+        cur = tmp; cw = nw; ch = nh;
+      }
+      const out = document.createElement('canvas');
+      out.width = targetW; out.height = targetH;
+      const octx = out.getContext('2d');
+      octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, targetW, targetH);
+      octx.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in octx) octx.imageSmoothingQuality = 'high';
+      octx.drawImage(cur, 0, 0, targetW, targetH);
+      return out;
+    };
+
+    // Subtle 3x3 unsharp-mask sharpness boost to keep document text razor-sharp
+    const applySharpBoost = (cv, amount) => {
+      try {
+        const w = cv.width, h = cv.height;
+        if (w < 16 || h < 16 || w * h > 3600000) return cv;
+        const ctx = cv.getContext('2d', { willReadFrequently: true });
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const src = imgData.data;
+        const out = new Uint8ClampedArray(src.length);
+        const a = amount || 0.26;
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const i = (y * w + x) * 4;
+            for (let c = 0; c < 3; c++) {
+              const center = src[i + c];
+              const blur = (
+                src[i - 4 + c] + src[i + 4 + c] +
+                src[i - w * 4 + c] + src[i + w * 4 + c]
+              ) * 0.25;
+              const v = center + (center - blur) * a;
+              out[i + c] = v < 0 ? 0 : (v > 255 ? 255 : Math.round(v));
+            }
+            out[i + 3] = src[i + 3];
+          }
+        }
+        // Copy 1px border untouched
+        for (let x = 0; x < w; x++) {
+          const t = x * 4, b = ((h - 1) * w + x) * 4;
+          for (let c = 0; c < 4; c++) { out[t + c] = src[t + c]; out[b + c] = src[b + c]; }
+        }
+        for (let y = 0; y < h; y++) {
+          const l = (y * w) * 4, r = (y * w + w - 1) * 4;
+          for (let c = 0; c < 4; c++) { out[l + c] = src[l + c]; out[r + c] = src[r + c]; }
+        }
+        imgData.data.set(out);
+        ctx.putImageData(imgData, 0, 0);
+      } catch (_) {}
+      return cv;
+    };
+
+    // Pad JPEG with clean COM comment segment if user wants exact minimum KB without quality loss
+    const padJpegExactBytes = (u8, targetBytes) => {
+      if (u8.length >= targetBytes || u8.length < 4) return u8;
+      // Find EOI marker 0xFF 0xD9 at end
+      let eoiPos = u8.length - 2;
+      if (u8[eoiPos] !== 0xFF || u8[eoiPos + 1] !== 0xD9) return u8;
+      let rem = targetBytes - u8.length;
+      const chunks = [u8.slice(0, eoiPos)];
+      while (rem > 4) {
+        const payLen = Math.min(rem - 4, 65000);
+        const segLen = payLen + 2;
+        const seg = new Uint8Array(4 + payLen);
+        seg[0] = 0xFF; seg[1] = 0xFE;
+        seg[2] = (segLen >> 8) & 0xFF; seg[3] = segLen & 0xFF;
+        seg.fill(0x20, 4);
+        chunks.push(seg);
+        rem -= seg.length;
+      }
+      chunks.push(u8.slice(eoiPos));
+      const total = chunks.reduce((s, a) => s + a.length, 0);
+      const out = new Uint8Array(total);
+      let p = 0;
+      for (const c of chunks) { out.set(c, p); p += c.length; }
+      return out;
+    };
+
+    // Pad PDF with clean % comment lines before %%EOF if user needs exact minimum KB
+    const padPdfExactBytes = (u8, targetBytes) => {
+      if (u8.length >= targetBytes) return u8;
+      const diff = targetBytes - u8.length;
+      const pad = new Uint8Array(diff);
+      pad[0] = 0x0A; // \n
+      if (diff > 1) pad[1] = 0x25; // %
+      for (let i = 2; i < diff; i++) pad[i] = (i % 78 === 0) ? 0x0A : (i % 78 === 1 ? 0x25 : 0x20);
+      const out = new Uint8Array(u8.length + diff);
+      out.set(u8, 0);
+      out.set(pad, u8.length);
+      return out;
+    };
+
+    // Quality-first binary search: preserves 100% original resolution first, only downscales smoothly if mathematically needed
+    const compressCanvasCrisp = (srcCv, targetBytes, mime, sharpBoost) => {
+      const m = mime || 'image/jpeg';
+      const scales = [1.0, 0.92, 0.84, 0.76, 0.68, 0.60, 0.52, 0.44, 0.36, 0.28];
+      let bestBytes = null, bestW = srcCv.width, bestH = srcCv.height, bestQ = 0.9;
+
+      for (const sc of scales) {
+        const tw = Math.max(120, Math.round(srcCv.width * sc));
+        const th = Math.max(120, Math.round(srcCv.height * sc));
+        let cv = sc === 1.0 ? stepDownCanvas(srcCv, srcCv.width, srcCv.height) : stepDownCanvas(srcCv, tw, th);
+        if (sharpBoost && sc < 1.0) cv = applySharpBoost(cv, 0.28);
+
+        // Quick check at min crisp quality for this scale (0.54 for full res, 0.46 for scaled)
+        const minQ = sc >= 0.84 ? 0.54 : 0.44;
+        const lowBytes = dataUrlToUint8(cv.toDataURL(m, minQ));
+        bestBytes = lowBytes; bestW = tw; bestH = th; bestQ = minQ;
+
+        if (lowBytes.length <= targetBytes) {
+          // Binary search upward to find HIGHEST quality <= targetBytes
+          let lo = minQ, hi = 0.96;
+          let winBytes = lowBytes, winQ = minQ;
+          for (let iter = 0; iter < 7; iter++) {
+            const mid = (lo + hi) * 0.5;
+            const probe = dataUrlToUint8(cv.toDataURL(m, mid));
+            if (probe.length <= targetBytes) {
+              winBytes = probe; winQ = mid; lo = mid;
+            } else {
+              hi = mid;
+            }
+          }
+          return { bytes: winBytes, width: tw, height: th, quality: winQ, scale: sc };
+        }
+      }
+      return { bytes: bestBytes, width: bestW, height: bestH, quality: bestQ, scale: 0.28 };
+    };
+
+    const runResizeJob = async () => {
+      const targetBytes = Math.max(8192, Math.round((Number(pr.targetVal) || 200) * (pr.targetUnit === 'MB' ? 1048576 : 1024)));
+      pr.busy = true;
+      const stEl = document.getElementById('pprStatus');
+      if (stEl) stEl.textContent = '⏳ Smart HD Resizing chal raha hai (Zero Pixelation)...';
+
+      try {
+        if (pr.fileType === 'photo' && pr.imgEl) {
+          const baseCv = document.createElement('canvas');
+          baseCv.width = pr.imgEl.width; baseCv.height = pr.imgEl.height;
+          const bctx = baseCv.getContext('2d');
+          bctx.fillStyle = '#ffffff'; bctx.fillRect(0, 0, baseCv.width, baseCv.height);
+          bctx.drawImage(pr.imgEl, 0, 0);
+
+          if (pr.outFmt === 'pdf') {
+            const pdfOverhead = 1400;
+            const res = compressCanvasCrisp(baseCv, Math.max(6000, targetBytes - pdfOverhead), 'image/jpeg', pr.sharpBoost);
+            let pdfBytes = buildRealSizeImagesPDF([{ width: res.width, height: res.height, jpegBytes: res.bytes }]);
+            if (pdfBytes.length > targetBytes) {
+              const res2 = compressCanvasCrisp(baseCv, Math.max(5000, Math.floor(targetBytes * 0.88) - pdfOverhead), 'image/jpeg', pr.sharpBoost);
+              pdfBytes = buildRealSizeImagesPDF([{ width: res2.width, height: res2.height, jpegBytes: res2.bytes }]);
+            }
+            if (pr.exactPad && pdfBytes.length < targetBytes) pdfBytes = padPdfExactBytes(pdfBytes, targetBytes);
+            pr.resultBytes = pdfBytes;
+            pr.resultMime = 'application/pdf';
+            pr.resultName = `${pr.fileName}-${pr.targetVal}${pr.targetUnit}.pdf`;
+            pr.resultMeta = `${fmtSize(pr.origBytes)} → ${fmtSize(pdfBytes.length)} • ${res.width}×${res.height}px • Q:${Math.round(res.quality * 100)}%`;
+          } else {
+            const mime = pr.outFmt === 'webp' ? 'image/webp' : 'image/jpeg';
+            const ext = mime === 'image/webp' ? 'webp' : 'jpg';
+            const res = compressCanvasCrisp(baseCv, targetBytes, mime, pr.sharpBoost);
+            let finalBytes = res.bytes;
+            if (pr.exactPad && mime === 'image/jpeg' && finalBytes.length < targetBytes) {
+              finalBytes = padJpegExactBytes(finalBytes, targetBytes);
+            }
+            pr.resultBytes = finalBytes;
+            pr.resultMime = mime;
+            pr.resultName = `${pr.fileName}-${pr.targetVal}${pr.targetUnit}.${ext}`;
+            const savedPct = pr.origBytes > 0 ? Math.round((1 - finalBytes.length / pr.origBytes) * 100) : 0;
+            pr.resultMeta = `${fmtSize(pr.origBytes)} → ${fmtSize(finalBytes.length)} (${savedPct >= 0 ? savedPct + '% chhota' : 'Exact Target'}) • ${res.width}×${res.height}px • Q:${Math.round(res.quality * 100)}%`;
+          }
+        } else if (pr.fileType === 'pdf' && pr.pdfCanvases.length) {
+          const pages = pr.pdfCanvases;
+          // If original PDF is already <= targetBytes and exactPad requested, pad original PDF losslessly!
+          if (pr.origBuffer && pr.origBytes <= targetBytes) {
+            let origU8 = new Uint8Array(pr.origBuffer);
+            if (pr.exactPad && origU8.length < targetBytes) origU8 = padPdfExactBytes(origU8, targetBytes);
+            pr.resultBytes = origU8;
+            pr.resultMime = 'application/pdf';
+            pr.resultName = `${pr.fileName}-${pr.targetVal}${pr.targetUnit}.pdf`;
+            pr.resultMeta = `${fmtSize(pr.origBytes)} → ${fmtSize(origU8.length)} • ${pages.length} page${pages.length > 1 ? 's' : ''} • 100% Original Lossless`;
+          } else {
+            const overhead = 1600 + pages.length * 600;
+            const perPageBudget = Math.max(6000, Math.floor((targetBytes - overhead) / pages.length));
+            const items = pages.map(cv => {
+              const r = compressCanvasCrisp(cv, perPageBudget, 'image/jpeg', pr.sharpBoost);
+              return { width: r.width, height: r.height, jpegBytes: r.bytes, q: r.quality };
+            });
+            let pdfBytes = buildRealSizeImagesPDF(items);
+            // Tight refinement pass if combined PDF slightly exceeds targetBytes
+            if (pdfBytes.length > targetBytes) {
+              const ratio = (targetBytes - overhead) / Math.max(1, pdfBytes.length - overhead);
+              const tightBudget = Math.max(4500, Math.floor(perPageBudget * Math.min(0.92, Math.max(0.55, ratio * 0.94))));
+              const items2 = pages.map(cv => {
+                const r = compressCanvasCrisp(cv, tightBudget, 'image/jpeg', pr.sharpBoost);
+                return { width: r.width, height: r.height, jpegBytes: r.bytes, q: r.quality };
+              });
+              pdfBytes = buildRealSizeImagesPDF(items2);
+            }
+            if (pr.exactPad && pdfBytes.length < targetBytes) pdfBytes = padPdfExactBytes(pdfBytes, targetBytes);
+            pr.resultBytes = pdfBytes;
+            pr.resultMime = 'application/pdf';
+            pr.resultName = `${pr.fileName}-${pr.targetVal}${pr.targetUnit}.pdf`;
+            const savedPct = pr.origBytes > 0 ? Math.round((1 - pdfBytes.length / pr.origBytes) * 100) : 0;
+            pr.resultMeta = `${fmtSize(pr.origBytes)} → ${fmtSize(pdfBytes.length)} (${savedPct >= 0 ? savedPct + '% chhota' : 'Exact Target'}) • ${pages.length} page${pages.length > 1 ? 's' : ''} • Crisp HD`;
+          }
+        }
+      } catch (err) {
+        if (stEl) stEl.textContent = '❌ Error: ' + (err && err.message ? err.message : err);
+      } finally {
+        pr.busy = false;
+        renderPhotoToPdf(root);
+      }
+    };
+
+    root.innerHTML = `
+      <div class="p2p-top">
+        <button id="pprBack" class="p2p-iconbtn" title="Back">←</button>
+        <div class="p2p-title">⚖️ PDF & Photo Size Resizer (HD)</div>
+        <span style="font-size:11px;background:#dcfce7;color:#166534;padding:3px 8px;border-radius:999px;font-weight:700;">No Pixelate</span>
+      </div>
+
+      <div class="p2p-card" style="margin:10px 12px;">
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px;">1. PDF ya Photo Upload Karo</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <label class="p2p-btn primary" style="flex:1;text-align:center;cursor:pointer;">
+            📄 Upload PDF
+            <input id="pprPdfFile" type="file" accept=".pdf,application/pdf" style="display:none;">
+          </label>
+          <label class="p2p-btn" style="flex:1;text-align:center;cursor:pointer;background:#0f766e;color:#fff;">
+            🖼️ Upload Photo
+            <input id="pprImgFile" type="file" accept="image/jpeg,image/png,image/webp,image/*" style="display:none;">
+          </label>
+        </div>
+        ${pr.fileType ? `
+          <div style="margin-top:8px;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;">
+            <b>${pr.fileType === 'pdf' ? '📄 PDF' : '🖼️ Photo'}:</b> ${pr.fileName} &nbsp;•&nbsp;
+            <b>Current Size:</b> <span style="color:#dc2626;font-weight:700;">${fmtSize(pr.origBytes)}</span>
+            ${pr.fileType === 'pdf' ? ` &nbsp;•&nbsp; <b>${pr.pdfCanvases.length} Page${pr.pdfCanvases.length > 1 ? 's' : ''}</b>` : ` &nbsp;•&nbsp; <b>${pr.imgEl.width}×${pr.imgEl.height}px</b>`}
+          </div>
+        ` : `<div style="font-size:12px;color:#64748b;margin-top:8px;">Bina pixelate kiye kisi bhi PDF ya Photo ko apni marzi ke exact KB / MB size (20 KB, 50 KB, 100 KB, 200 KB, 500 KB, 1 MB, 2 MB...) mein resize karo (100% Offline).</div>`}
+      </div>
+
+      ${pr.fileType ? `
+      <div class="p2p-card" style="margin:0 12px 10px;">
+        <div style="font-weight:700;font-size:14px;margin-bottom:8px;">2. Kitna Size Chahiye? (Exact Target)</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="pprTargetVal" type="number" min="10" max="5000" step="any" value="${pr.targetVal}" style="flex:1;padding:9px 12px;border:1.5px solid #2563eb;border-radius:8px;font-size:16px;font-weight:700;">
+          <select id="pprTargetUnit" style="padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:14px;font-weight:700;">
+            <option value="KB" ${pr.targetUnit === 'KB' ? 'selected' : ''}>KB</option>
+            <option value="MB" ${pr.targetUnit === 'MB' ? 'selected' : ''}>MB</option>
+          </select>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          ${[['20','KB'],['50','KB'],['100','KB'],['200','KB'],['300','KB'],['500','KB'],['1','MB'],['2','MB']].map(([v,u]) => `
+            <button class="p2p-btn ppr-preset" data-v="${v}" data-u="${u}" style="padding:5px 9px;font-size:11.5px;${String(pr.targetVal)===v && pr.targetUnit===u ? 'background:#2563eb;color:#fff;' : ''}">${v} ${u}</button>
+          `).join('')}
+        </div>
+
+        ${pr.fileType === 'photo' ? `
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center;">
+          <span style="font-size:12.5px;font-weight:600;">Output Format:</span>
+          <select id="pprOutFmt" style="flex:1;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;">
+            <option value="auto" ${pr.outFmt === 'auto' || pr.outFmt === 'jpeg' ? 'selected' : ''}>JPG (Best for Forms & Photos)</option>
+            <option value="webp" ${pr.outFmt === 'webp' ? 'selected' : ''}>WEBP (Extra Sharp Small Size)</option>
+            <option value="pdf" ${pr.outFmt === 'pdf' ? 'selected' : ''}>PDF (Photo → Exact Size PDF)</option>
+          </select>
+        </div>
+        ` : ''}
+
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:12.5px;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input id="pprSharpBoost" type="checkbox" ${pr.sharpBoost ? 'checked' : ''}>
+            <span>✨ <b>Anti-Pixelate Sharpness Boost</b> (text &amp; edges crisp rahenge)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input id="pprExactPad" type="checkbox" ${pr.exactPad ? 'checked' : ''}>
+            <span>🎯 <b>Exact Minimum Size Match</b> (agar file target se chhoti ho toh exact size bana de)</span>
+          </label>
+        </div>
+
+        <button id="pprRunBtn" class="p2p-btn primary" style="width:100%;margin-top:12px;padding:11px;font-size:14.5px;font-weight:700;" ${pr.busy ? 'disabled' : ''}>
+          ⚡ Resize to ${pr.targetVal} ${pr.targetUnit} (HD Crisp)
+        </button>
+        <div id="pprStatus" style="margin-top:8px;font-size:12.5px;font-weight:600;color:#1d4ed8;text-align:center;"></div>
+      </div>
+      ` : ''}
+
+      ${pr.resultBytes ? `
+      <div class="p2p-card" style="margin:0 12px 16px;border:1.5px solid #16a34a;background:#f0fdf4;">
+        <div style="font-weight:700;font-size:14px;color:#166534;margin-bottom:4px;">✅ Ready to Download (Bina Pixelate Kiye!)</div>
+        <div style="font-size:12.5px;color:#1e293b;margin-bottom:10px;">${pr.resultMeta}</div>
+        <button id="pprDlBtn" class="p2p-btn primary" style="width:100%;background:#16a34a;padding:11px;font-size:14.5px;font-weight:700;">
+          📥 Download ${pr.resultName}
+        </button>
+      </div>
+      ` : ''}
+    `;
+
+    document.getElementById('pprBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+
+    document.getElementById('pprPdfFile')?.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const st = document.getElementById('pprStatus');
+      if (st) st.textContent = '⏳ PDF pages load ho rahe hain...';
+      try {
+        const buf = await f.arrayBuffer();
+        const ext = await extractPdfPagesOffline(buf.slice(0), f.name);
+        pr.fileType = 'pdf';
+        pr.fileName = (f.name || 'Document').replace(/\.pdf$/i, '');
+        pr.origBytes = buf.byteLength;
+        pr.origBuffer = buf;
+        pr.imgEl = null;
+        pr.pdfCanvases = (ext.results || []).map(r => r.canvas).filter(Boolean);
+        pr.resultBytes = null;
+        renderPhotoToPdf(root);
+      } catch (err) {
+        if (st) st.textContent = '❌ PDF load error: ' + err.message;
+      }
+    });
+
+    document.getElementById('pprImgFile')?.addEventListener('change', (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const base = (f.name || 'Photo').replace(/\.[^.]+$/, '');
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          pr.fileType = 'photo';
+          pr.fileName = base;
+          pr.origBytes = f.size || 0;
+          pr.origBuffer = null;
+          pr.imgEl = img;
+          pr.pdfCanvases = [];
+          pr.resultBytes = null;
+          renderPhotoToPdf(root);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(f);
+    });
+
+    document.getElementById('pprTargetVal')?.addEventListener('input', (e) => {
+      pr.targetVal = Number(e.target.value) || 100;
+      const b = document.getElementById('pprRunBtn');
+      if (b) b.textContent = `⚡ Resize to ${pr.targetVal} ${pr.targetUnit} (HD Crisp)`;
+    });
+    document.getElementById('pprTargetUnit')?.addEventListener('change', (e) => {
+      pr.targetUnit = e.target.value || 'KB';
+      renderPhotoToPdf(root);
+    });
+    root.querySelectorAll('.ppr-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pr.targetVal = Number(btn.getAttribute('data-v')) || 200;
+        pr.targetUnit = btn.getAttribute('data-u') || 'KB';
+        renderPhotoToPdf(root);
+      });
+    });
+    document.getElementById('pprOutFmt')?.addEventListener('change', (e) => { pr.outFmt = e.target.value; });
+    document.getElementById('pprSharpBoost')?.addEventListener('change', (e) => { pr.sharpBoost = !!e.target.checked; });
+    document.getElementById('pprExactPad')?.addEventListener('change', (e) => { pr.exactPad = !!e.target.checked; });
+    document.getElementById('pprRunBtn')?.addEventListener('click', () => { runResizeJob(); });
+    document.getElementById('pprDlBtn')?.addEventListener('click', () => {
+      if (!pr.resultBytes) return;
+      downloadBytes(pr.resultBytes, pr.resultName, pr.resultMime);
     });
     return;
   }
