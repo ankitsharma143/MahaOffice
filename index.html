@@ -5196,7 +5196,7 @@ function renderDashboard(root) {
     { id: 'f-qr', name: 'QR Generator', cat: 'Photo & Edit', icon: '📱', bg: '#dcfce7', badge: 'QR', open: { mod: 'photo-to-pdf', p2p: 'qr-tool' }, kw: 'qr code scanner generator upi link wifi' },
 
     // PDF Tools
-    { id: 'f-img2pdf', name: 'Photo to PDF', cat: 'PDF Studio', icon: '📄', bg: '#dbeafe', badge: 'HD', open: { mod: 'photo-to-pdf', p2p: 'hub' }, kw: 'photo to pdf jpg png image convert pdf' },
+    { id: 'f-img2pdf', name: 'Photo to PDF', cat: 'PDF Studio', icon: '📄', bg: '#dbeafe', badge: 'HD', open: { mod: 'photo-to-pdf', p2p: 'smart-scan' }, kw: 'photo to pdf jpg png image convert pdf' },
     { id: 'f-pdf-print', name: 'PDF 4×4 Print', cat: 'PDF Studio', icon: '🖨️', bg: '#fee2e2', badge: '16/A4', open: { mod: 'pdf-print' }, kw: 'pdf print 4x4 16 page 2up 4up booklet poster a4' },
     { id: 'f-merge', name: 'Merge PDF', cat: 'PDF Studio', icon: '🔀', bg: '#ffedd5', badge: 'PDF', open: { mod: 'photo-to-pdf', p2p: 'merge-pdf' }, kw: 'merge join combine pdf jodna' },
     { id: 'f-split', name: 'Split PDF', cat: 'PDF Studio', icon: '✂️', bg: '#fef3c7', badge: 'PDF', open: { mod: 'photo-to-pdf', p2p: 'split-pdf' }, kw: 'split cut separate extract pages pdf alag' },
@@ -5248,8 +5248,8 @@ function renderDashboard(root) {
     { id: 'f-kyc-stamp', name: 'KYC Watermark', cat: 'PDF Studio', icon: '🔒', bg: '#ede9fe', badge: 'KYC', open: { mod: 'photo-to-pdf', p2p: 'kyc-stamp' }, kw: 'kyc watermark diagonal stamp self attested bank sim card anti misuse pdf' },
     { id: 'f-multi-up-tile', name: 'Grid & Poster Tile', cat: 'PDF Studio', icon: '🧱', bg: '#dbeafe', badge: 'PRINT', open: { mod: 'photo-to-pdf', p2p: 'multi-up-tile' }, kw: 'multi up print 2 4 6 9 grid poster tile 2x2 3x3 a4 cut lines split print' },
     { id: 'f-bulk-bg-zip', name: 'Batch BG → ZIP', cat: 'Photo & Edit', icon: '🪄', bg: '#dcfce7', badge: 'ZIP', open: { mod: 'photo-to-pdf', p2p: 'bulk-bg-zip' }, kw: 'batch bulk background remover transparent png zip fast remove bg logo' },
-    { id: 'f-bulk-cert', name: 'Bulk Certificate', cat: 'Office & Write', icon: '🎓', bg: '#fef9c3', badge: 'CSV', open: { mod: 'photo-to-pdf', p2p: 'bulk-cert' }, kw: 'bulk certificate id card csv mail merge students staff award pdf template' },
-    { id: 'f-gst-invoice', name: 'GST Bill & Thermal', cat: 'Shop & Utils', icon: '🧾', bg: '#ccfbf1', badge: 'BILL', open: { mod: 'photo-to-pdf', p2p: 'gst-invoice' }, kw: 'gst invoice bill receipt thermal 58mm 80mm a4 cgst sgst igst shop billing' },
+    { id: 'f-bulk-cert', name: 'Bulk Certificate', cat: 'Office & Write', icon: '🎓', bg: '#fef9c3', badge: 'CSV', open: { mod: 'photo-to-pdf', p2p: 'bulk-cert-pro' }, kw: 'bulk certificate id card csv mail merge students staff award pdf template' },
+    { id: 'f-gst-invoice', name: 'GST Bill & Thermal', cat: 'Shop & Utils', icon: '🧾', bg: '#ccfbf1', badge: 'BILL', open: { mod: 'photo-to-pdf', p2p: 'gst-bill-pro' }, kw: 'gst invoice bill receipt thermal 58mm 80mm a4 cgst sgst igst shop billing' },
     { id: 'f-upi-qr', name: 'UPI QR Standee', cat: 'Shop & Utils', icon: '📲', bg: '#e0f2fe', badge: 'UPI', open: { mod: 'photo-to-pdf', p2p: 'upi-qr' }, kw: 'upi payment qr code standee poster phonepe gpay paytm shop printable offline' },
     { id: 'f-khata-book', name: 'Khata / Udhar Book', cat: 'Shop & Utils', icon: '📒', bg: '#fce7f3', badge: 'LEDGER', open: { mod: 'photo-to-pdf', p2p: 'khata-book' }, kw: 'khata udhar book ledger customer balance whatsapp reminder credit debit' },
     { id: 'f-backup-restore', name: 'Backup & Restore', cat: 'Shop & Utils', icon: '💾', bg: '#e2e8f0', badge: 'SYNC', open: { mod: 'photo-to-pdf', p2p: 'backup-restore' }, kw: 'backup restore export import json shop khata gst bills settings data safe' },
@@ -5534,6 +5534,7 @@ function renderHubShell(root, hubKey, tabs, renderSub) {
   root.innerHTML = `
     <div class="office-ribbon-wrap" style="margin-bottom:10px;">
       <div class="ribbon-tabs">
+        <button class="ribbon-tab" onclick="goBackScreen()" style="font-weight:800;">← Home</button>
         ${tabs.map(([id, lbl]) => `<button class="ribbon-tab ${cur === id ? 'active' : ''}" data-hubsub="${id}">${lbl}</button>`).join('')}
       </div>
     </div>
@@ -5603,6 +5604,7 @@ function renderUtilsHub(root) {
 // ============================================================================
 function renderPhotoToPdf(root) {
   const p2p = state.p2pCfg;
+  const p2pBackButton = () => '<button type="button" class="p2p-iconbtn" onclick="goBackScreen()">←</button>';
   const fab = document.getElementById('mobileFabBtn');
   if (fab) fab.style.display = 'none';
 
@@ -6300,7 +6302,7 @@ function renderPhotoToPdf(root) {
       if (t === 'img2pdf') { p2p.scanMode = 'docs'; document.getElementById('p2pQuickFileInp')?.click(); }
       else if (t === 'smart-scan') { p2p.scanMode = 'docs'; p2p.screen = 'scan'; renderPhotoToPdf(root); }
       else if (t === 'scan-id') { p2p.scanMode = 'idcard'; p2p.pages = []; p2p.captureStage = 'front'; p2p.screen = 'id-intro'; renderPhotoToPdf(root); }
-      else if (['sig-extract','qr-tool','ocr-scan','backup-zip','exam-merger','pvc-sheet','biodata-maker','voice-pdf','pdf-mgr','privacy-scrub','bill-tracker','gst-invoice','upi-poster','pdf-form-fill','bulk-cert','px-resizer','exam-paper','doc-vault','visiting-card','receipt-maker','photo-stamp','pdf-booklet','vector-cad','photo-text-edit','pdf-photo-resizer','doc-cleaner','sign-pad','bulk-proc','pdf-organizer','shop-profile','id-smart-join','emi-gst-slip','ats-resume','app-templates','frame-fit','land-unit','masked-aadhaar','sarkari-photo','kyc-stamp','multi-up-tile','bulk-bg-zip','bulk-cert','gst-invoice','upi-qr','khata-book','backup-restore'].includes(t)) {
+      else if (['sig-extract','qr-tool','ocr-scan','backup-zip','exam-merger','pvc-sheet','biodata-maker','voice-pdf','pdf-mgr','privacy-scrub','bill-tracker','gst-invoice','upi-poster','pdf-form-fill','bulk-cert','px-resizer','exam-paper','doc-vault','visiting-card','receipt-maker','photo-stamp','pdf-booklet','vector-cad','photo-text-edit','pdf-photo-resizer','doc-cleaner','sign-pad','bulk-proc','pdf-organizer','shop-profile','id-smart-join','emi-gst-slip','ats-resume','app-templates','frame-fit','land-unit','masked-aadhaar','sarkari-photo','kyc-stamp','multi-up-tile','bulk-bg-zip','bulk-cert-pro','gst-bill-pro','upi-qr','khata-book','backup-restore'].includes(t)) {
         p2p.convTool = t; p2p.screen = t; renderPhotoToPdf(root);
       } else if (t === 'doodle' || t === 'add-text' || t === 'compress') {
         if (!p2p.pages.length) { p2p.scanMode = 'docs'; document.getElementById('p2pQuickFileInp')?.click(); }
@@ -8579,7 +8581,7 @@ Q4. Explain the structure of an atom.</textarea>
     `;
 
     // Bind navigation & top buttons
-    document.getElementById('pteBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('pteBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('pteCompareBtn')?.addEventListener('click', () => {
       te.showOriginal = !te.showOriginal;
       renderPhotoToPdf(root);
@@ -9142,7 +9144,7 @@ Q4. Explain the structure of an atom.</textarea>
       ` : ''}
     `;
 
-    document.getElementById('pprBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('pprBack')?.addEventListener('click', () => { goBackScreen(); });
 
     document.getElementById('pprPdfFile')?.addEventListener('change', async (e) => {
       const f = e.target.files?.[0]; if (!f) return;
@@ -9329,7 +9331,7 @@ Q4. Explain the structure of an atom.</textarea>
       </div>` : ''}
     `;
 
-    document.getElementById('dcBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('dcBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('dcCmp')?.addEventListener('click', () => { dc.showOrig = !dc.showOrig; renderPhotoToPdf(root); });
     const loadDC = f => {
       if (!f) return;
@@ -9424,7 +9426,7 @@ Q4. Explain the structure of an atom.</textarea>
     cv.addEventListener('mousedown', start); cv.addEventListener('mousemove', move); cv.addEventListener('mouseup', end); cv.addEventListener('mouseleave', end);
     cv.addEventListener('touchstart', start, { passive: false }); cv.addEventListener('touchmove', move, { passive: false }); cv.addEventListener('touchend', end);
 
-    document.getElementById('spBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('spBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('spClear')?.addEventListener('click', () => { sp.strokes = []; sp.stampText = ''; redraw(); });
     document.getElementById('spUndo')?.addEventListener('click', () => { sp.strokes.pop(); redraw(); });
     document.getElementById('spStampSelf')?.addEventListener('click', () => { sp.stampText = sp.stampText ? '' : `Self-Attested  |  Date: ${today}`; redraw(); });
@@ -9503,7 +9505,7 @@ Q4. Explain the structure of an atom.</textarea>
       </div>
     `;
 
-    document.getElementById('bpBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('bpBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('bpPrefix')?.addEventListener('input', e => { bp.prefix = e.target.value || 'MahaDoc'; });
     document.getElementById('bpMaxKb')?.addEventListener('input', e => { bp.maxKb = Number(e.target.value) || 150; });
     document.getElementById('bpWm')?.addEventListener('input', e => { bp.wmText = e.target.value; });
@@ -9569,7 +9571,7 @@ Q4. Explain the structure of an atom.</textarea>
       </div>` : ''}
     `;
 
-    document.getElementById('poBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('poBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('poFile')?.addEventListener('change', async e => {
       const f = e.target.files?.[0]; if (!f) return;
       const ext = await extractPdfPagesOffline(await f.arrayBuffer(), f.name);
@@ -9660,7 +9662,7 @@ Q4. Explain the structure of an atom.</textarea>
       </div>
     `;
 
-    document.getElementById('spfBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('spfBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('spfSave')?.addEventListener('click', () => {
       const next = {
         name: document.getElementById('spfName')?.value || '',
@@ -9757,7 +9759,7 @@ Q4. Explain the structure of an atom.</textarea>
     `;
     drawPrev();
     const ld = (f, k) => { if (!f) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { ij[k] = im; renderPhotoToPdf(root); }; im.src = r.result; }; r.readAsDataURL(f); };
-    document.getElementById('ijBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('ijBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('ijFront')?.addEventListener('change', e => ld(e.target.files?.[0], 'front'));
     document.getElementById('ijBackFile')?.addEventListener('change', e => ld(e.target.files?.[0], 'back'));
     document.getElementById('ijClean')?.addEventListener('change', e => { ij.clean = !!e.target.checked; drawPrev(); });
@@ -9816,7 +9818,7 @@ Q4. Explain the structure of an atom.</textarea>
         <button id="egPdf" class="p2p-btn primary" style="width:100%;margin-top:12px;background:#16a34a;">📄 Download PDF Slip</button>
       </div>
     `;
-    document.getElementById('egBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('egBack')?.addEventListener('click', () => { goBackScreen(); });
     root.querySelectorAll('.eg-m').forEach(b => b.addEventListener('click', () => { eg.mode = b.dataset.m; if (eg.mode === 'gst' && eg.rate < 5) eg.rate = 18; renderPhotoToPdf(root); }));
     document.getElementById('egAmt')?.addEventListener('input', e => { eg.amt = e.target.value; });
     document.getElementById('egRate')?.addEventListener('input', e => { eg.rate = e.target.value; });
@@ -9892,7 +9894,7 @@ Q4. Explain the structure of an atom.</textarea>
       cv.skills = document.getElementById('arSk')?.value || '';
       cv.exp = document.getElementById('arExp')?.value || '';
     };
-    document.getElementById('arBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('arBack')?.addEventListener('click', () => { goBackScreen(); });
     root.querySelectorAll('.ar-t').forEach(b => b.addEventListener('click', () => { sync(); cv.tpl = b.dataset.t; renderPhotoToPdf(root); }));
     document.getElementById('arDl')?.addEventListener('click', () => {
       sync();
@@ -9958,7 +9960,7 @@ Q4. Explain the structure of an atom.</textarea>
         <button id="atPdf" class="p2p-btn primary" style="background:#dc2626;padding:11px;">📄 Download Print-Ready PDF</button>
       </div>
     `;
-    document.getElementById('atBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('atBack')?.addEventListener('click', () => { goBackScreen(); });
     root.querySelectorAll('.at-k').forEach(b => b.addEventListener('click', () => { at.key = b.dataset.k; at.body = TPLS[at.key].body; renderPhotoToPdf(root); }));
     document.getElementById('atPdf')?.addEventListener('click', () => {
       at.name = document.getElementById('atName')?.value || 'Applicant';
@@ -10017,7 +10019,7 @@ Q4. Explain the structure of an atom.</textarea>
       ${ff.img ? `<div class="p2p-card" style="margin:0 8px 14px;text-align:center;"><canvas id="ffPrev" style="max-width:100%;max-height:360px;height:auto;border:1px solid #cbd5e1;border-radius:8px;"></canvas></div>` : ''}
     `;
     drawFF();
-    document.getElementById('ffBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('ffBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('ffFile')?.addEventListener('change', e => {
       const f = e.target.files?.[0]; if (!f) return;
       ff.name = (f.name || 'Framed').replace(/\.[^.]+$/, '');
@@ -10675,7 +10677,7 @@ Q4. Explain the structure of an atom.</textarea>
   // =========================================================================
   // SCREEN 1AR: BULK CERTIFICATE / ID CARD MAIL MERGE (CSV -> PDF)
   // =========================================================================
-  if (p2p.screen === 'bulk-cert') {
+  if (p2p.screen === 'bulk-cert-pro') {
     let shop = {};
     try { shop = JSON.parse(localStorage.getItem('maha_shop_profile_v1') || '{}'); } catch {}
     root.innerHTML = `<div class="p2p-shell">
@@ -10738,7 +10740,7 @@ Rahul Kumar, CCC Certification, 21-12-2026</textarea>
   // =========================================================================
   // SCREEN 1AS: GST INVOICE & THERMAL RECEIPT MAKER (A4 + 58/80mm)
   // =========================================================================
-  if (p2p.screen === 'gst-invoice') {
+  if (p2p.screen === 'gst-bill-pro') {
     let shop = {};
     try { shop = JSON.parse(localStorage.getItem('maha_shop_profile_v1') || '{}'); } catch {}
     let savedBills = [];
@@ -11083,7 +11085,7 @@ Rahul Kumar, CCC Certification, 21-12-2026</textarea>
         `).join('')}
       </div>
     `;
-    document.getElementById('luBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('luBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('luVal')?.addEventListener('change', e => { lu.val = e.target.value; renderPhotoToPdf(root); });
     document.getElementById('luUnit')?.addEventListener('change', e => { lu.unit = e.target.value; renderPhotoToPdf(root); });
     return;
