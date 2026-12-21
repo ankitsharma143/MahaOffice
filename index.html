@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>MahaOffice — Offline Productivity Suite by MahaIndustries</title>
 <meta name="theme-color" content="#1d4ed8" />
 <link rel="manifest" href="./manifest.json" />
@@ -523,6 +526,115 @@
     box-shadow: 0 0 14px 3px rgba(37,99,235,0.85);
     animation: mahaScanLaser 1.35s ease-in-out infinite;
     pointer-events: none; z-index: 15;
+  }
+
+  /* === PROFESSIONAL 100% PHONE-FRIENDLY APP LAYER === */
+  *, *::before, *::after { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+  html, body {
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: manipulation;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+  .topbar {
+    position: sticky; top: 0;
+    padding-top: max(7px, env(safe-area-inset-top));
+    box-shadow: 0 2px 10px rgba(2, 6, 23, 0.25);
+  }
+  .mobile-nav {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+    padding-top: 6px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(15, 23, 42, 0.10);
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+    z-index: 60;
+  }
+  body.theme-dark .mobile-nav {
+    background: rgba(15, 23, 42, 0.96);
+    border-top-color: rgba(148, 163, 184, 0.18);
+  }
+  .mobile-nav-btn {
+    min-height: 46px; min-width: 56px;
+    font-weight: 700; font-size: 11px;
+    transition: transform 0.14s ease, color 0.14s ease, background 0.14s ease;
+  }
+  .mobile-nav-btn:active { transform: scale(0.92); background: rgba(37, 99, 235, 0.10); }
+  .mobile-nav-btn.active { color: #2563eb; }
+  /* Clean spacing for modern tool cards (Photo Text Edit, Vector/CAD, PDF & Photo Resizer) */
+  .p2p-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 12px;
+    background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff; border-radius: 12px; margin: 4px 8px 10px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+  }
+  .p2p-title { font-weight: 800; font-size: 14.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .p2p-iconbtn {
+    width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.14); color: #fff; font-size: 18px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+  }
+  .p2p-iconbtn:active { transform: scale(0.93); }
+  .p2p-card {
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 14px;
+    padding: 12px 13px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  .p2p-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 42px; padding: 9px 12px; border-radius: 11px;
+    border: 1px solid var(--border, #cbd5e1);
+    background: var(--surface-2, #f1f5f9); color: var(--text, #0f172a);
+    font-weight: 700; font-size: 13px; cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.12s ease;
+  }
+  .p2p-btn:active { transform: scale(0.96); }
+  .p2p-btn.primary {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #fff; border-color: transparent;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+  }
+  .mod-card, .btn { transition: transform 0.14s ease, box-shadow 0.14s ease; }
+  .mod-card:active, .btn:active { transform: scale(0.97); }
+
+  @media (max-width: 640px) {
+    .topbar { padding: max(6px, env(safe-area-inset-top)) 8px 6px; gap: 5px; }
+    .topbar .brand { gap: 6px; min-width: 0; flex: 1; }
+    .topbar .brand-logo-img { height: 30px; width: 30px; border-radius: 7px; }
+    #ui-app-title { font-size: 14px !important; letter-spacing: -0.2px; }
+    .topbar .pro-badge { display: none; }
+    .topbar-controls { gap: 4px; flex-shrink: 0; }
+    .topbar-controls .btn, .topbar-controls button { min-width: 34px; min-height: 34px; padding: 4px 7px !important; font-size: 13px !important; border-radius: 9px !important; }
+    .back-btn { width: 32px !important; height: 32px !important; padding: 0 !important; }
+    .workspace, .main-scroll, #workspaceContent {
+      padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+    }
+    .dash-2col { gap: 10px !important; grid-template-columns: 1fr 1fr !important; }
+    .mod-card.lux-jewel-card { padding: 12px 10px !important; border-radius: 14px !important; }
+    .mod-card .cc-tag { font-size: 9px !important; padding: 2px 6px !important; white-space: nowrap; }
+    .dev-footer-card { margin-bottom: 18px !important; font-size: 11.5px !important; }
+    /* Keep floating + FAB neatly above bottom nav without blocking cards */
+    #quickMenuBtn, .fab, .quick-fab {
+      width: 48px !important; height: 48px !important;
+      bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+      right: 12px !important;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.42) !important;
+    }
+    /* Prevent mobile auto-zoom on text inputs */
+    input[type="text"], input[type="number"], input[type="search"], textarea, select {
+      font-size: 16px !important;
+    }
+    .p2p-card { margin-left: 8px !important; margin-right: 8px !important; }
+  }
+  @media (max-width: 375px) {
+    .dash-2col { grid-template-columns: 1fr !important; }
+    #ui-app-title { font-size: 13px !important; }
   }
 </style>
 </head>
@@ -4908,45 +5020,161 @@ function renderMain() {
 // ============================================================================
 function renderDashboard(root) {
   const dict = I18N[state.lang];
-  const hubs = [
-    { id: 'docs-scanner', icon: '📷', c1: '#6d28d9', c2: '#a855f7', bg: 'linear-gradient(145deg, #f5f3ff 0%, #ede9fe 100%)', tag: 'ALL PASSPORT & ID', desc: 'India/USA/Visa/PAN/40+ Countries, AI Auto BG Scan, 24 Colors, Sign Photo, Custom Size & 42-Passport A4' },
-    { id: 'photo-to-pdf', icon: '📄', c1: '#0284c7', c2: '#38bdf8', bg: 'linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 100%)', tag: 'SCAN & PHOTO→PDF', desc: 'Smart Scan, ID Card Front+Back, 8-Handle Auto Crop, Merge, Compress, Doodle & PDF Tools' },
-    { id: 'pdf-print', icon: '📕', c1: '#dc2626', c2: '#ef4444', bg: 'linear-gradient(145deg, #fef2f2 0%, #fee2e2 100%)', tag: 'PDF & 4×4 PRINT', desc: 'A4 4×4 (16/Sheet), 2-up, Booklet, Poster, Merge, Rotate & Watermark' },
-    { id: 'office-hub', icon: '📊', c1: '#059669', c2: '#10b981', bg: 'linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%)', tag: 'MS OFFICE SUITE', desc: 'Excel (130+ Formulas), MS Word (Hindi/Voice), PowerPoint & Notepad' },
-    { id: 'shop-hub', icon: '🧾', c1: '#15803d', c2: '#22c55e', bg: 'linear-gradient(145deg, #f0fdf4 0%, #dcfce7 100%)', tag: 'SHOP & BILLING', desc: 'GST Bill + UPI QR, Bio-Data/CV, Legal Forms, Bulk ID & Certificates' },
-    { id: 'creative-hub', icon: '🎨', c1: '#b45309', c2: '#f59e0b', bg: 'linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%)', tag: 'CREATIVE STUDIO', desc: 'Photoshop Pro, GIF Animator, Festival Posters, Signature & Batch Stamp' },
-    { id: 'utils-hub', icon: '🧰', c1: '#1d4ed8', c2: '#3b82f6', bg: 'linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%)', tag: 'FILES & TOOLS', desc: 'Any File Viewer, ZIP Studio, Format Converter, Calculators & Backup' },
-  ];
-  const q = state.dashSearch.trim().toLowerCase();
-  const filtered = q ? hubs.filter(c => (dict[c.id] || c.id).toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q)) : hubs;
   const isDarkTheme = ['dark', 'oled'].includes(state.theme);
 
+  const hubs = [
+    { id: 'docs-scanner', title: 'Passport & ID Scanner', icon: '📷', c1: '#6d28d9', c2: '#a855f7', bg: 'linear-gradient(145deg, #f5f3ff 0%, #ede9fe 100%)', tag: 'PASSPORT & ID', desc: 'India/USA/Visa/PAN, AI BG Scan, 24 Colors & 42/A4' },
+    { id: 'photo-to-pdf', title: 'Photo to PDF & Tools', icon: '📄', c1: '#0284c7', c2: '#38bdf8', bg: 'linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 100%)', tag: 'SCAN & PDF', desc: 'Smart Scan, ID Card, Crop, Merge, Resizer & Text Edit' },
+    { id: 'pdf-print', title: 'PDF & 4×4 Print Studio', icon: '📕', c1: '#dc2626', c2: '#ef4444', bg: 'linear-gradient(145deg, #fef2f2 0%, #fee2e2 100%)', tag: 'PDF PRINT', desc: 'A4 4×4 (16/Sheet), 2-up, Booklet, Poster & Rotate' },
+    { id: 'office-hub', title: 'MS Office Suite', icon: '📊', c1: '#059669', c2: '#10b981', bg: 'linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%)', tag: 'OFFICE', desc: 'Excel (130+ Formulas), Word (Hindi/Voice), PPT & Notes' },
+    { id: 'shop-hub', title: 'Shop & GST Billing', icon: '🧾', c1: '#15803d', c2: '#22c55e', bg: 'linear-gradient(145deg, #f0fdf4 0%, #dcfce7 100%)', tag: 'SHOP & BILL', desc: 'GST Invoice, UPI QR, Bio-Data, Legal & Certificates' },
+    { id: 'creative-hub', title: 'Creative Photo Studio', icon: '🎨', c1: '#b45309', c2: '#f59e0b', bg: 'linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%)', tag: 'CREATIVE', desc: 'Photoshop Pro, GIF Maker, Posters, Sign & Stamp' },
+    { id: 'utils-hub', title: 'Files, Vault & Utilities', icon: '🧰', c1: '#1d4ed8', c2: '#3b82f6', bg: 'linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%)', tag: 'UTILITIES', desc: 'File Manager, ZIP, Calculators, Vault & Backup' }
+  ];
+
+  // Master directory of EVERY feature inside MahaOffice PRO+ (with Hindi/Hinglish search keywords)
+  const ALL_FEATURES = [
+    // Scan & ID
+    { id: 'f-smart-scan', name: 'Smart Scan', cat: 'Scan & ID', icon: '📷', bg: '#dbeafe', badge: 'HD', open: { mod: 'photo-to-pdf', p2p: 'smart-scan' }, kw: 'scan document camera page auto crop filter notes' },
+    { id: 'f-scan-id', name: 'ID Card Scan', cat: 'Scan & ID', icon: '🪪', bg: '#ccfbf1', badge: 'A4', open: { mod: 'photo-to-pdf', p2p: 'scan-id' }, kw: 'aadhaar aadhar pan voter dl driving license passport front back both side id card actual size' },
+    { id: 'f-passport', name: 'Passport Photo', cat: 'Scan & ID', icon: '🧑‍💼', bg: '#ede9fe', badge: '40+', open: { mod: 'docs-scanner' }, kw: 'passport size photo visa india usa pan dop name date 42 sheet background color' },
+    { id: 'f-exam-merge', name: 'Exam Photo+Sign', cat: 'Scan & ID', icon: '🎓', bg: '#e0e7ff', badge: 'KB', open: { mod: 'photo-to-pdf', p2p: 'exam-merger' }, kw: 'ssc exam form photo signature merge join 20kb 50kb upsc railway police' },
+    { id: 'f-pvc-sheet', name: 'PVC Card Sheet', cat: 'Scan & ID', icon: '💳', bg: '#ccfbf1', badge: '8/A4', open: { mod: 'photo-to-pdf', p2p: 'pvc-sheet' }, kw: 'pvc card print sheet 8 cards a4 aadhaar pan cutter' },
+    { id: 'f-photo-stamp', name: 'Date/Loc Stamp', cat: 'Scan & ID', icon: '🕒', bg: '#fef3c7', badge: 'GPS', open: { mod: 'photo-to-pdf', p2p: 'photo-stamp' }, kw: 'timestamp date location gps watermark photo stamp' },
+
+    // Image & CAD
+    { id: 'f-pte', name: 'Photo Text Edit', cat: 'Image & CAD', icon: '✏️', bg: '#fce7f3', badge: 'NEW', open: { mod: 'photo-to-pdf', p2p: 'photo-text-edit' }, kw: 'photo text editor edit text on image same format change name date bill certificate jpg png webp' },
+    { id: 'f-vec', name: 'DXF/SVG/AI/PLT', cat: 'Image & CAD', icon: '📐', bg: '#fef3c7', badge: 'CAD', open: { mod: 'photo-to-pdf', p2p: 'vector-cad' }, kw: 'dxf svg ai plt bmp png vector cad autocad plotter background remover bg remove jpg webp' },
+    { id: 'f-resizer', name: 'PDF/Photo Resize', cat: 'Image & CAD', icon: '⚖️', bg: '#dcfce7', badge: 'KB/MB', open: { mod: 'photo-to-pdf', p2p: 'pdf-photo-resizer' }, kw: 'pdf resizer photo resizer size kam size chhota kb mb compress no pixelate hd exact size 20kb 50kb 100kb 200kb 500kb 1mb' },
+    { id: 'f-px', name: 'PX/KB Resizer', cat: 'Image & CAD', icon: '📏', bg: '#dbeafe', badge: 'PX', open: { mod: 'photo-to-pdf', p2p: 'px-resizer' }, kw: 'pixel size dimension 213x213 200x230 140x60 pan photo sign resize' },
+    { id: 'f-photoshop', name: 'Photoshop Pro', cat: 'Image & CAD', icon: '🎨', bg: '#ffedd5', badge: 'PRO', open: { mod: 'creative-hub', hub: 'creative', sub: 'photoshop-pro' }, kw: 'photoshop edit image crop brightness filter layer brush bg remover object remover' },
+    { id: 'f-sig-ext', name: 'Sign Extractor', cat: 'Image & CAD', icon: '✒️', bg: '#e0e7ff', badge: 'PNG', open: { mod: 'photo-to-pdf', p2p: 'sig-extract' }, kw: 'signature sign stamp extract transparent png' },
+    { id: 'f-ocr', name: 'Photo to Text', cat: 'Image & CAD', icon: '🔤', bg: '#dcfce7', badge: 'OCR', open: { mod: 'photo-to-pdf', p2p: 'ocr-scan' }, kw: 'ocr image to text photo se text copy read aloud' },
+    { id: 'f-gif', name: 'GIF Animator', cat: 'Image & CAD', icon: '🎬', bg: '#fef3c7', badge: 'GIF', open: { mod: 'creative-hub', hub: 'creative', sub: 'animator-studio' }, kw: 'gif animation maker video slides' },
+    { id: 'f-poster', name: 'Festival Poster', cat: 'Image & CAD', icon: '🎉', bg: '#fce7f3', badge: 'ART', open: { mod: 'creative-hub', hub: 'creative', sub: 'posters' }, kw: 'festival banner poster wishing card diwali holi' },
+    { id: 'f-batchwm', name: 'Batch Watermark', cat: 'Image & CAD', icon: '💧', bg: '#e0f2fe', badge: 'WM', open: { mod: 'creative-hub', hub: 'creative', sub: 'batchwm' }, kw: 'watermark stamp logo multiple photos batch' },
+    { id: 'f-qr', name: 'QR Generator', cat: 'Image & CAD', icon: '📱', bg: '#dcfce7', badge: 'QR', open: { mod: 'photo-to-pdf', p2p: 'qr-tool' }, kw: 'qr code scanner generator upi link wifi' },
+
+    // PDF Tools
+    { id: 'f-img2pdf', name: 'Photo to PDF', cat: 'PDF Tools', icon: '📄', bg: '#dbeafe', badge: 'HD', open: { mod: 'photo-to-pdf', p2p: 'hub' }, kw: 'photo to pdf jpg png image convert pdf' },
+    { id: 'f-pdf-print', name: 'PDF 4×4 Print', cat: 'PDF Tools', icon: '🖨️', bg: '#fee2e2', badge: '16/A4', open: { mod: 'pdf-print' }, kw: 'pdf print 4x4 16 page 2up 4up booklet poster a4' },
+    { id: 'f-merge', name: 'Merge PDF', cat: 'PDF Tools', icon: '🔀', bg: '#ffedd5', badge: 'PDF', open: { mod: 'photo-to-pdf', p2p: 'merge-pdf' }, kw: 'merge join combine pdf jodna' },
+    { id: 'f-split', name: 'Split PDF', cat: 'PDF Tools', icon: '✂️', bg: '#fef3c7', badge: 'PDF', open: { mod: 'photo-to-pdf', p2p: 'split-pdf' }, kw: 'split cut separate extract pages pdf alag' },
+    { id: 'f-compress', name: 'Compress KB', cat: 'PDF Tools', icon: '🗜️', bg: '#fee2e2', badge: 'KB', open: { mod: 'photo-to-pdf', p2p: 'compress' }, kw: 'compress reduce size pdf photo kb mb' },
+    { id: 'f-booklet', name: 'PDF Booklet', cat: 'PDF Tools', icon: '📖', bg: '#e0e7ff', badge: 'A4', open: { mod: 'photo-to-pdf', p2p: 'pdf-booklet' }, kw: 'booklet magazine fold staple print pdf' },
+    { id: 'f-lock', name: 'Lock PDF', cat: 'PDF Tools', icon: '🔒', bg: '#dbeafe', badge: 'PASS', open: { mod: 'photo-to-pdf', p2p: 'lock-pdf' }, kw: 'lock password protect encrypt pdf' },
+    { id: 'f-unlock', name: 'Unlock PDF', cat: 'PDF Tools', icon: '🔓', bg: '#dcfce7', badge: 'OPEN', open: { mod: 'photo-to-pdf', p2p: 'unlock-pdf' }, kw: 'unlock remove password decrypt pdf' },
+    { id: 'f-pdf2img', name: 'PDF to Photo', cat: 'PDF Tools', icon: '🖼️', bg: '#fce7f3', badge: 'JPG', open: { mod: 'photo-to-pdf', p2p: 'pdf2img' }, kw: 'pdf to image jpg png photo convert' },
+    { id: 'f-pdf2word', name: 'PDF to Word', cat: 'PDF Tools', icon: '📝', bg: '#dbeafe', badge: 'DOCX', open: { mod: 'photo-to-pdf', p2p: 'pdf2word' }, kw: 'pdf to word docx doc edit convert' },
+    { id: 'f-pdf2ppt', name: 'PDF to PPT', cat: 'PDF Tools', icon: '📽️', bg: '#ffedd5', badge: 'PPT', open: { mod: 'photo-to-pdf', p2p: 'pdf2ppt' }, kw: 'pdf to ppt powerpoint slides convert' },
+    { id: 'f-docx2pdf', name: 'Word to PDF', cat: 'PDF Tools', icon: '📘', bg: '#dbeafe', badge: 'PDF', open: { mod: 'photo-to-pdf', p2p: 'docx2pdf' }, kw: 'word docx doc to pdf convert' },
+    { id: 'f-ppt2pdf', name: 'PPT to PDF', cat: 'PDF Tools', icon: '📙', bg: '#ffedd5', badge: 'PDF', open: { mod: 'photo-to-pdf', p2p: 'ppt2pdf' }, kw: 'ppt pptx powerpoint to pdf convert' },
+    { id: 'f-ppt2img', name: 'PPT to Photo', cat: 'PDF Tools', icon: '🎞️', bg: '#fef3c7', badge: 'JPG', open: { mod: 'photo-to-pdf', p2p: 'ppt2img' }, kw: 'ppt slides to image photo jpg' },
+    { id: 'f-formfill', name: 'PDF Form Fill', cat: 'PDF Tools', icon: '✍️', bg: '#ccfbf1', badge: 'FILL', open: { mod: 'photo-to-pdf', p2p: 'form-fill' }, kw: 'pdf form fill sign type on pdf' },
+    { id: 'f-voicepdf', name: 'Voice to PDF', cat: 'PDF Tools', icon: '🎤', bg: '#fee2e2', badge: 'MIC', open: { mod: 'photo-to-pdf', p2p: 'voice-pdf' }, kw: 'voice bolkar speech dictation mic to pdf' },
+    { id: 'f-importpdf', name: 'Import PDF', cat: 'PDF Tools', icon: '📂', bg: '#fef3c7', badge: 'OPEN', open: { mod: 'photo-to-pdf', p2p: 'import-pdf' }, kw: 'import open view edit pdf' },
+
+    // Office
+    { id: 'f-excel', name: 'Excel Pro', cat: 'Office', icon: '📊', bg: '#dcfce7', badge: 'XLSX', open: { mod: 'office-hub', hub: 'office', sub: 'excel' }, kw: 'excel spreadsheet sheet xlsx csv formula table hisab' },
+    { id: 'f-word', name: 'MS Word', cat: 'Office', icon: '📝', bg: '#dbeafe', badge: 'DOCX', open: { mod: 'office-hub', hub: 'office', sub: 'word' }, kw: 'word document docx typing hindi english letter application' },
+    { id: 'f-ppt', name: 'PowerPoint', cat: 'Office', icon: '📽️', bg: '#ffedd5', badge: 'PPTX', open: { mod: 'office-hub', hub: 'office', sub: 'powerpoint' }, kw: 'powerpoint ppt pptx presentation slide deck' },
+    { id: 'f-note', name: 'Notepad', cat: 'Office', icon: '🗒️', bg: '#fef3c7', badge: 'TXT', open: { mod: 'office-hub', hub: 'office', sub: 'notepad' }, kw: 'notepad notes text memo save' },
+    { id: 'f-exampaper', name: 'Exam Paper', cat: 'Office', icon: '📰', bg: '#e0e7ff', badge: '2-COL', open: { mod: 'photo-to-pdf', p2p: 'exam-paper' }, kw: 'exam question paper 2 column school test maker' },
+
+    // Shop & Forms
+    { id: 'f-gst', name: 'GST Invoice', cat: 'Shop & Forms', icon: '🧾', bg: '#dcfce7', badge: 'GST', open: { mod: 'shop-hub', hub: 'shop', sub: 'gst-bill' }, kw: 'gst bill invoice shop upi qr tax billing' },
+    { id: 'f-biodata', name: 'Biodata & CV', cat: 'Shop & Forms', icon: '📋', bg: '#fef3c7', badge: 'CV', open: { mod: 'photo-to-pdf', p2p: 'biodata-maker' }, kw: 'biodata resume cv marriage shadi job pdf maker' },
+    { id: 'f-visiting', name: 'Visiting Card', cat: 'Shop & Forms', icon: '💼', bg: '#dbeafe', badge: '10/A4', open: { mod: 'photo-to-pdf', p2p: 'visiting-card' }, kw: 'visiting business card 10 a4 print sheet' },
+    { id: 'f-receipt', name: 'Rent/Fee Receipt', cat: 'Shop & Forms', icon: '💰', bg: '#dcfce7', badge: 'PDF', open: { mod: 'photo-to-pdf', p2p: 'receipt-maker' }, kw: 'rent fee receipt raseed payment pdf' },
+    { id: 'f-cert', name: 'Certificates', cat: 'Shop & Forms', icon: '🏆', bg: '#fef3c7', badge: 'BULK', open: { mod: 'shop-hub', hub: 'shop', sub: 'cert-studio' }, kw: 'certificate bulk award school diploma maker' },
+    { id: 'f-legal', name: 'Legal Forms', cat: 'Shop & Forms', icon: '📜', bg: '#ede9fe', badge: 'FORM', open: { mod: 'shop-hub', hub: 'shop', sub: 'forms' }, kw: 'legal affidavit agreement application rent form' },
+    { id: 'f-vault', name: 'Doc Vault', cat: 'Shop & Forms', icon: '🗄️', bg: '#e0e7ff', badge: 'SAFE', open: { mod: 'photo-to-pdf', p2p: 'doc-vault' }, kw: 'vault safe customer document folder private' },
+    { id: 'f-files', name: 'Files & ZIP', cat: 'Shop & Forms', icon: '📦', bg: '#dbeafe', badge: 'ZIP', open: { mod: 'utils-hub', hub: 'utils', sub: 'file-manager' }, kw: 'files manager zip archive folder' },
+    { id: 'f-calc', name: 'Calculators', cat: 'Shop & Forms', icon: '🧮', bg: '#ccfbf1', badge: 'CALC', open: { mod: 'utils-hub', hub: 'utils', sub: 'super-tools' }, kw: 'calculator gst emi age bmi interest percentage' },
+    { id: 'f-backup', name: 'Backup/Restore', cat: 'Shop & Forms', icon: '🛡️', bg: '#dcfce7', badge: 'ZIP', open: { mod: 'utils-hub', hub: 'utils', sub: 'backup' }, kw: 'backup restore export import data' },
+    { id: 'f-settings', name: 'Settings & Theme', cat: 'Shop & Forms', icon: '⚙️', bg: '#f1f5f9', badge: 'APP', open: { mod: 'utils-hub', hub: 'utils', sub: 'settings' }, kw: 'settings dark mode theme pin lock language' }
+  ];
+
+  const cats = ['All', 'Scan & ID', 'Image & CAD', 'PDF Tools', 'Office', 'Shop & Forms'];
+  const curCat = state.dashCat || 'All';
+  const curQ = (state.dashSearch || '').trim().toLowerCase();
+
+  const openFeature = (f) => {
+    const o = f.open;
+    if (o.hub && o.sub) {
+      state.hubTabs[o.hub] = o.sub;
+      switchModule(o.mod);
+    } else if (o.p2p) {
+      if (typeof p2p !== 'undefined' && p2p) {
+        p2p.screen = o.p2p;
+        p2p.convTool = o.p2p;
+      }
+      switchModule(o.mod);
+    } else {
+      switchModule(o.mod);
+    }
+  };
+
+  const renderTileHtml = (f) => `
+    <button type="button" data-feat="${f.id}" style="display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 8px;border-radius:14px;border:1px solid ${isDarkTheme ? '#334155' : '#e2e8f0'};background:${isDarkTheme ? '#1e293b' : '#ffffff'};box-shadow:0 2px 6px rgba(15,23,42,0.05);cursor:pointer;position:relative;transition:transform 0.12s ease;">
+      ${f.badge ? `<span style="position:absolute;top:4px;right:4px;font-size:8.5px;font-weight:800;padding:1px 4px;border-radius:6px;background:${f.badge === 'NEW' ? '#ec4899' : (f.badge === 'CAD' ? '#d97706' : '#0f172a')};color:#fff;letter-spacing:0.2px;">${f.badge}</span>` : ''}
+      <span style="width:44px;height:44px;border-radius:13px;background:${f.bg};display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:inset 0 -2px 0 rgba(0,0,0,0.06);">${f.icon}</span>
+      <span style="font-size:11px;font-weight:700;color:${isDarkTheme ? '#f1f5f9' : '#0f172a'};line-height:1.2;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${f.name}</span>
+    </button>
+  `;
+
   root.innerHTML = `
-    <div class="hero-banner" style="border:2px solid #d4af37;padding:16px 18px;">
+    <div class="hero-banner" style="border:2px solid #d4af37;padding:14px 14px 12px;border-radius:16px;">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <img src="${document.getElementById('brandLogoImg')?.src || ''}" alt="MahaOffice PRO+ Logo" style="height:48px;width:48px;object-fit:cover;background:transparent;padding:0;border-radius:12px;border:2px solid #facc15;" />
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="${document.getElementById('brandLogoImg')?.src || ''}" alt="MahaOffice PRO+ Logo" style="height:44px;width:44px;object-fit:cover;background:transparent;padding:0;border-radius:11px;border:2px solid #facc15;" />
           <div>
-            <div style="display:flex;align-items:center;gap:8px;"><h1 style="margin:0;font-size:21px;color:#fff;">${dict.appTitle}</h1><span class="pro-badge">CLEAN PRO+</span></div>
-            <div style="font-size:12px;opacity:0.92;color:#fef3c7;">6 Clean Smart Hubs • 100% Offline &amp; Private</div>
+            <div style="display:flex;align-items:center;gap:6px;"><h1 style="margin:0;font-size:19px;color:#fff;">${dict.appTitle}</h1><span class="pro-badge">PRO+</span></div>
+            <div style="font-size:11.5px;opacity:0.92;color:#fef3c7;">${ALL_FEATURES.length} Offline Tools • 100% Private</div>
           </div>
         </div>
-        <button class="btn" style="background:linear-gradient(135deg,#a855f7,#6d28d9);color:#fff;border:none;font-weight:800;" id="dashQuickScanBtn">🪪 Passport Size Photo Maker</button>
+        <button class="btn" style="background:linear-gradient(135deg,#a855f7,#6d28d9);color:#fff;border:none;font-weight:800;font-size:12.5px;padding:8px 12px;border-radius:10px;" id="dashQuickScanBtn">🪪 Passport Maker</button>
       </div>
-      <div style="margin-top:12px;">
-        <input class="input" id="dashSearchInp" value="${state.dashSearch.replace(/"/g, '&quot;')}" placeholder="🔎 Search any tool (Scanner, Passport, Aadhaar, Object Remover, Excel, Word, PDF, GST)..." style="width:100%;background:rgba(255,255,255,0.97);color:#0f172a;border:none;padding:10px 14px;border-radius:10px;font-size:13px;" />
+      <div style="margin-top:10px;position:relative;display:flex;align-items:center;">
+        <input class="input" id="dashSearchInp" value="${(state.dashSearch || '').replace(/"/g, '&quot;')}" placeholder="🔎 Kuch bhi search karo (PDF, KB, DXF, Edit Text, Aadhaar, GST, Excel...)" autocomplete="off" style="width:100%;background:#ffffff;color:#0f172a;border:2px solid #facc15;padding:10px 38px 10px 13px;border-radius:12px;font-size:14.5px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,0.16);" />
+        <button type="button" id="dashSearchClear" title="Clear" style="position:absolute;right:8px;border:none;background:#e2e8f0;color:#0f172a;width:24px;height:24px;border-radius:999px;font-size:13px;font-weight:800;cursor:pointer;display:${curQ ? 'inline-flex' : 'none'};align-items:center;justify-content:center;">✕</button>
       </div>
     </div>
 
+    <!-- Live Search Results (shown immediately when typing anything) -->
+    <div id="dashSearchPanel" style="display:${curQ ? 'block' : 'none'};margin:10px 0 14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px;">
+        <div id="dashSearchCount" style="font-size:12.5px;font-weight:800;color:${isDarkTheme ? '#e2e8f0' : '#0f172a'};"></div>
+        <button type="button" id="dashSearchReset" style="border:none;background:none;color:#2563eb;font-size:12px;font-weight:700;cursor:pointer;">Show All</button>
+      </div>
+      <div id="dashSearchGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;"></div>
+    </div>
+
+    <!-- All Features Section (ALWAYS visible on Dashboard with Category Chips & Proper Icons) -->
+    <div id="dashAllWrap" style="margin:12px 0 14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px;">
+        <div style="font-size:14px;font-weight:800;color:${isDarkTheme ? '#f8fafc' : '#0f172a'};">✨ All Features (${ALL_FEATURES.length} Tools)</div>
+        <span style="font-size:11px;font-weight:700;color:#16a34a;">100% Offline</span>
+      </div>
+      <div id="dashCatBar" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none;">
+        ${cats.map(cat => `
+          <button type="button" class="dash-cat-chip" data-cat="${cat}" style="flex-shrink:0;padding:6px 12px;border-radius:999px;border:1.5px solid ${curCat === cat ? '#2563eb' : (isDarkTheme ? '#334155' : '#cbd5e1')};background:${curCat === cat ? '#2563eb' : (isDarkTheme ? '#1e293b' : '#ffffff')};color:${curCat === cat ? '#ffffff' : (isDarkTheme ? '#e2e8f0' : '#334155')};font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">${cat}</button>
+        `).join('')}
+      </div>
+      <div id="dashAllGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:6px;"></div>
+    </div>
+
+    <!-- Clean Smart Hubs -->
+    <div style="font-size:13.5px;font-weight:800;color:${isDarkTheme ? '#f8fafc' : '#0f172a'};margin:14px 2px 8px;">📂 Main Hubs</div>
     <div class="dash-2col">
-      ${filtered.map(c => `
+      ${hubs.map(c => `
         <button class="mod-card lux-jewel-card" data-open="${c.id}" style="background:${isDarkTheme ? 'linear-gradient(155deg,#111827,#1e293b)' : c.bg};border-left:5px solid ${c.c1};">
           <div style="display:flex;justify-content:space-between;align-items:center;width:100%;gap:6px;">
             <div class="lux-jewel-icon" style="background:linear-gradient(135deg,${c.c1},${c.c2});">${c.icon}</div>
             <span class="cc-tag" style="background:linear-gradient(135deg,${c.c1},${c.c2});">${c.tag}</span>
           </div>
-          <div style="font-weight:800;font-size:15px;color:${isDarkTheme ? '#f8fafc' : '#0f172a'};text-align:left;">${dict[c.id] || c.id}</div>
-          <div style="font-size:12px;color:${isDarkTheme ? '#cbd5e1' : '#334155'};line-height:1.45;text-align:left;">${c.desc}</div>
+          <div style="font-weight:800;font-size:14.5px;color:${isDarkTheme ? '#f8fafc' : '#0f172a'};text-align:left;">${c.title}</div>
+          <div style="font-size:11.5px;color:${isDarkTheme ? '#cbd5e1' : '#334155'};line-height:1.4;text-align:left;">${c.desc}</div>
         </button>
       `).join('')}
     </div>
@@ -4960,16 +5188,84 @@ function renderDashboard(root) {
     </div>
   `;
 
+  const bindFeatureClicks = (container) => {
+    container?.querySelectorAll('[data-feat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const feat = ALL_FEATURES.find(x => x.id === btn.dataset.feat);
+        if (feat) openFeature(feat);
+      });
+    });
+  };
+
+  const updateDashGrids = () => {
+    const q = (state.dashSearch || '').trim().toLowerCase();
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const panel = document.getElementById('dashSearchPanel');
+    const clearBtn = document.getElementById('dashSearchClear');
+    const sGrid = document.getElementById('dashSearchGrid');
+    const sCount = document.getElementById('dashSearchCount');
+    const allWrap = document.getElementById('dashAllWrap');
+    const allGrid = document.getElementById('dashAllGrid');
+
+    if (clearBtn) clearBtn.style.display = q ? 'inline-flex' : 'none';
+
+    if (q) {
+      const hits = ALL_FEATURES.filter(f => {
+        const hay = `${f.name} ${f.cat} ${f.badge || ''} ${f.kw}`.toLowerCase();
+        return tokens.every(tk => hay.includes(tk));
+      });
+      if (panel) panel.style.display = 'block';
+      if (allWrap) allWrap.style.display = 'none';
+      if (sCount) sCount.textContent = hits.length ? `🔎 ${hits.length} tool${hits.length > 1 ? 's' : ''} mil gaye` : `😕 "${state.dashSearch}" ke liye koi exact tool nahi mila`;
+      if (sGrid) {
+        sGrid.innerHTML = hits.length
+          ? hits.map(renderTileHtml).join('')
+          : `<div style="grid-column:1/-1;padding:16px;text-align:center;border-radius:12px;background:${isDarkTheme ? '#1e293b' : '#f8fafc'};border:1px dashed #cbd5e1;font-size:13px;color:${isDarkTheme ? '#cbd5e1' : '#475569'};">Try: <b>PDF</b>, <b>Size</b>, <b>DXF</b>, <b>Edit Text</b>, <b>Passport</b>, <b>Aadhaar</b>, <b>GST</b>, <b>Word</b>, <b>Excel</b></div>`;
+        bindFeatureClicks(sGrid);
+      }
+    } else {
+      if (panel) panel.style.display = 'none';
+      if (allWrap) allWrap.style.display = 'block';
+      const activeCat = state.dashCat || 'All';
+      const list = activeCat === 'All' ? ALL_FEATURES : ALL_FEATURES.filter(f => f.cat === activeCat);
+      if (allGrid) {
+        allGrid.innerHTML = list.map(renderTileHtml).join('');
+        bindFeatureClicks(allGrid);
+      }
+    }
+  };
+
+  updateDashGrids();
+
   root.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => switchModule(el.dataset.open)));
+  root.querySelectorAll('.dash-cat-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      state.dashCat = chip.dataset.cat;
+      root.querySelectorAll('.dash-cat-chip').forEach(c => {
+        const active = c.dataset.cat === state.dashCat;
+        c.style.background = active ? '#2563eb' : (isDarkTheme ? '#1e293b' : '#ffffff');
+        c.style.color = active ? '#ffffff' : (isDarkTheme ? '#e2e8f0' : '#334155');
+        c.style.borderColor = active ? '#2563eb' : (isDarkTheme ? '#334155' : '#cbd5e1');
+      });
+      updateDashGrids();
+    });
+  });
+
   document.getElementById('dashQuickScanBtn')?.addEventListener('click', () => switchModule('docs-scanner'));
   document.getElementById('dashFooterShare')?.addEventListener('click', openShareModal);
+
   const sInp = document.getElementById('dashSearchInp');
   sInp?.addEventListener('input', e => {
     state.dashSearch = e.target.value;
-    renderDashboard(root);
-    const n = document.getElementById('dashSearchInp');
-    if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+    updateDashGrids();
   });
+  const resetSearch = () => {
+    state.dashSearch = '';
+    if (sInp) { sInp.value = ''; sInp.focus(); }
+    updateDashGrids();
+  };
+  document.getElementById('dashSearchClear')?.addEventListener('click', resetSearch);
+  document.getElementById('dashSearchReset')?.addEventListener('click', resetSearch);
 }
 
 // ============================================================================
