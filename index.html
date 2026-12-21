@@ -5097,6 +5097,12 @@ function switchModule(modId, pushHistory = true) {
     return;
   }
   playSoftClick(660);
+  const wasDashboard = (state.activeMod === 'dashboard');
+  const prevMainEl = document.getElementById('mainView');
+  if (wasDashboard && modId !== 'dashboard') {
+    if (prevMainEl) state.dashScrollY = prevMainEl.scrollTop;
+    state.dashWinScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  }
   if (pushHistory && modId !== state.activeMod) {
     state.navHistory.push(state.activeMod);
     if (state.navHistory.length > 40) state.navHistory.shift();
@@ -5106,8 +5112,31 @@ function switchModule(modId, pushHistory = true) {
   renderSidebar();
   renderMain();
   const mainViewEl = document.getElementById('mainView');
-  if (mainViewEl) mainViewEl.scrollTop = 0;
-  try { window.scrollTo(0, 0); } catch {}
+  if (modId === 'dashboard' && !wasDashboard) {
+    // Returning to dashboard: restore exact scroll position & focus last clicked tool
+    const sy = state.dashScrollY || 0;
+    const wy = state.dashWinScrollY || 0;
+    const restoreScroll = () => {
+      if (mainViewEl) mainViewEl.scrollTop = sy;
+      try { window.scrollTo(0, wy); } catch {}
+      if (state.lastFeatId && mainViewEl) {
+        const tile = mainViewEl.querySelector(`button[data-feat="${state.lastFeatId}"]`);
+        if (tile) {
+          if (sy === 0 && wy === 0) {
+            try { tile.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch {}
+          }
+          const origShadow = tile.style.boxShadow;
+          tile.style.boxShadow = '0 0 0 3px #f59e0b, 0 4px 12px rgba(245,158,11,0.35)';
+          setTimeout(() => { tile.style.boxShadow = origShadow; }, 1400);
+        }
+      }
+    };
+    restoreScroll();
+    try { requestAnimationFrame(restoreScroll); } catch {}
+  } else {
+    if (mainViewEl) mainViewEl.scrollTop = 0;
+    try { window.scrollTo(0, 0); } catch {}
+  }
   updateBackBtn();
   document.getElementById('statusLeft').textContent = `MahaOffice • Active: ${I18N[state.lang][modId] || modId}`;
 }
@@ -5270,6 +5299,10 @@ function renderDashboard(root) {
 
   const CONV_IDS = ['pdf2jpg','pdf2word','pdf2ppt','docx2pdf','ppt2pdf','ppt2img','merge-pdf','split-pdf','lock-pdf','unlock-pdf','import-pdf','print-pdf'];
   const openFeature = (f) => {
+    state.lastFeatId = f.id;
+    const _mv = document.getElementById('mainView');
+    if (_mv) state.dashScrollY = _mv.scrollTop;
+    state.dashWinScrollY = window.scrollY || document.documentElement.scrollTop || 0;
     const o = f.open;
     if (o.hub && o.sub) {
       state.hubTabs[o.hub] = o.sub;
@@ -18722,7 +18755,7 @@ window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
   showToast('✓ MahaOffice installed on your device!');
 });
-const MAHA_BUILD_VER = '2026.12.21.5';
+const MAHA_BUILD_VER = '2026.12.21.6';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   try {
     if (localStorage.getItem('maha_build_ver') !== MAHA_BUILD_VER) {
