@@ -6377,7 +6377,7 @@ function renderPhotoToPdf(root) {
       r.onload = (ev) => { const im = new Image(); im.onload = () => { loadedSigImg = im; renderSigExtract(); }; im.src = ev.target.result; };
       r.readAsDataURL(f);
     };
-    document.getElementById('sigExBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('sigExBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('sigExCam')?.addEventListener('change', (e) => onSigFile(e.target.files));
     document.getElementById('sigExFile')?.addEventListener('change', (e) => onSigFile(e.target.files));
     document.getElementById('sigExInkSel')?.addEventListener('change', renderSigExtract);
@@ -6421,7 +6421,7 @@ function renderPhotoToPdf(root) {
       cv.getContext('2d').drawImage(gen, 0, 0);
     };
     paintQr();
-    document.getElementById('qrBackBtn')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('qrBackBtn')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('qrTxtInp')?.addEventListener('input', (e) => { p2p.qrText = e.target.value; paintQr(); });
     document.getElementById('qrDlBtn')?.addEventListener('click', () => {
       const cv = document.getElementById('qrOutCv'); if (!cv) return;
@@ -6482,7 +6482,7 @@ function renderPhotoToPdf(root) {
       };
       r.readAsDataURL(f);
     };
-    document.getElementById('ocrBackBtn')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('ocrBackBtn')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('ocrCamInp')?.addEventListener('change', (e) => handleOcrImg(e.target.files));
     document.getElementById('ocrFileInp')?.addEventListener('change', (e) => handleOcrImg(e.target.files));
     document.getElementById('ocrCopyBtn')?.addEventListener('click', () => {
@@ -6519,7 +6519,7 @@ function renderPhotoToPdf(root) {
         </div>
       </div>
     `;
-    document.getElementById('bkpBackBtn')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('bkpBackBtn')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('bkpDlZipBtn')?.addEventListener('click', () => {
       const files = [
         { name: 'mahaoffice-backup.json', data: JSON.stringify({ recent, savedSig: localStorage.getItem(SAVED_SIG_KEY) || '', theme: localStorage.getItem('mahaoffice_theme_v1') || 'light' }, null, 2) }
@@ -6633,7 +6633,7 @@ function renderPhotoToPdf(root) {
       r.onload = (ev) => { const im = new Image(); im.onload = () => cb(im); im.src = ev.target.result; };
       r.readAsDataURL(f);
     };
-    document.getElementById('exmBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('exmBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('exmPhotoInp')?.addEventListener('change', (e) => loadImgTo(e.target.files, im => { pImg = im; drawExam(); }));
     document.getElementById('exmSignInp')?.addEventListener('change', (e) => loadImgTo(e.target.files, im => { sImg = im; drawExam(); }));
     document.getElementById('exmNameInp')?.addEventListener('input', drawExam);
@@ -6694,7 +6694,7 @@ function renderPhotoToPdf(root) {
       cv.getContext('2d').drawImage(buildPvcA4(560), 0, 0, cv.width, cv.height);
     };
     drawPvc();
-    document.getElementById('pvcBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('pvcBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('pvcClrBtn')?.addEventListener('click', () => { p2p.pvcCards = []; renderPhotoToPdf(root); });
     document.getElementById('pvcAddInp')?.addEventListener('change', (e) => {
       const fs = Array.from(e.target.files || []);
@@ -6785,7 +6785,7 @@ function renderPhotoToPdf(root) {
       ctx.textAlign = 'right'; ctx.fillText('Signature', 1140, 1620);
       return c;
     };
-    document.getElementById('bioBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('bioBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('bioPdfBtn')?.addEventListener('click', () => {
       const a4 = buildBioCanvas();
       downloadBytes(buildImagesToPDF([{ width: a4.width, height: a4.height, jpegBytes: dataUrlToUint8(a4.toDataURL('image/jpeg', 0.94)) }], 'A4'), 'MahaOffice-Biodata.pdf', 'application/pdf');
@@ -6820,7 +6820,7 @@ function renderPhotoToPdf(root) {
       </div>
     `;
     let rec = null;
-    document.getElementById('vcBack')?.addEventListener('click', () => { if (rec) try { rec.stop(); } catch {} p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('vcBack')?.addEventListener('click', () => { if (rec) try { rec.stop(); } catch {} goBackScreen(); });
     document.getElementById('vcMicBtn')?.addEventListener('click', () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) { showToast('Mic speech recognition browser mein available nahi — direct type karein.'); return; }
@@ -6878,7 +6878,7 @@ function renderPhotoToPdf(root) {
         </div>
       </div>
     `;
-    document.getElementById('mgrBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('mgrBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('mgrPdfInp')?.addEventListener('change', async (e) => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
       const ext = await extractPdfPagesOffline(await f.arrayBuffer(), f.name);
@@ -6918,7 +6918,7 @@ function renderPhotoToPdf(root) {
         </div>
       </div>
     `;
-    document.getElementById('prvBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('prvBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('prvInp')?.addEventListener('change', async (e) => {
       const f = e.target.files && e.target.files[0]; if (!f || !window.PDFLib) return;
       const doc = await window.PDFLib.PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
@@ -6972,7 +6972,7 @@ function renderPhotoToPdf(root) {
         </div>
       </div>
     `;
-    document.getElementById('billBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('billBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('billAddBtn')?.addEventListener('click', () => {
       const shop = (document.getElementById('billShop')?.value || '').trim() || 'Store Bill';
       const amount = Number(document.getElementById('billAmt')?.value || 0);
@@ -7081,7 +7081,7 @@ function renderPhotoToPdf(root) {
       ctx.fillText('Authorized Signatory', 1160, 1640);
       return c;
     };
-    document.getElementById('gstBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('gstBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('gstAddRowBtn')?.addEventListener('click', () => { items.push({ desc: 'Item', qty: 1, rate: 100, gst: 18 }); renderPhotoToPdf(root); });
     root.querySelectorAll('[data-gstf]').forEach(inp => inp.addEventListener('input', () => {
       const i = parseInt(inp.dataset.gsti, 10), f = inp.dataset.gstf;
@@ -7136,7 +7136,7 @@ function renderPhotoToPdf(root) {
       ctx.fillStyle = '#475569'; ctx.font = '32px sans-serif'; ctx.fillText(`Contact: ${document.getElementById('upiMob')?.value || ''}`, 620, 1300);
       return c;
     };
-    document.getElementById('upiBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('upiBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('upiPdfBtn')?.addEventListener('click', () => {
       const a4 = buildPoster();
       downloadBytes(buildImagesToPDF([{ width: a4.width, height: a4.height, jpegBytes: dataUrlToUint8(a4.toDataURL('image/jpeg', 0.94)) }], 'A4'), 'MahaOffice-UPI-Poster.pdf', 'application/pdf');
@@ -7189,7 +7189,7 @@ function renderPhotoToPdf(root) {
       });
     };
     drawForm();
-    document.getElementById('pfBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('pfBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('pfTxt')?.addEventListener('input', (e) => { fState.text = e.target.value; });
     root.querySelectorAll('[data-pfm]').forEach(b => b.addEventListener('click', () => { fState.mode = b.dataset.pfm; renderPhotoToPdf(root); }));
     document.getElementById('pfUndoBtn')?.addEventListener('click', () => { fState.items.pop(); drawForm(); });
@@ -7236,7 +7236,7 @@ Priya Singh</textarea>
         </div>
       </div>
     `;
-    document.getElementById('bcBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('bcBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('bcPdfBtn')?.addEventListener('click', () => {
       const org = document.getElementById('bcOrg')?.value || 'MahaIndustries';
       const crs = document.getElementById('bcCourse')?.value || 'Certificate of Achievement';
@@ -7295,7 +7295,7 @@ Priya Singh</textarea>
       </div>
     `;
     let pxImg = null;
-    document.getElementById('pxBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('pxBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('pxPreset')?.addEventListener('change', (e) => {
       const m = e.target.value.match(/^(\d+)x(\d+)x(\d+)$/);
       if (m) { document.getElementById('pxW').value = m[1]; document.getElementById('pxH').value = m[2]; document.getElementById('pxKb').value = m[3]; }
@@ -7381,7 +7381,7 @@ Q4. Explain the structure of an atom.</textarea>
       drawCol(qs.slice(mid), 650);
       return c;
     };
-    document.getElementById('epBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('epBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('epPdfBtn')?.addEventListener('click', () => {
       const a4 = buildPaper();
       downloadBytes(buildImagesToPDF([{ width: a4.width, height: a4.height, jpegBytes: dataUrlToUint8(a4.toDataURL('image/jpeg', 0.94)) }], 'A4'), 'MahaOffice-Question-Paper.pdf', 'application/pdf');
@@ -7432,7 +7432,7 @@ Q4. Explain the structure of an atom.</textarea>
         </div>
       </div>
     `;
-    document.getElementById('vlBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('vlBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('vlPinBtn')?.addEventListener('click', () => { if (window.showMahaPinLock) window.showMahaPinLock(true); });
     root.querySelectorAll('[data-vlfld]').forEach(b => b.addEventListener('click', () => { p2p.vaultFolder = b.dataset.vlfld; renderPhotoToPdf(root); }));
     document.getElementById('vlAddInp')?.addEventListener('change', async (e) => {
@@ -7518,7 +7518,7 @@ Q4. Explain the structure of an atom.</textarea>
       }
       return a4;
     };
-    document.getElementById('vc2Back')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('vc2Back')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('vc2PdfBtn')?.addEventListener('click', () => {
       const a4 = buildVisitingA4();
       downloadBytes(buildImagesToPDF([{ width: a4.width, height: a4.height, jpegBytes: dataUrlToUint8(a4.toDataURL('image/jpeg', 0.94)) }], 'A4'), 'MahaOffice-VisitingCards-10x.pdf', 'application/pdf');
@@ -7583,7 +7583,7 @@ Q4. Explain the structure of an atom.</textarea>
       ctx.fillText('Signature / Revenue Stamp', 1150, 770);
       return c;
     };
-    document.getElementById('recBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('recBack')?.addEventListener('click', () => { goBackScreen(); });
     root.querySelectorAll('[data-rectype]').forEach(b => b.addEventListener('click', () => { p2p.recType = b.dataset.rectype; renderPhotoToPdf(root); }));
     document.getElementById('recPdfBtn')?.addEventListener('click', () => {
       const cv = buildReceipt();
@@ -7616,7 +7616,7 @@ Q4. Explain the structure of an atom.</textarea>
         </div>
       </div>
     `;
-    document.getElementById('psBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('psBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('psInp')?.addEventListener('change', (e) => {
       const fs = Array.from(e.target.files || []);
       const loc = document.getElementById('psLoc')?.value || '';
@@ -7667,7 +7667,7 @@ Q4. Explain the structure of an atom.</textarea>
         </div>
       </div>
     `;
-    document.getElementById('bkBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('bkBack')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('bkInp')?.addEventListener('change', async (e) => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
       const ext = await extractPdfPagesOffline(await f.arrayBuffer(), f.name);
@@ -8053,7 +8053,7 @@ Q4. Explain the structure of an atom.</textarea>
       return true;
     };
 
-    document.getElementById('vcBackBtn')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('vcBackBtn')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('vcFileInp')?.addEventListener('change', (e) => onVcFile(e.target.files));
     document.getElementById('vcCamInp')?.addEventListener('change', (e) => onVcFile(e.target.files));
     document.getElementById('vcRmBgChk')?.addEventListener('change', (e) => { vc.removeBg = !!e.target.checked; recomputeVector(); });
@@ -11153,7 +11153,7 @@ Rahul Kumar, CCC Certification, 21-12-2026</textarea>
       </div>
     `;
 
-    document.getElementById('convBackBtn')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('convBackBtn')?.addEventListener('click', () => { goBackScreen(); });
 
     const parseRange = (str, total) => {
       const set = new Set();
@@ -11435,7 +11435,7 @@ Rahul Kumar, CCC Certification, 21-12-2026</textarea>
         </div>
       </div>
     `;
-    document.getElementById('idIntroBack')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('idIntroBack')?.addEventListener('click', () => { goBackScreen(); });
     root.querySelectorAll('[data-idcardtype]').forEach(b => b.addEventListener('click', () => {
       const k = b.dataset.idcardtype;
       p2p.idCardType = k;
@@ -11681,7 +11681,7 @@ Rahul Kumar, CCC Certification, 21-12-2026</textarea>
       if (p2p.applyFilterAll) p2p.pages.forEach(x => { x.filter = pg.filter; });
     });
 
-    document.getElementById('crpBackBtn')?.addEventListener('click', () => { p2p.screen = 'tools'; renderPhotoToPdf(root); });
+    document.getElementById('crpBackBtn')?.addEventListener('click', () => { goBackScreen(); });
     document.getElementById('crpAutoAllBtn')?.addEventListener('click', () => {
       p2p.pages.forEach(x => { autoCropPage(x); if (p2p.applyFilterAll) x.filter = pg.filter; });
       p2p.curIdx = 0; p2p.screen = 'review'; renderPhotoToPdf(root);
