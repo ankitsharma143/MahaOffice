@@ -7711,28 +7711,29 @@ Q4. Explain the structure of an atom.</textarea>
       bgR /= 4; bgG /= 4; bgB /= 4;
 
       const tolSq = (tol * 1.75) * (tol * 1.75);
-      const visited = new Uint8Array(w * h);
-      const stack = [];
-      const isBgPix = (idx4) => {
-        if (d[idx4 + 3] < 25) return true;
-        const dr = d[idx4] - bgR, dg = d[idx4 + 1] - bgG, db = d[idx4 + 2] - bgB;
-        return (dr * dr + dg * dg + db * db) <= tolSq;
-      };
-      for (let x = 0; x < w; x++) { stack.push(x, (h - 1) * w + x); }
-      for (let y = 0; y < h; y++) { stack.push(y * w, y * w + (w - 1)); }
-
-      while (stack.length) {
-        const p = stack.pop();
-        if (p < 0 || p >= w * h || visited[p]) continue;
+      const totalPx = w * h;
+      const visited = new Uint8Array(totalPx);
+      const stack = new Int32Array(totalPx);
+      let sp = 0;
+      const tryPush = (p) => {
+        if (visited[p]) return;
         visited[p] = 1;
         const i4 = p * 4;
-        if (!isBgPix(i4)) continue;
-        d[i4 + 3] = 0;
-        const x = p % w, y = (p - x) / w;
-        if (x > 0) stack.push(p - 1);
-        if (x < w - 1) stack.push(p + 1);
-        if (y > 0) stack.push(p - w);
-        if (y < h - 1) stack.push(p + w);
+        if (d[i4 + 3] < 25) { stack[sp++] = p; return; }
+        const dr = d[i4] - bgR, dg = d[i4 + 1] - bgG, db = d[i4 + 2] - bgB;
+        if ((dr * dr + dg * dg + db * db) <= tolSq) stack[sp++] = p;
+      };
+      for (let x = 0; x < w; x++) { tryPush(x); tryPush((h - 1) * w + x); }
+      for (let y = 1; y < h - 1; y++) { tryPush(y * w); tryPush(y * w + w - 1); }
+
+      while (sp > 0) {
+        const p = stack[--sp];
+        d[p * 4 + 3] = 0;
+        const x = p % w;
+        if (x > 0) tryPush(p - 1);
+        if (x < w - 1) tryPush(p + 1);
+        if (p >= w) tryPush(p - w);
+        if (p < totalPx - w) tryPush(p + w);
       }
       ctx.putImageData(id, 0, 0);
       return c;
@@ -13469,18 +13470,28 @@ let __mahaAiSegmenter = null;
 async function runAiPersonStickerCutout(sourceCanvas, bgColor) {
   const w = sourceCanvas.width, h = sourceCanvas.height;
   try {
+    if (window.__mahaAiUnavailable) throw new Error('offline-fast-fallback');
     if (!__mahaAiSegmenter) {
-      const visionMod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
-      const fileset = await visionMod.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-      __mahaAiSegmenter = await visionMod.ImageSegmenter.createFromOptions(fileset, {
-        baseOptions: {
-          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
-          delegate: 'CPU'
-        },
-        outputCategoryMask: false,
-        outputConfidenceMasks: true,
-        runningMode: 'IMAGE'
-      });
+      const loadAi = (async () => {
+        const visionMod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+        const fileset = await visionMod.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+        return await visionMod.ImageSegmenter.createFromOptions(fileset, {
+          baseOptions: {
+            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
+            delegate: 'CPU'
+          },
+          outputCategoryMask: false,
+          outputConfidenceMasks: true,
+          runningMode: 'IMAGE'
+        });
+      })();
+      const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error('AI timeout - fast fallback')), 3500));
+      try {
+        __mahaAiSegmenter = await Promise.race([loadAi, timeoutP]);
+      } catch (err) {
+        window.__mahaAiUnavailable = true;
+        throw err;
+      }
     }
     const res = __mahaAiSegmenter.segment(sourceCanvas);
     const mask = res.confidenceMasks && res.confidenceMasks[0] ? res.confidenceMasks[0].getAsFloat32Array() : null;
