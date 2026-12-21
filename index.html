@@ -5275,7 +5275,7 @@ function renderDashboard(root) {
       state.hubTabs[o.hub] = o.sub;
       switchModule(o.mod);
     } else if (o.p2p) {
-      if (typeof p2p !== 'undefined' && p2p) {
+      const p2p = state.p2pCfg || (state.p2pCfg = { screen: 'home', pages: [] }); if (p2p) {
         const t = o.p2p;
         if (t === 'smart-scan') {
           p2p.scanMode = 'docs';
@@ -5502,11 +5502,11 @@ function renderDashboard(root) {
     renderDashboard(root);
   });
   document.getElementById('dashShopProBtn')?.addEventListener('click', () => {
-    if (typeof p2p !== 'undefined' && p2p) { p2p.screen = 'shop-profile'; p2p.convTool = 'shop-profile'; }
+    const p2p = state.p2pCfg || (state.p2pCfg = { screen: 'home', pages: [] }); if (p2p) { p2p.screen = 'shop-profile'; p2p.convTool = 'shop-profile'; }
     switchModule('photo-to-pdf');
   });
   document.getElementById('dashBulkBtn')?.addEventListener('click', () => {
-    if (typeof p2p !== 'undefined' && p2p) { p2p.screen = 'bulk-proc'; p2p.convTool = 'bulk-proc'; }
+    const p2p = state.p2pCfg || (state.p2pCfg = { screen: 'home', pages: [] }); if (p2p) { p2p.screen = 'bulk-proc'; p2p.convTool = 'bulk-proc'; }
     switchModule('photo-to-pdf');
   });
   document.getElementById('dashQuickScanBtn')?.addEventListener('click', () => switchModule('docs-scanner'));
