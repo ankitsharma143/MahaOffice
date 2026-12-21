@@ -4210,6 +4210,89 @@ function uint8ToBase64(u8) {
   return btoa(bin);
 }
 
+// Real Offline IndexedDB Storage Engine (no 5MB localStorage limit)
+window.MahaIDB = (function () {
+  const DB_NAME = 'MahaOfficeProDB', STORE = 'files', VER = 1;
+  let dbPromise = null;
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+    dbPromise = new Promise((res) => {
+      try {
+        const req = indexedDB.open(DB_NAME, VER);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'key' });
+        };
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => res(null);
+      } catch { res(null); }
+    });
+    return dbPromise;
+  }
+  return {
+    async put(key, value) {
+      const db = await openDB();
+      if (!db) return false;
+      return new Promise((res) => {
+        try {
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put({ key, value, ts: Date.now() });
+          tx.oncomplete = () => res(true);
+          tx.onerror = () => res(false);
+        } catch { res(false); }
+      });
+    },
+    async get(key) {
+      const db = await openDB();
+      if (!db) return null;
+      return new Promise((res) => {
+        try {
+          const tx = db.transaction(STORE, 'readonly');
+          const req = tx.objectStore(STORE).get(key);
+          req.onsuccess = () => res(req.result ? req.result.value : null);
+          req.onerror = () => res(null);
+        } catch { res(null); }
+      });
+    },
+    async clear() {
+      const db = await openDB();
+      if (!db) return false;
+      return new Promise((res) => {
+        try {
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).clear();
+          tx.oncomplete = () => res(true);
+          tx.onerror = () => res(false);
+        } catch { res(false); }
+      });
+    }
+  };
+})();
+
+// Native Android Share Bridge (WhatsApp / Email / Drive) with Web Share & download fallback
+window.shareFileSmart = async function (bytes, filename, mime = 'application/octet-stream') {
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  if (window.MahaNative && typeof window.MahaNative.shareBase64File === 'function') {
+    try {
+      const b64 = uint8ToBase64(u8);
+      window.MahaNative.shareBase64File(b64, filename, mime);
+      return true;
+    } catch {}
+  }
+  try {
+    if (navigator.canShare && typeof File !== 'undefined') {
+      const file = new File([u8], filename, { type: mime });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+        return true;
+      }
+    }
+  } catch {}
+  downloadBytes(u8, filename, mime);
+  return false;
+};
+
 function downloadBytes(bytes, filename, mime = 'application/octet-stream') {
   if (window.MahaAds && typeof window.MahaAds.onExportCompleted === 'function') {
     try { window.MahaAds.onExportCompleted(); } catch {}
@@ -5069,17 +5152,17 @@ function renderDashboard(root) {
     { id: 'f-pdf-print', name: 'PDF 4×4 Print', cat: 'PDF Tools', icon: '🖨️', bg: '#fee2e2', badge: '16/A4', open: { mod: 'pdf-print' }, kw: 'pdf print 4x4 16 page 2up 4up booklet poster a4' },
     { id: 'f-merge', name: 'Merge PDF', cat: 'PDF Tools', icon: '🔀', bg: '#ffedd5', badge: 'PDF', open: { mod: 'photo-to-pdf', p2p: 'merge-pdf' }, kw: 'merge join combine pdf jodna' },
     { id: 'f-split', name: 'Split PDF', cat: 'PDF Tools', icon: '✂️', bg: '#fef3c7', badge: 'PDF', open: { mod: 'photo-to-pdf', p2p: 'split-pdf' }, kw: 'split cut separate extract pages pdf alag' },
-    { id: 'f-compress', name: 'Compress KB', cat: 'PDF Tools', icon: '🗜️', bg: '#fee2e2', badge: 'KB', open: { mod: 'photo-to-pdf', p2p: 'compress' }, kw: 'compress reduce size pdf photo kb mb' },
+    { id: 'f-compress', name: 'Compress KB', cat: 'PDF Tools', icon: '🗜️', bg: '#fee2e2', badge: 'KB', open: { mod: 'photo-to-pdf', p2p: 'pdf-photo-resizer' }, kw: 'compress reduce size pdf photo kb mb' },
     { id: 'f-booklet', name: 'PDF Booklet', cat: 'PDF Tools', icon: '📖', bg: '#e0e7ff', badge: 'A4', open: { mod: 'photo-to-pdf', p2p: 'pdf-booklet' }, kw: 'booklet magazine fold staple print pdf' },
     { id: 'f-lock', name: 'Lock PDF', cat: 'PDF Tools', icon: '🔒', bg: '#dbeafe', badge: 'PASS', open: { mod: 'photo-to-pdf', p2p: 'lock-pdf' }, kw: 'lock password protect encrypt pdf' },
     { id: 'f-unlock', name: 'Unlock PDF', cat: 'PDF Tools', icon: '🔓', bg: '#dcfce7', badge: 'OPEN', open: { mod: 'photo-to-pdf', p2p: 'unlock-pdf' }, kw: 'unlock remove password decrypt pdf' },
-    { id: 'f-pdf2img', name: 'PDF to Photo', cat: 'PDF Tools', icon: '🖼️', bg: '#fce7f3', badge: 'JPG', open: { mod: 'photo-to-pdf', p2p: 'pdf2img' }, kw: 'pdf to image jpg png photo convert' },
+    { id: 'f-pdf2img', name: 'PDF to Photo', cat: 'PDF Tools', icon: '🖼️', bg: '#fce7f3', badge: 'JPG', open: { mod: 'photo-to-pdf', p2p: 'pdf2jpg' }, kw: 'pdf to image jpg png photo convert' },
     { id: 'f-pdf2word', name: 'PDF to Word', cat: 'PDF Tools', icon: '📝', bg: '#dbeafe', badge: 'DOCX', open: { mod: 'photo-to-pdf', p2p: 'pdf2word' }, kw: 'pdf to word docx doc edit convert' },
     { id: 'f-pdf2ppt', name: 'PDF to PPT', cat: 'PDF Tools', icon: '📽️', bg: '#ffedd5', badge: 'PPT', open: { mod: 'photo-to-pdf', p2p: 'pdf2ppt' }, kw: 'pdf to ppt powerpoint slides convert' },
     { id: 'f-docx2pdf', name: 'Word to PDF', cat: 'PDF Tools', icon: '📘', bg: '#dbeafe', badge: 'PDF', open: { mod: 'photo-to-pdf', p2p: 'docx2pdf' }, kw: 'word docx doc to pdf convert' },
     { id: 'f-ppt2pdf', name: 'PPT to PDF', cat: 'PDF Tools', icon: '📙', bg: '#ffedd5', badge: 'PDF', open: { mod: 'photo-to-pdf', p2p: 'ppt2pdf' }, kw: 'ppt pptx powerpoint to pdf convert' },
     { id: 'f-ppt2img', name: 'PPT to Photo', cat: 'PDF Tools', icon: '🎞️', bg: '#fef3c7', badge: 'JPG', open: { mod: 'photo-to-pdf', p2p: 'ppt2img' }, kw: 'ppt slides to image photo jpg' },
-    { id: 'f-formfill', name: 'PDF Form Fill', cat: 'PDF Tools', icon: '✍️', bg: '#ccfbf1', badge: 'FILL', open: { mod: 'photo-to-pdf', p2p: 'form-fill' }, kw: 'pdf form fill sign type on pdf' },
+    { id: 'f-formfill', name: 'PDF Form Fill', cat: 'PDF Tools', icon: '✍️', bg: '#ccfbf1', badge: 'FILL', open: { mod: 'photo-to-pdf', p2p: 'pdf-form-fill' }, kw: 'pdf form fill sign type on pdf' },
     { id: 'f-voicepdf', name: 'Voice to PDF', cat: 'PDF Tools', icon: '🎤', bg: '#fee2e2', badge: 'MIC', open: { mod: 'photo-to-pdf', p2p: 'voice-pdf' }, kw: 'voice bolkar speech dictation mic to pdf' },
     { id: 'f-importpdf', name: 'Import PDF', cat: 'PDF Tools', icon: '📂', bg: '#fef3c7', badge: 'OPEN', open: { mod: 'photo-to-pdf', p2p: 'import-pdf' }, kw: 'import open view edit pdf' },
 
@@ -5113,6 +5196,7 @@ function renderDashboard(root) {
   const curCat = state.dashCat || 'All';
   const curQ = (state.dashSearch || '').trim().toLowerCase();
 
+  const CONV_IDS = ['pdf2jpg','pdf2word','pdf2ppt','docx2pdf','ppt2pdf','ppt2img','merge-pdf','split-pdf','lock-pdf','unlock-pdf','import-pdf','print-pdf'];
   const openFeature = (f) => {
     const o = f.open;
     if (o.hub && o.sub) {
@@ -5120,8 +5204,25 @@ function renderDashboard(root) {
       switchModule(o.mod);
     } else if (o.p2p) {
       if (typeof p2p !== 'undefined' && p2p) {
-        p2p.screen = o.p2p;
-        p2p.convTool = o.p2p;
+        const t = o.p2p;
+        if (t === 'smart-scan') {
+          p2p.scanMode = 'docs';
+          p2p.screen = 'scan';
+        } else if (t === 'scan-id') {
+          p2p.scanMode = 'idcard';
+          p2p.pages = [];
+          p2p.captureStage = 'front';
+          p2p.screen = 'id-intro';
+        } else if (CONV_IDS.includes(t)) {
+          p2p.convTool = t;
+          p2p.convTitle = f.name;
+          p2p.convResults = [];
+          p2p.convStatus = `${f.name} — Select file to convert offline`;
+          p2p.screen = 'converter';
+        } else {
+          p2p.convTool = t;
+          p2p.screen = t;
+        }
       }
       switchModule(o.mod);
     } else {
@@ -9454,8 +9555,9 @@ Q4. Explain the structure of an atom.</textarea>
       try { localStorage.setItem('maha_shop_profile_v1', JSON.stringify(next)); } catch {}
       const msg = document.getElementById('spfMsg'); if (msg) msg.textContent = '✅ Shop Profile saved offline!';
     });
-    document.getElementById('spfCleanCache')?.addEventListener('click', () => {
+    document.getElementById('spfCleanCache')?.addEventListener('click', async () => {
       try { localStorage.removeItem('maha_recent_v1'); } catch {}
+      try { if (window.MahaIDB) await window.MahaIDB.clear(); } catch {}
       renderPhotoToPdf(root);
     });
     return;
