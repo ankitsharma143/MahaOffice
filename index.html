@@ -5237,6 +5237,12 @@ function renderDashboard(root) {
     { id: 'f-bulk-proc', name: 'Bulk Processor', cat: 'PDF Tools', icon: '⚡', bg: '#fef3c7', badge: 'BULK', open: { mod: 'photo-to-pdf', p2p: 'bulk-proc' }, kw: 'bulk batch multiple photos watermark kb resize rename pdf' },
     { id: 'f-pdf-org', name: 'PDF Organizer', cat: 'PDF Tools', icon: '🗂️', bg: '#fee2e2', badge: 'SORT', open: { mod: 'photo-to-pdf', p2p: 'pdf-organizer' }, kw: 'pdf organize reorder move rotate delete blank page thumbnail' },
     { id: 'f-shop-pro', name: 'Shop Profile', cat: 'Shop & Forms', icon: '🏪', bg: '#dcfce7', badge: 'PRO', open: { mod: 'photo-to-pdf', p2p: 'shop-profile' }, kw: 'shop profile gstin upi feedback support rate storage cache clean ad free' },
+    { id: 'f-id-join', name: 'ID Smart Joiner', cat: 'Scan & ID', icon: '🪪', bg: '#ccfbf1', badge: 'PVC', open: { mod: 'photo-to-pdf', p2p: 'id-smart-join' }, kw: 'aadhaar aadhar pan voter front back join single page a4 pvc 85.6 54 mm' },
+    { id: 'f-emi-gst', name: 'EMI/Byaj/GST', cat: 'Shop & Forms', icon: '💹', bg: '#dcfce7', badge: 'SLIP', open: { mod: 'photo-to-pdf', p2p: 'emi-gst-slip' }, kw: 'emi loan interest byaj gst calculator slip pdf' },
+    { id: 'f-ats-cv', name: 'ATS Resume CV', cat: 'Shop & Forms', icon: '🧑‍💻', bg: '#dbeafe', badge: '3-TPL', open: { mod: 'photo-to-pdf', p2p: 'ats-resume' }, kw: 'resume cv job biodata template pdf ats modern' },
+    { id: 'f-app-tpl', name: 'Applications', cat: 'Office', icon: '📑', bg: '#fef3c7', badge: 'TPL', open: { mod: 'photo-to-pdf', p2p: 'app-templates' }, kw: 'application leave chhutti bank kyc police complaint affidavit notice template hindi english' },
+    { id: 'f-frame-fit', name: 'Photo Frame Fit', cat: 'Image & CAD', icon: '🖼️', bg: '#fce7f3', badge: 'FIT', open: { mod: 'photo-to-pdf', p2p: 'frame-fit' }, kw: 'frame fit no crop whatsapp status reel 9:16 16:9 1:1 4x6 5x7 a4 dp' },
+    { id: 'f-land-unit', name: 'Bigha/Gaj Calc', cat: 'Shop & Forms', icon: '🌾', bg: '#e0e7ff', badge: 'LAND', open: { mod: 'photo-to-pdf', p2p: 'land-unit' }, kw: 'bigha biswa gaj acre hectare sq ft land plot khet area converter up india' },
     { id: 'f-settings', name: 'Settings & Theme', cat: 'Shop & Forms', icon: '⚙️', bg: '#f1f5f9', badge: 'APP', open: { mod: 'utils-hub', hub: 'utils', sub: 'settings' }, kw: 'settings dark mode theme pin lock language' }
   ];
 
@@ -6251,7 +6257,7 @@ function renderPhotoToPdf(root) {
       if (t === 'img2pdf') { p2p.scanMode = 'docs'; document.getElementById('p2pQuickFileInp')?.click(); }
       else if (t === 'smart-scan') { p2p.scanMode = 'docs'; p2p.screen = 'scan'; renderPhotoToPdf(root); }
       else if (t === 'scan-id') { p2p.scanMode = 'idcard'; p2p.pages = []; p2p.captureStage = 'front'; p2p.screen = 'id-intro'; renderPhotoToPdf(root); }
-      else if (['sig-extract','qr-tool','ocr-scan','backup-zip','exam-merger','pvc-sheet','biodata-maker','voice-pdf','pdf-mgr','privacy-scrub','bill-tracker','gst-invoice','upi-poster','pdf-form-fill','bulk-cert','px-resizer','exam-paper','doc-vault','visiting-card','receipt-maker','photo-stamp','pdf-booklet','vector-cad','photo-text-edit','pdf-photo-resizer','doc-cleaner','sign-pad','bulk-proc','pdf-organizer','shop-profile'].includes(t)) {
+      else if (['sig-extract','qr-tool','ocr-scan','backup-zip','exam-merger','pvc-sheet','biodata-maker','voice-pdf','pdf-mgr','privacy-scrub','bill-tracker','gst-invoice','upi-poster','pdf-form-fill','bulk-cert','px-resizer','exam-paper','doc-vault','visiting-card','receipt-maker','photo-stamp','pdf-booklet','vector-cad','photo-text-edit','pdf-photo-resizer','doc-cleaner','sign-pad','bulk-proc','pdf-organizer','shop-profile','id-smart-join','emi-gst-slip','ats-resume','app-templates','frame-fit','land-unit'].includes(t)) {
         p2p.convTool = t; p2p.screen = t; renderPhotoToPdf(root);
       } else if (t === 'doodle' || t === 'add-text' || t === 'compress') {
         if (!p2p.pages.length) { p2p.scanMode = 'docs'; document.getElementById('p2pQuickFileInp')?.click(); }
@@ -9628,6 +9634,398 @@ Q4. Explain the structure of an atom.</textarea>
       try { if (window.MahaIDB) await window.MahaIDB.clear(); } catch {}
       renderPhotoToPdf(root);
     });
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AG: ID CARD SMART JOINER (FRONT + BACK -> EXACT 85.6×54mm A4)
+  // =========================================================================
+  if (p2p.screen === 'id-smart-join') {
+    const ij = p2p.idSmartJoin || (p2p.idSmartJoin = { front: null, back: null, clean: true, border: true, gapMm: 10 });
+    const renderSheet = () => {
+      // A4 at 150 DPI -> 1240 x 1754 px (5.9055 px/mm)
+      const pxPerMm = 1240 / 210;
+      const cw = Math.round(85.6 * pxPerMm), ch = Math.round(54 * pxPerMm);
+      const a4 = document.createElement('canvas'); a4.width = 1240; a4.height = 1754;
+      const ctx = a4.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 1240, 1754);
+      const drawCard = (im, x, y, label) => {
+        ctx.save();
+        if (im) {
+          ctx.drawImage(im, x, y, cw, ch);
+          if (ij.clean) {
+            const id = ctx.getImageData(x, y, cw, ch); const d = id.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const lum = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
+              if (lum > 205) { d[i] = d[i+1] = d[i+2] = 255; }
+              else {
+                for (let c = 0; c < 3; c++) d[i+c] = Math.min(255, Math.max(0, Math.round((d[i+c] - 110) * 1.15 + 115)));
+              }
+            }
+            ctx.putImageData(id, x, y);
+          }
+        } else {
+          ctx.fillStyle = '#f8fafc'; ctx.fillRect(x, y, cw, ch);
+          ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 24px Arial, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(label, x + cw/2, y + ch/2 + 8);
+        }
+        if (ij.border) {
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+          ctx.strokeRect(x, y, cw, ch); ctx.setLineDash([]);
+        }
+        ctx.restore();
+      };
+      const fx = Math.round((1240 - cw) / 2);
+      const fy = Math.round(140);
+      drawCard(ij.front, fx, fy, 'FRONT SIDE (85.6 × 54 mm)');
+      drawCard(ij.back, fx, fy + ch + Math.round(ij.gapMm * pxPerMm), 'BACK SIDE (85.6 × 54 mm)');
+      ctx.fillStyle = '#64748b'; ctx.font = '16px Arial, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Actual PVC Card Size • 100% Scale Print (85.6 × 54 mm)', 620, 1700);
+      return a4;
+    };
+    const drawPrev = () => {
+      const pv = document.getElementById('ijPrevCv'); if (!pv) return;
+      const sh = renderSheet(); pv.width = sh.width; pv.height = sh.height;
+      pv.getContext('2d').drawImage(sh, 0, 0);
+    };
+    root.innerHTML = `
+      <div class="p2p-top">
+        <button id="ijBack" class="p2p-iconbtn">←</button>
+        <div class="p2p-title">🪪 ID Smart Joiner (85.6×54 mm)</div>
+      </div>
+      <div class="p2p-card" style="margin:0 8px 10px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <label class="p2p-btn primary" style="cursor:pointer;">${ij.front ? '✅ Front Ready' : '📷 Front Photo'} <input id="ijFront" type="file" accept="image/*" style="display:none;"></label>
+          <label class="p2p-btn" style="cursor:pointer;background:#0f766e;color:#fff;">${ij.back ? '✅ Back Ready' : '📷 Back Photo'} <input id="ijBackFile" type="file" accept="image/*" style="display:none;"></label>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;">
+          <label><input id="ijClean" type="checkbox" ${ij.clean?'checked':''}> Auto White-Clean</label>
+          <label><input id="ijBorder" type="checkbox" ${ij.border?'checked':''}> Dotted Cut Border</label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+          <button id="ijDlPdf" class="p2p-btn primary" style="background:#dc2626;">📄 A4 Print PDF</button>
+          <button id="ijDlJpg" class="p2p-btn primary">📥 Save JPG</button>
+        </div>
+      </div>
+      <div class="p2p-card" style="margin:0 8px 14px;text-align:center;">
+        <canvas id="ijPrevCv" style="max-width:100%;height:auto;border:1px solid #cbd5e1;border-radius:8px;"></canvas>
+      </div>
+    `;
+    drawPrev();
+    const ld = (f, k) => { if (!f) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { ij[k] = im; renderPhotoToPdf(root); }; im.src = r.result; }; r.readAsDataURL(f); };
+    document.getElementById('ijBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('ijFront')?.addEventListener('change', e => ld(e.target.files?.[0], 'front'));
+    document.getElementById('ijBackFile')?.addEventListener('change', e => ld(e.target.files?.[0], 'back'));
+    document.getElementById('ijClean')?.addEventListener('change', e => { ij.clean = !!e.target.checked; drawPrev(); });
+    document.getElementById('ijBorder')?.addEventListener('change', e => { ij.border = !!e.target.checked; drawPrev(); });
+    document.getElementById('ijDlJpg')?.addEventListener('click', () => downloadBytes(dataUrlToUint8(renderSheet().toDataURL('image/jpeg', 0.94)), 'ID-Card-A4.jpg', 'image/jpeg'));
+    document.getElementById('ijDlPdf')?.addEventListener('click', () => { const sh = renderSheet(); downloadBytes(buildRealSizeImagesPDF([{ width: sh.width, height: sh.height, jpegBytes: dataUrlToUint8(sh.toDataURL('image/jpeg', 0.94)) }]), 'ID-Card-A4-PVC.pdf', 'application/pdf'); });
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AH: EMI, BYAJ (INTEREST) & GST CALCULATOR + PDF SLIP
+  // =========================================================================
+  if (p2p.screen === 'emi-gst-slip') {
+    const eg = p2p.emiGst || (p2p.emiGst = { mode: 'emi', amt: 100000, rate: 10.5, months: 24, gstMode: 'add' });
+    const calc = () => {
+      const P = Math.max(0, Number(eg.amt) || 0);
+      const R = Math.max(0, Number(eg.rate) || 0);
+      const N = Math.max(1, Number(eg.months) || 1);
+      if (eg.mode === 'emi') {
+        const mr = R / 12 / 100;
+        const emi = mr > 0 ? (P * mr * Math.pow(1 + mr, N)) / (Math.pow(1 + mr, N) - 1) : P / N;
+        const tot = emi * N;
+        return { title: 'Loan EMI Slip', rows: [['Principal Amount', '₹' + P.toFixed(2)], ['Annual Interest', R + '%'], ['Tenure', N + ' Months'], ['Monthly EMI', '₹' + emi.toFixed(2)], ['Total Interest', '₹' + (tot - P).toFixed(2)], ['Total Payable', '₹' + tot.toFixed(2)]] };
+      } else if (eg.mode === 'byaj') {
+        // Simple interest (rate % per month or annual? Standard annual clearly labeled)
+        const si = (P * R * (N / 12)) / 100;
+        return { title: 'Simple Interest (Byaj) Slip', rows: [['Principal Amount', '₹' + P.toFixed(2)], ['Annual Rate', R + '% p.a.'], ['Time Period', N + ' Months'], ['Total Interest (Byaj)', '₹' + si.toFixed(2)], ['Total Payable', '₹' + (P + si).toFixed(2)]] };
+      } else {
+        const gst = eg.gstMode === 'add' ? P * R / 100 : P - (P * 100 / (100 + R));
+        const base = eg.gstMode === 'add' ? P : P - gst;
+        const net = eg.gstMode === 'add' ? P + gst : P;
+        return { title: 'GST Calculation Slip', rows: [['Base Amount', '₹' + base.toFixed(2)], [`GST (${R}%)`, '₹' + gst.toFixed(2)], ['CGST (' + (R/2) + '%)', '₹' + (gst/2).toFixed(2)], ['SGST (' + (R/2) + '%)', '₹' + (gst/2).toFixed(2)], ['Grand Total', '₹' + net.toFixed(2)]] };
+      }
+    };
+    const res = calc();
+    root.innerHTML = `
+      <div class="p2p-top">
+        <button id="egBack" class="p2p-iconbtn">←</button>
+        <div class="p2p-title">💹 EMI, Byaj &amp; GST Slip</div>
+      </div>
+      <div class="p2p-card" style="margin:0 8px 10px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+          ${[['emi','Loan EMI'],['byaj','Byaj (SI)'],['gst','GST Calc']].map(([m,l]) => `<button class="p2p-btn eg-m" data-m="${m}" style="font-size:12px;${eg.mode===m?'background:#2563eb;color:#fff;':''}">${l}</button>`).join('')}
+        </div>
+        <div style="display:grid;gap:8px;">
+          <label style="font-size:12px;font-weight:700;">Amount (₹)<input id="egAmt" type="number" value="${eg.amt}" style="width:100%;margin-top:3px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;"></label>
+          <label style="font-size:12px;font-weight:700;">${eg.mode==='gst'?'GST Rate (%)':'Interest Rate (% per year)'}<input id="egRate" type="number" step="0.1" value="${eg.rate}" style="width:100%;margin-top:3px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;"></label>
+          ${eg.mode==='gst'
+            ? `<select id="egGstMode" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;"><option value="add" ${eg.gstMode==='add'?'selected':''}>Add GST (Exclusive)</option><option value="rm" ${eg.gstMode==='rm'?'selected':''}>Remove GST (Inclusive)</option></select>`
+            : `<label style="font-size:12px;font-weight:700;">Duration (Months)<input id="egMonths" type="number" value="${eg.months}" style="width:100%;margin-top:3px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;"></label>`}
+        </div>
+      </div>
+      <div class="p2p-card" style="margin:0 8px 14px;background:#f0fdf4;border:1.5px solid #16a34a;">
+        <div style="font-weight:800;font-size:14px;color:#166534;margin-bottom:8px;">${res.title}</div>
+        ${res.rows.map(([k,v], i) => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:${i<res.rows.length-1?'1px dashed #cbd5e1':'none'};font-size:${i===res.rows.length-1?'15px':'13px'};font-weight:${i===res.rows.length-1?'800':'600'};"><span>${k}</span><span>${v}</span></div>`).join('')}
+        <button id="egPdf" class="p2p-btn primary" style="width:100%;margin-top:12px;background:#16a34a;">📄 Download PDF Slip</button>
+      </div>
+    `;
+    document.getElementById('egBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    root.querySelectorAll('.eg-m').forEach(b => b.addEventListener('click', () => { eg.mode = b.dataset.m; if (eg.mode === 'gst' && eg.rate < 5) eg.rate = 18; renderPhotoToPdf(root); }));
+    document.getElementById('egAmt')?.addEventListener('input', e => { eg.amt = e.target.value; });
+    document.getElementById('egRate')?.addEventListener('input', e => { eg.rate = e.target.value; });
+    document.getElementById('egMonths')?.addEventListener('input', e => { eg.months = e.target.value; });
+    document.getElementById('egGstMode')?.addEventListener('change', e => { eg.gstMode = e.target.value; renderPhotoToPdf(root); });
+    document.getElementById('egAmt')?.addEventListener('change', () => renderPhotoToPdf(root));
+    document.getElementById('egRate')?.addEventListener('change', () => renderPhotoToPdf(root));
+    document.getElementById('egMonths')?.addEventListener('change', () => renderPhotoToPdf(root));
+    document.getElementById('egPdf')?.addEventListener('click', () => {
+      const r = calc();
+      const cv = document.createElement('canvas'); cv.width = 900; cv.height = 1000;
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 900, 1000);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 900, 120);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 34px Arial, sans-serif'; ctx.fillText(r.title, 44, 68);
+      ctx.font = '18px Arial, sans-serif'; ctx.fillStyle = '#cbd5e1'; ctx.fillText('Date: ' + new Date().toLocaleDateString('en-IN') + '  |  MahaOffice PRO+', 44, 100);
+      let y = 190;
+      r.rows.forEach(([k, v], i) => {
+        ctx.fillStyle = i === r.rows.length - 1 ? '#dcfce7' : (i % 2 === 0 ? '#f8fafc' : '#fff');
+        ctx.fillRect(40, y - 34, 820, 62);
+        ctx.fillStyle = '#0f172a'; ctx.font = i === r.rows.length - 1 ? 'bold 26px Arial, sans-serif' : '22px Arial, sans-serif';
+        ctx.textAlign = 'left'; ctx.fillText(k, 60, y + 4);
+        ctx.textAlign = 'right'; ctx.fillText(v, 840, y + 4);
+        y += 72;
+      });
+      downloadBytes(buildRealSizeImagesPDF([{ width: 900, height: 1000, jpegBytes: dataUrlToUint8(cv.toDataURL('image/jpeg', 0.94)) }]), `${eg.mode.toUpperCase()}-Slip.pdf`, 'application/pdf');
+    });
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AI: ATS RESUME / CV BUILDER (3 MODERN TEMPLATES)
+  // =========================================================================
+  if (p2p.screen === 'ats-resume') {
+    const cv = p2p.atsResume || (p2p.atsResume = {
+      tpl: 'blue', name: 'Ankit Sharma', role: 'Software / Office Executive', phone: '+91 7500343487',
+      email: 'ankitbhartiya143@gmail.com', addr: 'Uttar Pradesh, India',
+      summary: 'Detail-oriented professional with hands-on experience in MS Office, PDF management, billing, and digital operations.',
+      edu: 'B.A. / Graduation — 2022\n12th (Intermediate) — 2019',
+      skills: 'MS Excel, MS Word, Tally / GST, Typing (Hindi & English), Customer Support',
+      exp: 'Office Assistant — MahaIndustries (2022–Present)\nManaged GST billing, documentation, and client coordination.'
+    });
+    root.innerHTML = `
+      <div class="p2p-top">
+        <button id="arBack" class="p2p-iconbtn">←</button>
+        <div class="p2p-title">🧑‍💻 ATS Resume Builder (3 Templates)</div>
+      </div>
+      <div class="p2p-card" style="margin:0 8px 12px;display:grid;gap:7px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+          ${[['classic','Classic'],['blue','Modern Blue'],['dark','Executive']].map(([id,l]) => `<button class="p2p-btn ar-t" data-t="${id}" style="font-size:12px;${cv.tpl===id?'background:#2563eb;color:#fff;':''}">${l}</button>`).join('')}
+        </div>
+        <input id="arName" value="${cv.name}" placeholder="Full Name" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="arRole" value="${cv.role}" placeholder="Job Title / Role" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <input id="arPhone" value="${cv.phone}" placeholder="Phone" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+          <input id="arEmail" value="${cv.email}" placeholder="Email" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+        </div>
+        <input id="arAddr" value="${cv.addr}" placeholder="City / State" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+        <textarea id="arSum" rows="2" placeholder="Profile Summary" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">${cv.summary}</textarea>
+        <textarea id="arEdu" rows="2" placeholder="Education (1 per line)" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">${cv.edu}</textarea>
+        <textarea id="arSk" rows="2" placeholder="Skills (comma separated)" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">${cv.skills}</textarea>
+        <textarea id="arExp" rows="3" placeholder="Experience / Projects" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">${cv.exp}</textarea>
+        <button id="arDl" class="p2p-btn primary" style="background:#dc2626;padding:11px;">📄 Download 1-Page A4 Resume PDF</button>
+      </div>
+    `;
+    const sync = () => {
+      cv.name = document.getElementById('arName')?.value || '';
+      cv.role = document.getElementById('arRole')?.value || '';
+      cv.phone = document.getElementById('arPhone')?.value || '';
+      cv.email = document.getElementById('arEmail')?.value || '';
+      cv.addr = document.getElementById('arAddr')?.value || '';
+      cv.summary = document.getElementById('arSum')?.value || '';
+      cv.edu = document.getElementById('arEdu')?.value || '';
+      cv.skills = document.getElementById('arSk')?.value || '';
+      cv.exp = document.getElementById('arExp')?.value || '';
+    };
+    document.getElementById('arBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    root.querySelectorAll('.ar-t').forEach(b => b.addEventListener('click', () => { sync(); cv.tpl = b.dataset.t; renderPhotoToPdf(root); }));
+    document.getElementById('arDl')?.addEventListener('click', () => {
+      sync();
+      const c = document.createElement('canvas'); c.width = 1240; c.height = 1754;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1240, 1754);
+      const headBg = cv.tpl === 'dark' ? '#0f172a' : (cv.tpl === 'blue' ? '#1d4ed8' : '#f8fafc');
+      const headFg = cv.tpl === 'classic' ? '#0f172a' : '#ffffff';
+      const accent = cv.tpl === 'dark' ? '#d97706' : '#1d4ed8';
+      ctx.fillStyle = headBg; ctx.fillRect(0, 0, 1240, 210);
+      ctx.fillStyle = headFg; ctx.font = 'bold 52px Arial, sans-serif'; ctx.fillText(cv.name || 'Your Name', 64, 92);
+      ctx.font = '26px Arial, sans-serif'; ctx.fillText(cv.role, 64, 134);
+      ctx.font = '20px Arial, sans-serif'; ctx.fillText(`${cv.phone}  |  ${cv.email}  |  ${cv.addr}`, 64, 176);
+      const wrap = (txt, x, y, maxW, lh) => {
+        String(txt || '').split('\n').forEach(p => {
+          const words = p.split(' '); let line = '';
+          words.forEach(w => { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, y); y += lh; line = w; } else line = t; });
+          if (line) { ctx.fillText(line, x, y); y += lh; }
+        });
+        return y;
+      };
+      let y = 280;
+      const sec = (title, body) => {
+        ctx.fillStyle = accent; ctx.font = 'bold 26px Arial, sans-serif'; ctx.fillText(title, 64, y);
+        ctx.fillRect(64, y + 10, 1112, 3); y += 52;
+        ctx.fillStyle = '#1e293b'; ctx.font = '22px Arial, sans-serif';
+        y = wrap(body, 64, y, 1112, 34) + 34;
+      };
+      sec('PROFILE SUMMARY', cv.summary);
+      sec('EXPERIENCE', cv.exp);
+      sec('EDUCATION', cv.edu);
+      sec('SKILLS', cv.skills);
+      downloadBytes(buildRealSizeImagesPDF([{ width: 1240, height: 1754, jpegBytes: dataUrlToUint8(c.toDataURL('image/jpeg', 0.94)) }]), `${(cv.name||'Resume').replace(/\s+/g,'_')}-CV.pdf`, 'application/pdf');
+    });
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AJ: APPLICATION / NOTICE / AFFIDAVIT TEMPLATES (PDF)
+  // =========================================================================
+  if (p2p.screen === 'app-templates') {
+    const TPLS = {
+      leave: { label: 'Leave Application', subj: 'Application for Leave', body: 'To,\nThe Manager / Principal,\n\nSir/Madam,\nI respectfully request leave from [DATE] due to personal/urgent work. I will resume duties promptly after the leave period.\n\nThank you.\nSincerely,\n[NAME]\n[PHONE]' },
+      kyc: { label: 'Bank KYC Update', subj: 'Request for KYC / Address Update', body: 'To,\nThe Branch Manager,\n\nSir/Madam,\nPlease update my KYC / mobile number / address in my bank account. Self-attested copies of Aadhaar & PAN are attached.\n\nDate: [DATE]\nAccount Holder: [NAME]\nMobile: [PHONE]' },
+      police: { label: 'Lost Document Report', subj: 'Report Regarding Lost Document', body: 'To,\nThe Station House Officer (SHO),\n\nSir/Madam,\nI wish to report that my important document/card was misplaced near my locality on [DATE]. Kindly register this information for official records.\n\nApplicant: [NAME]\nMobile: [PHONE]' },
+      rent: { label: 'Rent Notice', subj: 'Formal Rent Notice', body: 'To,\nThe Tenant,\n\nPlease be informed that this notice is issued on [DATE] regarding rent settlement and property compliance as per our mutual agreement.\n\nOwner: [NAME]\nContact: [PHONE]' }
+    };
+    const at = p2p.appTpl || (p2p.appTpl = { key: 'leave', name: '', phone: '', date: new Date().toLocaleDateString('en-IN'), body: TPLS.leave.body });
+    root.innerHTML = `
+      <div class="p2p-top">
+        <button id="atBack" class="p2p-iconbtn">←</button>
+        <div class="p2p-title">📑 Ready Application Templates</div>
+      </div>
+      <div class="p2p-card" style="margin:0 8px 12px;display:grid;gap:8px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          ${Object.entries(TPLS).map(([k,v]) => `<button class="p2p-btn at-k" data-k="${k}" style="font-size:12px;${at.key===k?'background:#2563eb;color:#fff;':''}">${v.label}</button>`).join('')}
+        </div>
+        <input id="atName" value="${at.name}" placeholder="Your Full Name" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <input id="atPhone" value="${at.phone}" placeholder="Mobile Number" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+          <input id="atDate" value="${at.date}" placeholder="Date" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+        </div>
+        <textarea id="atBody" rows="9" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13.5px;">${at.body}</textarea>
+        <button id="atPdf" class="p2p-btn primary" style="background:#dc2626;padding:11px;">📄 Download Print-Ready PDF</button>
+      </div>
+    `;
+    document.getElementById('atBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    root.querySelectorAll('.at-k').forEach(b => b.addEventListener('click', () => { at.key = b.dataset.k; at.body = TPLS[at.key].body; renderPhotoToPdf(root); }));
+    document.getElementById('atPdf')?.addEventListener('click', () => {
+      at.name = document.getElementById('atName')?.value || 'Applicant';
+      at.phone = document.getElementById('atPhone')?.value || '';
+      at.date = document.getElementById('atDate')?.value || '';
+      at.body = document.getElementById('atBody')?.value || '';
+      const finalTxt = at.body.replace(/\[NAME\]/g, at.name).replace(/\[PHONE\]/g, at.phone).replace(/\[DATE\]/g, at.date);
+      const cv = document.createElement('canvas'); cv.width = 1240; cv.height = 1754;
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1240, 1754);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 34px Arial, sans-serif'; ctx.fillText(TPLS[at.key].subj, 90, 130);
+      ctx.font = '26px Arial, sans-serif'; ctx.fillStyle = '#1e293b';
+      let y = 210;
+      finalTxt.split('\n').forEach(line => {
+        const words = line.split(' '); let cur = '';
+        words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > 1060 && cur) { ctx.fillText(cur, 90, y); y += 44; cur = w; } else cur = t; });
+        ctx.fillText(cur, 90, y); y += 44;
+      });
+      downloadBytes(buildRealSizeImagesPDF([{ width: 1240, height: 1754, jpegBytes: dataUrlToUint8(cv.toDataURL('image/jpeg', 0.94)) }]), `${at.key}-Application.pdf`, 'application/pdf');
+    });
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AK: NO-CROP ASPECT RATIO PHOTO FRAME FIT (A4 / 4x6 / 1:1 / 9:16)
+  // =========================================================================
+  if (p2p.screen === 'frame-fit') {
+    const ff = p2p.frameFit || (p2p.frameFit = { img: null, name: 'Framed', ratio: '9:16', bg: '#ffffff' });
+    const SIZES = { '1:1': [1080, 1080], '4:6': [1200, 1800], '5:7': [1500, 2100], 'A4': [1240, 1754], '16:9': [1920, 1080], '9:16': [1080, 1920] };
+    const makeCv = () => {
+      const [tw, th] = SIZES[ff.ratio] || [1080, 1080];
+      const cv = document.createElement('canvas'); cv.width = tw; cv.height = th;
+      const ctx = cv.getContext('2d'); ctx.fillStyle = ff.bg; ctx.fillRect(0, 0, tw, th);
+      if (ff.img) {
+        const sc = Math.min(tw / ff.img.width, th / ff.img.height);
+        const dw = Math.round(ff.img.width * sc), dh = Math.round(ff.img.height * sc);
+        ctx.drawImage(ff.img, Math.round((tw - dw) / 2), Math.round((th - dh) / 2), dw, dh);
+      }
+      return cv;
+    };
+    const drawFF = () => { const pv = document.getElementById('ffPrev'); if (!pv || !ff.img) return; const c = makeCv(); pv.width = c.width; pv.height = c.height; pv.getContext('2d').drawImage(c, 0, 0); };
+    root.innerHTML = `
+      <div class="p2p-top">
+        <button id="ffBack" class="p2p-iconbtn">←</button>
+        <div class="p2p-title">🖼️ Photo Frame Fit (No-Crop)</div>
+      </div>
+      <div class="p2p-card" style="margin:0 8px 10px;">
+        <label class="p2p-btn primary" style="width:100%;cursor:pointer;">📁 Upload Photo <input id="ffFile" type="file" accept="image/*" style="display:none;"></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;">
+          ${Object.keys(SIZES).map(r => `<button class="p2p-btn ff-r" data-r="${r}" style="font-size:12px;${ff.ratio===r?'background:#2563eb;color:#fff;':''}">${r}</button>`).join('')}
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px;font-weight:700;">
+          BG: <input id="ffBg" type="color" value="${ff.bg}" style="width:36px;height:28px;border:none;">
+          <button id="ffDl" class="p2p-btn primary" style="flex:1;" ${ff.img?'':'disabled'}>📥 Download HD JPG</button>
+        </div>
+      </div>
+      ${ff.img ? `<div class="p2p-card" style="margin:0 8px 14px;text-align:center;"><canvas id="ffPrev" style="max-width:100%;max-height:360px;height:auto;border:1px solid #cbd5e1;border-radius:8px;"></canvas></div>` : ''}
+    `;
+    drawFF();
+    document.getElementById('ffBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('ffFile')?.addEventListener('change', e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      ff.name = (f.name || 'Framed').replace(/\.[^.]+$/, '');
+      const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { ff.img = im; renderPhotoToPdf(root); }; im.src = r.result; }; r.readAsDataURL(f);
+    });
+    root.querySelectorAll('.ff-r').forEach(b => b.addEventListener('click', () => { ff.ratio = b.dataset.r; renderPhotoToPdf(root); }));
+    document.getElementById('ffBg')?.addEventListener('input', e => { ff.bg = e.target.value; drawFF(); });
+    document.getElementById('ffDl')?.addEventListener('click', () => downloadBytes(dataUrlToUint8(makeCv().toDataURL('image/jpeg', 0.94)), `${ff.name}-${ff.ratio.replace(':','x')}.jpg`, 'image/jpeg'));
+    return;
+  }
+
+  // =========================================================================
+  // SCREEN 1AL: LAND & AREA CONVERTER (BIGHA, BISWA, GAJ, ACRE, SQ FT)
+  // =========================================================================
+  if (p2p.screen === 'land-unit') {
+    const UNITS = {
+      sqft: { label: 'Square Feet (Sq Ft)', toSqft: 1 },
+      sqyd: { label: 'Gaj / Sq Yard', toSqft: 9 },
+      sqm: { label: 'Square Meter (Sq M)', toSqft: 10.7639104 },
+      biswa: { label: 'Biswa (UP Pucca)', toSqft: 1361.25 },
+      bigha: { label: 'Bigha (UP Pucca)', toSqft: 27225 },
+      acre: { label: 'Acre', toSqft: 43560 },
+      hectare: { label: 'Hectare', toSqft: 107639.104 }
+    };
+    const lu = p2p.landUnit || (p2p.landUnit = { val: 1, unit: 'bigha' });
+    const baseSqft = (Number(lu.val) || 0) * UNITS[lu.unit].toSqft;
+    root.innerHTML = `
+      <div class="p2p-top">
+        <button id="luBack" class="p2p-iconbtn">←</button>
+        <div class="p2p-title">🌾 Bigha / Gaj / Acre Converter</div>
+      </div>
+      <div class="p2p-card" style="margin:0 8px 10px;">
+        <div style="display:flex;gap:8px;">
+          <input id="luVal" type="number" step="any" value="${lu.val}" style="flex:1;padding:10px;border:1.5px solid #2563eb;border-radius:8px;font-size:16px;font-weight:800;">
+          <select id="luUnit" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;">
+            ${Object.entries(UNITS).map(([k,v]) => `<option value="${k}" ${lu.unit===k?'selected':''}>${v.label}</option>`).join('')}
+          </select>
+        </div>
+        <div style="font-size:11px;color:#64748b;margin-top:6px;">Standard UP Pucca Bigha: 1 Bigha = 20 Biswa = 27,225 Sq Ft = 3,025 Gaj</div>
+      </div>
+      <div class="p2p-card" style="margin:0 8px 14px;">
+        ${Object.entries(UNITS).map(([k,v], i) => `
+          <div style="display:flex;justify-content:space-between;padding:8px 4px;border-bottom:${i<6?'1px dashed #cbd5e1':'none'};font-size:13.5px;">
+            <span style="font-weight:700;">${v.label}</span>
+            <span style="font-weight:800;color:#1d4ed8;">${(baseSqft / v.toSqft).toFixed(k==='hectare'||k==='acre'?4:2)}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    document.getElementById('luBack')?.addEventListener('click', () => { p2p.screen = 'hub'; renderPhotoToPdf(root); });
+    document.getElementById('luVal')?.addEventListener('change', e => { lu.val = e.target.value; renderPhotoToPdf(root); });
+    document.getElementById('luUnit')?.addEventListener('change', e => { lu.unit = e.target.value; renderPhotoToPdf(root); });
     return;
   }
 
